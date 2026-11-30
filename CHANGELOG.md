@@ -3,7 +3,7 @@
 ## 1.0.6 - 2026-11-30
 
 ### Fixed
-- Fixed a high-severity information disclosure vulnerability.
+- Fixed a high-severity information disclosure vulnerability. ([GHSA-4q24-9q33-8335](https://github.com/verbb/metrix/security/advisories/GHSA-4q24-9q33-8335))
 
 ## 1.0.5 - 2026-10-17
 
