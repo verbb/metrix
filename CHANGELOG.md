@@ -98,7 +98,7 @@
 - Seed fresh installs with provider-neutral Website Overview, Content Performance, Acquisition, and Realtime presets.
 - Reduce the Google Analytics OAuth scope to `analytics.readonly`.
 - Use Matomo Reporting API breakdown methods for browser, country, city, and referrer dimensions.
-- Require authenticated POST requests and the appropriate permissions when connecting, disconnecting, or managing sources, views, presets, and settings.
+- Require authenticated POST requests and the appropriate permissions when connecting, disconnecting, or managing sources, views, presets, and settings. ([GHSA-4q24-9q33-8335](https://github.com/verbb/metrix/security/advisories/GHSA-4q24-9q33-8335))
 - Require the Views permission to change shared dashboard widget layouts.
 - Require `verbb/auth` `^2.0.48` for secure OAuth callback transactions and reconnect handling when refresh tokens are permanently rejected.
 - Route plugin settings through the plugin’s authorised settings controller.
@@ -106,7 +106,7 @@
 - Update Plugin Kit and lodash dependencies to their patched releases.
 
 ### Fixed
-- Fixed a high-severity information disclosure vulnerability.
+- Fixed a high-severity information disclosure vulnerability. ([GHSA-4q24-9q33-8335](https://github.com/verbb/metrix/security/advisories/GHSA-4q24-9q33-8335))
 - Fixed a high-severity server-side request forgery and information disclosure vulnerability.
 - Fixed a medium-severity resource exhaustion vulnerability.
 - Fixed information disclosure vulnerabilities.
