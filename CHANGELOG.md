@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Added read-only tools for Craft’s MCP server (Craft 5.12+), so AI clients can list sources and views, read widget data and query a source’s metrics over a period, following Metrix’s permissions and view scopes. See the [MCP docs](https://verbb.io/craft-plugins/metrix/docs/v2/integrations/mcp).
+
 ## 2.2.1 - 2026-11-29
 
 ### Fixed

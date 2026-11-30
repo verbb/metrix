@@ -3,6 +3,7 @@ namespace verbb\metrix;
 
 use verbb\metrix\base\PluginTrait;
 use verbb\metrix\helpers\ProjectConfigHelper;
+use verbb\metrix\integrations\McpTools;
 use verbb\metrix\models\Settings;
 use verbb\metrix\services\Presets;
 use verbb\metrix\variables\MetrixVariable;
@@ -16,6 +17,7 @@ use craft\events\RegisterComponentTypesEvent;
 use craft\events\RegisterUrlRulesEvent;
 use craft\events\RegisterUserPermissionsEvent;
 use craft\helpers\UrlHelper;
+use craft\services\Mcp;
 use craft\services\ProjectConfig;
 use craft\services\UserPermissions;
 use craft\services\Utilities;
@@ -78,6 +80,8 @@ class Metrix extends Plugin
 
         // Bust widget caches when Auth deletes a Metrix OAuth token (expired refresh, disconnect, etc.).
         $this->_registerAuthTokenListeners();
+
+        $this->_registerMcpSupport();
 
         $this->hasCpSection = $this->getSettings()->hasCpSection;
     }
@@ -220,6 +224,16 @@ class Metrix extends Plugin
         Event::on(ProjectConfig::class, ProjectConfig::EVENT_REBUILD, function(RebuildConfigEvent $event) {
             $event->config['metrix'] = ProjectConfigHelper::rebuildProjectConfig();
         });
+    }
+
+    private function _registerMcpSupport(): void
+    {
+        // Craft's MCP server arrived in 5.12, after Metrix's minimum Craft version.
+        if (class_exists(Mcp::class)) {
+            Event::on(Mcp::class, Mcp::EVENT_REGISTER_CAPABILITY_TYPES, function(RegisterComponentTypesEvent $event) {
+                $event->types[] = McpTools::class;
+            });
+        }
     }
 
     private function _registerAuthTokenListeners(): void
