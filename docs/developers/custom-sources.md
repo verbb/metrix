@@ -9,6 +9,7 @@ Extend `verbb\metrix\base\OAuthSource` for a provider that uses OAuth, or `verbb
 ### OAuth Sources
 
 ```php
+<?php
 namespace modules\sitemodule;
 
 use Craft;
@@ -16,7 +17,7 @@ use verbb\metrix\base\OAuthSource;
 use verbb\metrix\base\Period;
 use verbb\metrix\base\WidgetDataInterface;
 
-use League\OAuth2\Client\Provider\SomeProvider;
+use verbb\auth\providers\Generic as GenericProvider;
 
 class MySourceProvider extends OAuthSource
 {
@@ -30,7 +31,7 @@ class MySourceProvider extends OAuthSource
 
     public static function getOAuthProviderClass(): string
     {
-        return SomeProvider::class;
+        return GenericProvider::class;
     }
 
 
@@ -42,6 +43,19 @@ class MySourceProvider extends OAuthSource
 
     // Public Methods
     // =========================================================================
+
+    public function getOAuthProviderConfig(): array
+    {
+        $config = parent::getOAuthProviderConfig();
+        $config['urlAuthorize'] = 'https://my-provider.com/oauth/authorize';
+        $config['urlAccessToken'] = 'https://my-provider.com/oauth/token';
+        $config['urlResourceOwnerDetails'] = 'https://api.my-provider.com/v1/me';
+        $config['baseApiUrl'] = 'https://api.my-provider.com/v1/';
+        $config['scopes'] = ['analytics.read'];
+        $config['scopeSeparator'] = ' ';
+
+        return $config;
+    }
 
     public function getPrimaryColor(): ?string
     {
@@ -122,9 +136,11 @@ class MySourceProvider extends OAuthSource
 }
 ```
 
-Replace `SomeProvider` with the `AbstractProvider` implementation supplied by your installed OAuth client package. Create `modules/sitemodule/templates/my-source/settings.twig` for the Source-specific settings returned by `getSettingsHtml()`. The example illustrates the Metrix hooks but is not a drop-in provider: map your API's response shape, authentication scopes, error responses and pagination before registering it in production.
+Replace the URLs and scopes in `getOAuthProviderConfig()` with those from your provider's documentation. `baseApiUrl` is the address that paths passed to `$this->request()` are added to. The generic provider has no scopes of its own, so always set `scopes`, using an empty array if your provider doesn't have any. Then change `fetchData()` to suit your API's requests, response shape, error responses and pagination before registering the Source in production.
 
-Metrix OAuth source providers use [Auth](https://github.com/verbb/auth), which is built on [league/oauth2-client](https://github.com/thephpleague/oauth2-client). `getOAuthProviderClass()` must return a `League\OAuth2\Client\Provider\AbstractProvider` class supplied by an installed provider package.
+Create `modules/sitemodule/templates/my-source/settings.twig` for the Source-specific settings returned by `getSettingsHtml()`, and register `modules/sitemodule/templates` as the control panel template root for `my-module`. Craft's [template root documentation](https://craftcms.com/docs/5.x/extend/template-roots.html) explains how.
+
+Metrix OAuth source providers use [Auth](https://github.com/verbb/auth), which is built on [league/oauth2-client](https://github.com/thephpleague/oauth2-client). `getOAuthProviderClass()` must return an Auth provider. If Auth includes one for your service, return that class instead of the generic provider. You can also return your own league/oauth2-client provider class, as long as it uses `verbb\auth\base\ProviderTrait`.
 
 ### Credentials Sources
 
@@ -302,7 +318,7 @@ Returns the provider name shown when choosing a Source type. This method is stat
 
 **Returns:** `string`
 
-Returns the `League\OAuth2\Client\Provider\AbstractProvider` class Metrix uses to connect. Every `OAuthSource` must implement this static method.
+Returns the class name of the [Auth](https://github.com/verbb/auth) provider Metrix uses to connect. Every `OAuthSource` must implement this static method.
 :::
 
 ::: reference
