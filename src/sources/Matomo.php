@@ -389,13 +389,92 @@ class Matomo extends CredentialsSource
         return is_numeric($value) ? $value + 0 : 0;
     }
 
+    /**
+     * Matomo has no report by referrer name, and `Referrers.getAll` lists search traffic by keyword instead
+     * of search engine. So ask which referrer types had visits, then merge those types' reports, which name
+     * each referrer. Like `getAll`, only types with visits are requested. That keeps `getSocials` and
+     * `getAIAssistants` from rebuilding an empty report from website rows that `getWebsites` already lists,
+     * and Matomo before 5.5 never has an AI assistant type, so it's never asked for that report.
+     */
+    private function _fetchReferrerRows(array $params, ?string $metric, int $limit): array
+    {
+        $typeParams = $params;
+        unset($typeParams['filter_limit'], $typeParams['filter_sort_column'], $typeParams['filter_sort_order']);
+
+        $response = $this->request('POST', '', ['form_params' => $typeParams]);
+        $types = [];
+
+        foreach (is_array($response) ? $response : [] as $row) {
+            // Each type row carries a segment such as `referrerType==search`, on every Matomo since 3.0.
+            if (is_array($row) && is_string($row['segment'] ?? null) && preg_match('/(?:^|;)referrerType==(\w+)(?:;|$)/', $row['segment'], $match)) {
+                $types[] = $match[1];
+            }
+        }
+
+        $reports = [
+            'search' => 'Referrers.getSearchEngines',
+            'website' => 'Referrers.getWebsites',
+            'social' => 'Referrers.getSocials',
+            'campaign' => 'Referrers.getCampaigns',
+            'ai' => 'Referrers.getAIAssistants',
+        ];
+
+        $rows = [];
+
+        foreach ($reports as $type => $method) {
+            if (!in_array($type, $types, true)) {
+                continue;
+            }
+
+            $response = $this->request('POST', '', ['form_params' => array_merge($params, ['method' => $method])]);
+
+            foreach (is_array($response) ? $response : [] as $row) {
+                $label = is_array($row) ? (string)($row['label'] ?? '') : '';
+
+                if ($label === '') {
+                    continue;
+                }
+
+                if (!isset($rows[$label])) {
+                    $rows[$label] = $row;
+
+                    continue;
+                }
+
+                // The same name from two reports, such as a campaign named after a website. Add the counts
+                // and weight the rates by visits.
+                $existing = $rows[$label];
+                $existingVisits = $this->_numericValue($existing['nb_visits'] ?? null, 'nb_visits');
+                $rowVisits = $this->_numericValue($row['nb_visits'] ?? null, 'nb_visits');
+
+                foreach (['avg_time_on_site', 'bounce_rate'] as $rate) {
+                    if ($existingVisits + $rowVisits > 0 && is_numeric($existing[$rate] ?? null) && is_numeric($row[$rate] ?? null)) {
+                        $rows[$label][$rate] = ($existing[$rate] * $existingVisits + $row[$rate] * $rowVisits) / ($existingVisits + $rowVisits);
+                    }
+                }
+
+                foreach (['nb_visits', 'nb_uniq_visitors', 'nb_pageviews'] as $count) {
+                    if (is_numeric($row[$count] ?? null)) {
+                        $rows[$label][$count] = $this->_numericValue($existing[$count] ?? null, $count) + $row[$count];
+                    }
+                }
+            }
+        }
+
+        // Each report is already sorted by the metric and cut to the row limit, so the merged top rows are complete.
+        uasort($rows, fn($a, $b) => $this->_numericValue($b[$metric] ?? null, $metric) <=> $this->_numericValue($a[$metric] ?? null, $metric));
+
+        return array_slice(array_values($rows), 0, $limit);
+    }
+
     private function _fetchDimensionData(WidgetDataInterface $widgetData): array
     {
         $method = match ($widgetData->dimension) {
             'browser' => 'DevicesDetection.getBrowsers',
             'country' => 'UserCountry.getCountry',
             'city' => 'UserCountry.getCity',
-            'referrer' => 'Referrers.getReferrers',
+            // Merged from the per-type reports in `_fetchReferrerRows()`.
+            'referrer' => 'Referrers.getReferrerType',
             default => null,
         };
 
@@ -409,21 +488,23 @@ class Matomo extends CredentialsSource
         $metric = $widgetData->metric;
         $limit = $widgetData->getRowLimit();
 
-        $response = $this->request('POST', '', [
-            'form_params' => $this->_withAnalyticsScope([
-                'module' => 'API',
-                'method' => $method,
-                'idSite' => $this->getSiteId(),
-                'period' => 'range',
-                'date' => "$startDate,$endDate",
-                'format' => 'json',
-                'format_metrics' => 0,
-                'filter_limit' => $limit,
-                'filter_sort_column' => $metric,
-                'filter_sort_order' => 'desc',
-                'token_auth' => $this->getApiToken(),
-            ], $widgetData),
-        ]);
+        $params = $this->_withAnalyticsScope([
+            'module' => 'API',
+            'method' => $method,
+            'idSite' => $this->getSiteId(),
+            'period' => 'range',
+            'date' => "$startDate,$endDate",
+            'format' => 'json',
+            'format_metrics' => 0,
+            'filter_limit' => $limit,
+            'filter_sort_column' => $metric,
+            'filter_sort_order' => 'desc',
+            'token_auth' => $this->getApiToken(),
+        ], $widgetData);
+
+        $response = $widgetData->dimension === 'referrer'
+            ? $this->_fetchReferrerRows($params, $metric, $limit)
+            : $this->request('POST', '', ['form_params' => $params]);
 
         if (!is_array($response)) {
             return [];

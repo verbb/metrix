@@ -22,6 +22,88 @@ it('requests Matomo aggregate counters for the whole range', function(string $me
     expect($query['period'])->toBe('range')->and($query['method'])->toBe($method)->and($data)->toBe(['total' => 25.5]);
 })->with([['bounce_rate', 'VisitsSummary.get'], ['nb_pageviews', 'Actions.get']]);
 
+it('merges Matomo referrer type reports into one referrer breakdown', function() {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    // Referrers.getReferrerType says which types had visits, then each type report is labelled by
+    // referrer name, unlike Referrers.getAll, which lists search traffic by keyword ("Keyword not defined").
+    ProviderHttp::mock($source, [
+        [['label' => 'Search Engines', 'nb_visits' => 56, 'segment' => 'referrerType==search'], ['label' => 'Websites', 'nb_visits' => 29, 'segment' => 'referrerType==website'], ['label' => 'Social Networks', 'nb_visits' => 30, 'segment' => 'referrerType==social'], ['label' => 'Direct Entry', 'nb_visits' => 40, 'segment' => 'referrerType==direct'], ['label' => 'Campaigns', 'nb_visits' => 9, 'segment' => 'referrerType==campaign'], ['label' => 'AI Assistants', 'nb_visits' => 8, 'segment' => 'referrerType==ai']],
+        [['label' => 'Google', 'nb_visits' => 50, 'bounce_rate' => 0.4], ['label' => 'Bing', 'nb_visits' => 6, 'bounce_rate' => 0.5]],
+        [['label' => 'example.com', 'nb_visits' => 20, 'bounce_rate' => 0.5], ['label' => 'news.example', 'nb_visits' => 9, 'bounce_rate' => 1]],
+        [['label' => 'Facebook', 'nb_visits' => 30, 'bounce_rate' => 0.2]],
+        [['label' => 'example.com', 'nb_visits' => 5, 'bounce_rate' => 0], ['label' => 'spring_sale', 'nb_visits' => 4, 'bounce_rate' => 0.25]],
+        [['label' => 'ChatGPT', 'nb_visits' => 8, 'bounce_rate' => 0.125]],
+    ], $history);
+    $data = $source->fetchData(new WidgetData(['widget' => new Table(), 'period' => Last7Days::class, 'metric' => 'nb_visits', 'dimension' => 'referrer', 'limit' => 4]));
+    $queries = array_map(function($entry) {
+        parse_str((string)$entry['request']->getBody(), $query);
+
+        return $query;
+    }, $history);
+    $reportQueries = array_slice($queries, 1);
+
+    expect(array_column($queries, 'method'))->toBe(['Referrers.getReferrerType', 'Referrers.getSearchEngines', 'Referrers.getWebsites', 'Referrers.getSocials', 'Referrers.getCampaigns', 'Referrers.getAIAssistants'])
+        ->and($queries[0])->not->toHaveKey('filter_limit')
+        ->and(array_unique(array_column($queries, 'period')))->toBe(['range'])
+        ->and(array_unique(array_column($reportQueries, 'filter_limit')))->toBe(['4'])
+        ->and(array_unique(array_column($reportQueries, 'filter_sort_column')))->toBe(['nb_visits'])
+        ->and($data)->toBe(['Google' => 50, 'Facebook' => 30, 'example.com' => 25, 'news.example' => 9]);
+});
+
+it('only requests the Matomo referrer type reports that had visits', function() {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    // Matomo before 5.5 has no AI assistant type, and a range from before an upgrade has no social or AI
+    // assistant visits. getSocials and getAIAssistants would rebuild those from website rows that
+    // getWebsites already lists, so they aren't asked.
+    ProviderHttp::mock($source, [
+        [['label' => 'Search Engines', 'nb_visits' => 50, 'segment' => 'referrerType==search'], ['label' => 'Websites', 'nb_visits' => 27, 'segment' => 'referrerType==website']],
+        [['label' => 'Google', 'nb_visits' => 50]],
+        [['label' => 'example.com', 'nb_visits' => 20], ['label' => 'chatgpt.com', 'nb_visits' => 7]],
+    ], $history);
+    $data = $source->fetchData(new WidgetData(['widget' => new Table(), 'period' => Last7Days::class, 'metric' => 'nb_visits', 'dimension' => 'referrer']));
+    $methods = array_map(function($entry) {
+        parse_str((string)$entry['request']->getBody(), $query);
+
+        return $query['method'];
+    }, $history);
+
+    expect($methods)->toBe(['Referrers.getReferrerType', 'Referrers.getSearchEngines', 'Referrers.getWebsites'])
+        ->and($data)->toBe(['Google' => 50, 'example.com' => 20, 'chatgpt.com' => 7]);
+});
+
+it('weights Matomo referrer rates by visits when two type reports share a name', function() {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    ProviderHttp::mock($source, [
+        [['label' => 'Search Engines', 'segment' => 'referrerType==search'], ['label' => 'Websites', 'segment' => 'referrerType==website'], ['label' => 'Campaigns', 'segment' => 'referrerType==campaign']],
+        [['label' => 'Google', 'nb_visits' => 50, 'bounce_rate' => 0.4]],
+        [['label' => 'example.com', 'nb_visits' => 20, 'bounce_rate' => 0.5]],
+        [['label' => 'example.com', 'nb_visits' => 5, 'bounce_rate' => 0]],
+    ], $history);
+
+    expect($source->fetchData(new WidgetData(['widget' => new Table(), 'period' => Last7Days::class, 'metric' => 'bounce_rate', 'dimension' => 'referrer'])))
+        ->toBe(['Google' => 40.0, 'example.com' => 40.0]);
+});
+
+it('fails Matomo referrer breakdowns when any referrer report fails', function(array $responses) {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    ProviderHttp::mock($source, $responses, $history);
+
+    expect(fn() => $source->fetchData(new WidgetData(['widget' => new Table(), 'period' => Last7Days::class, 'metric' => 'nb_visits', 'dimension' => 'referrer'])))
+        ->toThrow(Exception::class);
+    expect($history)->toHaveCount(count($responses));
+})->with([
+    'type report error' => [[['result' => 'error', 'message' => 'No access']]],
+    'AI assistant report unavailable' => [[
+        [['label' => 'Search Engines', 'segment' => 'referrerType==search'], ['label' => 'AI Assistants', 'segment' => 'referrerType==ai']],
+        [['label' => 'Google', 'nb_visits' => 50]],
+        new \GuzzleHttp\Psr7\Response(503, [], 'Service Unavailable'),
+    ]],
+]);
+
 it('rejects Matomo logical API errors returned with HTTP success', function() {
     $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture']);
     $history = [];
