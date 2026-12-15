@@ -78,3 +78,49 @@ it('lists Matomo sites accessible to a token with view permissions', function() 
 
     expect($query['method'])->toBe('SitesManager.getSitesWithAtLeastViewAccess')->and($options)->toBe([['label' => 'Example', 'value' => 1]]);
 });
+
+it('reports a missing Matomo column with a message that fits the report instead of zero', function(string $widgetClass, array $settings, array $response, string $message) {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    ProviderHttp::mock($source, [$response], $history);
+    $widgetData = new WidgetData(['widget' => new $widgetClass(), 'period' => Last7Days::class] + $settings);
+
+    expect(fn() => $source->fetchData($widgetData))->toThrow(\yii\base\UserException::class, $message);
+})->with([
+    'unique visitors counter' => [
+        Counter::class,
+        ['metric' => 'nb_uniq_visitors'],
+        ['nb_visits' => 120, 'bounce_rate' => 0.4167, 'avg_time_on_site' => 60],
+        'Matomo didn’t return Unique Visitors for this date range. Matomo only processes Unique Visitors for some periods, such as days and weeks, unless it’s configured otherwise.',
+    ],
+    'unique visitors by country' => [
+        Table::class,
+        ['metric' => 'nb_uniq_visitors', 'dimension' => 'country'],
+        [['label' => 'Australia', 'nb_visits' => 80], ['label' => 'Germany', 'nb_visits' => 40]],
+        'Matomo only reports Unique Visitors by Country for single days, so they can’t be shown for this date range. Use Total Visits instead.',
+    ],
+    'pageviews by browser' => [
+        Table::class,
+        ['metric' => 'nb_pageviews', 'dimension' => 'browser'],
+        [['label' => 'Firefox', 'nb_visits' => 80], ['label' => 'Safari', 'nb_visits' => 40]],
+        'Matomo didn’t return “Pageviews” for this report.',
+    ],
+]);
+
+it('still reads Matomo breakdown columns that dimension reports include', function() {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    ProviderHttp::mock($source, [[['label' => 'Australia', 'nb_visits' => 80, 'bounce_rate' => 0.375], ['label' => 'Germany', 'nb_visits' => 40, 'bounce_rate' => 0.5]]], $history);
+
+    expect($source->fetchData(new WidgetData(['widget' => new Table(), 'period' => Last7Days::class, 'metric' => 'bounce_rate', 'dimension' => 'country'])))
+        ->toBe(['Australia' => 37.5, 'Germany' => 50.0]);
+});
+
+it('still reads Matomo periods without traffic as empty data', function() {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    ProviderHttp::mock($source, [['2026-09-13' => [], '2026-09-14' => ['nb_uniq_visitors' => 4]], []], $history);
+
+    expect($source->fetchData(new WidgetData(['widget' => new Line(), 'period' => Last7Days::class, 'metric' => 'nb_uniq_visitors'])))->toBe(['2026-09-14' => 4])
+        ->and($source->fetchData(new WidgetData(['widget' => new Counter(), 'period' => Last7Days::class, 'metric' => 'nb_uniq_visitors'])))->toBe([]);
+});

@@ -11,6 +11,8 @@ use verbb\metrix\widgets\data\PlotData;
 use Craft;
 use craft\helpers\App;
 
+use yii\base\UserException;
+
 use DateTime;
 use Exception;
 use Throwable;
@@ -159,6 +161,9 @@ class Matomo extends CredentialsSource
             }
 
             return $this->_fetchSummaryData($widgetData);
+        } catch (UserException $e) {
+            // Already a clear message for the dashboard, so don't wrap it as an API error.
+            throw $e;
         } catch (Throwable $e) {
             self::apiError($this, $e);
         }
@@ -321,8 +326,14 @@ class Matomo extends CredentialsSource
 
         $response = $this->request('POST', '', ['form_params' => $params]);
         $data = [];
+        $hasMetrics = false;
 
         foreach ($response as $key => $result) {
+            // Periods with no traffic come back as empty arrays, so only reported metrics count.
+            if (!is_array($result) || $result !== []) {
+                $hasMetrics = true;
+            }
+
             // Single-day summary may be a flat metric map rather than date => metrics.
             if (is_array($result) && array_key_exists($widgetData->metric, $result)) {
                 $date = new DateTime($key);
@@ -331,6 +342,10 @@ class Matomo extends CredentialsSource
             } elseif ($key === $widgetData->metric) {
                 $data['total'] = $this->_numericValue($result, $widgetData->metric);
             }
+        }
+
+        if ($hasMetrics && $data === []) {
+            throw $this->_missingMetricException($widgetData, false);
         }
 
         return $data;
@@ -390,6 +405,7 @@ class Matomo extends CredentialsSource
         }
 
         $data = [];
+        $hasMetric = false;
 
         foreach ($response as $row) {
             if (!is_array($row)) {
@@ -403,11 +419,45 @@ class Matomo extends CredentialsSource
             }
 
             $value = $row[$metric] ?? null;
+            $hasMetric = $hasMetric || array_key_exists($metric, $row);
 
             $data[(string)$label] = $this->_numericValue($value, $metric);
         }
 
+        // Rows without the requested column would otherwise all read as 0.
+        if ($data !== [] && !$hasMetric) {
+            throw $this->_missingMetricException($widgetData, true);
+        }
+
         return $data;
+    }
+
+    /**
+     * Matomo leaves out columns it hasn't processed or doesn't have for a report. Reporting that
+     * as 0 would look like real data, so explain it instead. Unique Visitors is the common case,
+     * with different limits per report (Matomo FAQ 113). Visits Overview only has them for days,
+     * weeks and months by default (days and weeks on Matomo Cloud), unless date ranges are
+     * enabled. Breakdowns such as Countries only have them in Day reports, whatever the config.
+     */
+    private function _missingMetricException(WidgetDataInterface $widgetData, bool $dimensionReport): UserException
+    {
+        if ($widgetData->metric === 'nb_uniq_visitors') {
+            if ($dimensionReport) {
+                $dimensions = array_column($this->fetchAvailableDimensions(), 'label', 'value');
+
+                return new UserException(Craft::t('metrix', 'Matomo only reports Unique Visitors by {dimension} for single days, so they can’t be shown for this date range. Use Total Visits instead.', [
+                    'dimension' => $dimensions[$widgetData->dimension] ?? $widgetData->dimension,
+                ]));
+            }
+
+            return new UserException(Craft::t('metrix', 'Matomo didn’t return Unique Visitors for this date range. Matomo only processes Unique Visitors for some periods, such as days and weeks, unless it’s configured otherwise.'));
+        }
+
+        $metrics = array_column($this->fetchAvailableMetrics(), 'label', 'value');
+
+        return new UserException(Craft::t('metrix', 'Matomo didn’t return “{metric}” for this report.', [
+            'metric' => $metrics[$widgetData->metric] ?? $widgetData->metric,
+        ]));
     }
 
     private function _getDateRange(WidgetDataInterface $widgetData): array
