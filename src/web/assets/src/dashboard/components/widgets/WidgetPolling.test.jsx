@@ -8,8 +8,8 @@ vi.mock('@dashboard/components/widgets/WidgetHeader', () => ({ WidgetHeader: () 
 vi.mock('@dashboard/components/widgets/WidgetLoading', () => ({ WidgetLoading: () => null }));
 vi.mock('@dashboard/components/widgets/WidgetError', () => ({ WidgetError: () => null }));
 vi.mock('@dashboard/components/widgets/WidgetEmpty', () => ({ WidgetEmpty: () => null }));
-vi.mock('@dashboard/hooks/useAppStore', () => ({ default: () => ({ realtimeInterval: 1000 }) }));
-vi.mock('@dashboard/hooks/useWidgetStore', () => ({ default: () => ({ fetchWidgetData: mocks.fetch }) }));
+vi.mock('@dashboard/hooks/useAppStore', () => ({ default: (selector) => selector({ realtimeInterval: 1000 }) }));
+vi.mock('@dashboard/hooks/useWidgetStore', () => ({ default: (selector) => selector({ fetchWidgetData: mocks.fetch }) }));
 vi.mock('@utils', () => ({ cn: (...classes) => classes.join(' ') }));
 
 import { Widget } from './Widget.jsx';

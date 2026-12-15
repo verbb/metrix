@@ -18,8 +18,9 @@ export function Widget({
     renderContent,
     className,
 }) {
-    const { realtimeInterval } = useAppStore();
-    const { fetchWidgetData } = useWidgetStore();
+    // Select single values so a change to another widget doesn't re-render this one.
+    const realtimeInterval = useAppStore((state) => state.realtimeInterval);
+    const fetchWidgetData = useWidgetStore((state) => state.fetchWidgetData);
 
     const {
         __id,
