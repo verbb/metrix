@@ -385,12 +385,24 @@ abstract class Widget extends SavableComponent implements WidgetInterface
             return [];
         }
 
+        $dimension = $this->getResolvedDimension();
+        $canonicalDimension = $this->dimension ? Canonical::canonicalKeyFromValue($this->dimension) : $this->canonicalDimension;
+
+        // A Common dimension the source can't map would otherwise run the source's query without a
+        // breakdown, and show a total or a list of dates under the dimension's label.
+        if (static::supportsDimensions() && $dimension === null && $canonicalDimension) {
+            throw new Exception(Craft::t('metrix', '{dimension} isn’t available for the “{source}” source. Edit the widget to choose another dimension.', [
+                'dimension' => Canonical::getDimensionLabel($canonicalDimension) ?? $canonicalDimension,
+                'source' => $source->name,
+            ]));
+        }
+
         $dataType = new $dataTypeClass([
             'widget' => $this,
             'source' => $source,
             'period' => $period,
             'metric' => $this->getResolvedMetric(),
-            'dimension' => $this->getResolvedDimension(),
+            'dimension' => $dimension,
             'limit' => $this->getRowLimit(),
             // View-owned analytics scope (path/hostname/Craft site) — resolved server-side.
             'scope' => $this->getView()?->getAnalyticsScope(),
