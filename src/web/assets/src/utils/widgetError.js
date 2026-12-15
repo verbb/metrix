@@ -44,16 +44,41 @@ export function getWidgetErrorDetail(error) {
 }
 
 /**
- * Face message for widget fetch failures. Reconnect errors are short enough to show inline;
- * other provider dumps stay behind Details.
+ * Whether a failed widget fetch is likely to succeed if it's made again without anyone changing anything. That covers
+ * a request that never got a response (the browser was offline or the connection dropped), a timeout, a rate limit,
+ * a server error, and a provider the server says couldn't be reached or was overloaded. Anything else, such as a
+ * missing widget, a disabled source or a provider rejecting the request, will fail the same way every time.
  */
-export function getWidgetFetchFaceMessage(error) {
+export function isRetryableWidgetFetchError(error) {
+    const status = error?.response?.status;
+
+    if (!status) {
+        return Boolean(error?.request);
+    }
+
+    if (error.response.data?.retryable === true) {
+        return true;
+    }
+
+    return status >= 500 || status === 408 || status === 429;
+}
+
+/**
+ * Face message for widget fetch failures. Reconnect errors are short enough to show inline;
+ * other provider dumps stay behind Details. A widget that will try again by itself says so,
+ * instead of asking the user to.
+ */
+export function getWidgetFetchFaceMessage(error, { retrying = false } = {}) {
     const serverMessage = error?.response?.data?.message
         || getErrorMessage(error)?.text
         || '';
 
     if (typeof serverMessage === 'string' && serverMessage.includes('needs to be reconnected')) {
         return serverMessage;
+    }
+
+    if (retrying) {
+        return Craft.t('metrix', 'Failed to fetch widget data. Trying again shortly.');
     }
 
     return Craft.t('metrix', 'Failed to fetch widget data. Please try again.');

@@ -60,6 +60,7 @@ class CpReactAsset extends AssetBundle
                 'Failed to delete widget. Please try again.' => 'Failed to delete widget. Please try again.',
                 'Failed to duplicate widget. Please try again.' => 'Failed to duplicate widget. Please try again.',
                 'Failed to fetch widget data. Please try again.' => 'Failed to fetch widget data. Please try again.',
+                'Failed to fetch widget data. Trying again shortly.' => 'Failed to fetch widget data. Trying again shortly.',
                 'Go to sources' => 'Go to sources',
                 'Loading…' => 'Loading…',
                 'Metrix can read data from your source.' => 'Metrix can read data from your source.',

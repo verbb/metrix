@@ -79,6 +79,8 @@ Publicly routable self-hosted hosts do not need to be listed. Provider URLs are 
 **Type:** `int` · **Default:** `10`
 
 The number of seconds between requests from Realtime widgets, from `1` to `2147483`. Values must be whole numbers within the browser timer’s supported range. Increase this interval when less frequent updates are sufficient or when you need to reduce requests to the provider.
+
+When a request fails because the network or the provider is unavailable, or the provider is limiting requests, the widget tries again after this interval and doubles the wait after each further failure, up to five minutes. It goes back to this interval once a request succeeds. Any other error stops the widget until you refresh it or reload the page.
 :::
 
 

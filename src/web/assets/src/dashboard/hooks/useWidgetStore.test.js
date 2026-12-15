@@ -5,12 +5,13 @@ const { getMock, postMock } = vi.hoisted(() => ({
     postMock: vi.fn(),
 }));
 
-vi.mock('@utils', () => ({
+vi.mock('@utils', async() => ({
     api: {
         get: getMock,
         post: postMock,
     },
-    getWidgetFetchFaceMessage: () => 'Unable to fetch widget data.',
+    getWidgetFetchFaceMessage: (_error, { retrying = false } = {}) => (retrying ? 'Trying again.' : 'Unable to fetch widget data.'),
+    isRetryableWidgetFetchError: (await vi.importActual('../../utils/widgetError.js')).isRetryableWidgetFetchError,
 }));
 
 import useWidgetStore from './useWidgetStore.js';
@@ -265,5 +266,86 @@ describe('useWidgetStore duplicate lifecycle', () => {
 
         expect(useWidgetStore.getState().widgets[0].error.message).toBe('Unable to fetch widget data.');
         expect(Craft.cp.displayNotice).not.toHaveBeenCalled();
+    });
+});
+
+describe('useWidgetStore realtime retries', () => {
+    const realtime = 'verbb\\metrix\\widgets\\Realtime';
+
+    beforeEach(() => {
+        getMock.mockReset();
+        postMock.mockReset();
+        useWidgetStore.setState({ widgets: [], fetchGeneration: 0 });
+        globalThis.Craft = {
+            t: (_category, message) => message,
+            cp: { displayError: vi.fn(), displayNotice: vi.fn() },
+        };
+    });
+
+    it.each([
+        ['a dropped connection', { request: {} }],
+        ['a server error', { response: { status: 500, data: {} } }],
+        ['a provider outage', { response: { status: 400, data: { retryable: true, message: 'Provider down' } } }],
+        ['a rate limit', { response: { status: 429, data: {} } }],
+    ])('marks a realtime widget to try again after %s', async(_label, failure) => {
+        useWidgetStore.setState({ widgets: [{ __id: 'rt', data: { id: 5, type: realtime }, chartData: { rows: [[3]] } }] });
+        getMock.mockRejectedValueOnce(failure);
+
+        await useWidgetStore.getState().fetchWidgetData('rt');
+
+        const widget = useWidgetStore.getState().widgets[0];
+        expect(widget.error).toMatchObject({ retryable: true, message: 'Trying again.' });
+        expect(widget.failedPolls).toBe(1);
+        expect(widget.waitForData).toBe(false);
+    });
+
+    it('stops a realtime widget after a failure that would repeat', async() => {
+        useWidgetStore.setState({ widgets: [{ __id: 'rt', data: { id: 5, type: realtime }, failedPolls: 2 }] });
+        getMock.mockRejectedValueOnce({ response: { status: 400, data: { message: 'This source does not support realtime data.' } } });
+
+        await useWidgetStore.getState().fetchWidgetData('rt');
+
+        const widget = useWidgetStore.getState().widgets[0];
+        expect(widget.error).toMatchObject({ retryable: false, message: 'Unable to fetch widget data.' });
+        expect(widget.failedPolls).toBe(0);
+    });
+
+    it('leaves other widget types to a manual refresh', async() => {
+        useWidgetStore.setState({ widgets: [{ __id: 'line', data: { id: 6, type: 'verbb\\metrix\\widgets\\Line' } }] });
+        getMock.mockRejectedValueOnce({ response: { status: 400, data: { retryable: true } } });
+
+        await useWidgetStore.getState().fetchWidgetData('line');
+
+        expect(useWidgetStore.getState().widgets[0].error).toMatchObject({ retryable: false, message: 'Unable to fetch widget data.' });
+    });
+
+    it('keeps the latest error on screen while trying again, and clears it once a poll succeeds', async() => {
+        const firstError = { message: 'Trying again.', error: { request: {} }, retryable: true };
+        useWidgetStore.setState({ widgets: [{ __id: 'rt', data: { id: 5, type: realtime }, error: firstError, failedPolls: 1 }] });
+
+        let fail;
+        getMock.mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject; }));
+        const pending = useWidgetStore.getState().fetchWidgetData('rt', { retry: true });
+
+        let widget = useWidgetStore.getState().widgets[0];
+        expect(widget.error).toBe(firstError);
+        expect(widget.loading).toBeFalsy();
+        expect(widget.waitForData).toBe(true);
+
+        const providerError = { response: { status: 400, data: { retryable: true, message: 'Provider down' } } };
+        fail(providerError);
+        await pending;
+
+        widget = useWidgetStore.getState().widgets[0];
+        expect(widget.error.error).toBe(providerError);
+        expect(widget.failedPolls).toBe(2);
+
+        getMock.mockResolvedValueOnce({ data: { rows: [[7]] } });
+        await useWidgetStore.getState().fetchWidgetData('rt', { retry: true });
+
+        widget = useWidgetStore.getState().widgets[0];
+        expect(widget.error).toBeNull();
+        expect(widget.failedPolls).toBe(0);
+        expect(widget.chartData).toEqual({ rows: [[7]] });
     });
 });

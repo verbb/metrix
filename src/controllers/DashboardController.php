@@ -21,6 +21,9 @@ use yii\web\TooManyRequestsHttpException;
 
 use Throwable;
 
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\RequestException;
+
 class DashboardController extends Controller
 {
     // Constants
@@ -268,7 +271,11 @@ class DashboardController extends Controller
                 }
             }
 
-            return $this->asFailure(Source::formatDashboardExceptionMessage($e));
+            // A provider that can't be reached, or that answers with a rate limit or its own server error, usually
+            // recovers without anyone changing a setting. Say so, and Realtime widgets keep polling instead of stopping.
+            return $this->asFailure(Source::formatDashboardExceptionMessage($e), array_filter([
+                'retryable' => $this->_isTemporaryProviderFailure($e),
+            ]));
         }
     }
 
@@ -578,6 +585,30 @@ class DashboardController extends Controller
         if (!Craft::$app->getCache()->add($cacheKey, true, self::REFRESH_COOLDOWN)) {
             throw new TooManyRequestsHttpException(Craft::t('metrix', 'This widget was refreshed recently. Please wait before refreshing it again.'));
         }
+    }
+
+    private function _isTemporaryProviderFailure(Throwable $exception): bool
+    {
+        // A source that needs reconnecting won't recover by asking again, whatever the underlying error was.
+        if (Source::isOAuthReconnectFailure($exception)) {
+            return false;
+        }
+
+        // Sources wrap provider errors in their own exceptions, so look through the whole chain.
+        for ($current = $exception; $current; $current = $current->getPrevious()) {
+            if ($current instanceof ConnectException) {
+                return true;
+            }
+
+            if ($current instanceof RequestException) {
+                $status = $current->getResponse()?->getStatusCode();
+
+                // No response means the transfer failed part way, such as a timeout after connecting.
+                return $status === null || $status >= 500 || in_array($status, [408, 429], true);
+            }
+        }
+
+        return false;
     }
 
     private function _closeSession(): void

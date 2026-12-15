@@ -2,10 +2,12 @@ import { create } from 'zustand';
 import { nanoid } from 'nanoid';
 import { arrayMove } from '@dnd-kit/sortable';
 
-import { api, getWidgetFetchFaceMessage } from '@utils';
+import { api, getWidgetFetchFaceMessage, isRetryableWidgetFetchError } from '@utils';
 import { getWidgetDataParams } from '@utils/dashboardPeriod';
 import { zustandHmrFix } from '@utils/store';
 import useAppStore from '@dashboard/hooks/useAppStore';
+
+const REALTIME_TYPE = 'verbb\\metrix\\widgets\\Realtime';
 
 const useWidgetStore = create((set, get) => {
     const reorderQueues = new Map();
@@ -204,7 +206,7 @@ const useWidgetStore = create((set, get) => {
             }
         },
 
-        fetchWidgetData: async(id, { refresh = false } = {}) => {
+        fetchWidgetData: async(id, { refresh = false, retry = false } = {}) => {
             const widget = get().widgets.find((w) => { return w.__id === id; });
 
             if (!widget) {
@@ -219,7 +221,11 @@ const useWidgetStore = create((set, get) => {
                     && get().widgets.find((current) => current.__id === id)?.requestId === requestId;
             };
 
-            get().updateWidgetState(widget, { requestId, loading: true, waitForData: true, error: null });
+            // A Realtime widget trying again after a failure keeps its error on screen until it gets an answer, so the
+            // message doesn't flash away behind a spinner on every attempt.
+            get().updateWidgetState(widget, retry
+                ? { requestId, waitForData: true }
+                : { requestId, loading: true, waitForData: true, error: null });
 
             try {
                 const payload = getWidgetDataParams(widget, { refresh });
@@ -237,6 +243,8 @@ const useWidgetStore = create((set, get) => {
                     chartData: response.data, // Store fetched chart data
                     loading: false,
                     waitForData: false,
+                    error: null,
+                    failedPolls: 0,
                 });
             } catch (error) {
                 if (!isCurrentRequest()) {
@@ -260,12 +268,18 @@ const useWidgetStore = create((set, get) => {
                     return;
                 }
 
+                // Realtime widgets try again by themselves after a failure that could clear up without anyone changing
+                // anything, such as a dropped connection or a provider outage. The count sets how long they wait.
+                const retryable = widget.data?.type === REALTIME_TYPE && isRetryableWidgetFetchError(error);
+
                 get().updateWidgetState(widget, {
                     loading: false,
                     waitForData: false,
+                    failedPolls: retryable ? (widget.failedPolls ?? 0) + 1 : 0,
                     error: {
-                        message: getWidgetFetchFaceMessage(error),
+                        message: getWidgetFetchFaceMessage(error, { retrying: retryable }),
                         error,
+                        retryable,
                     },
                 });
             }
