@@ -190,6 +190,9 @@ class Fathom extends CredentialsSource
         } else {
             $payload['field_grouping'] = $groupedDimension = $this->_getFieldDimension($widgetData);
             $payload['sort_by'] = $payload['aggregates'] . ':desc';
+
+            // Only the widget's top rows are shown, so don't fetch Fathom's default of up to 500 grouped rows.
+            $payload['limit'] = $widgetData->getRowLimit();
         }
 
         $response = $this->request('GET', 'aggregations', [

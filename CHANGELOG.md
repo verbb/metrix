@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Plausible and Fathom Table and Pie widgets now only request the rows they show, instead of every row for the period.
+
 ### Fixed
 - Fixed Umami, Plausible, Matomo and GoatCounter sources failing with a missing class error on Craft 5.0 to 5.10.5, by requiring the `craftcms/url-validator` package.
 - Fixed View analytics scopes for the primary Craft site not filtering widget data when the other sites use their own domains.

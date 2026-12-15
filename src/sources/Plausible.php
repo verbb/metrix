@@ -146,6 +146,11 @@ class Plausible extends CredentialsSource
 
         if ($widgetData->widget::supportsDimensions() && $widgetData->dimension) {
             $payload['dimensions'][] = $widgetData->dimension === 'visit:page' ? 'event:page' : $widgetData->dimension;
+
+            // Only the widget's top rows are shown, so ask for those instead of Plausible's 10,000-row default page.
+            // The explicit order keeps the limited rows the highest by the widget metric.
+            $payload['order_by'] = [[$widgetData->metric, 'desc']];
+            $payload['pagination'] = ['limit' => $widgetData->getRowLimit()];
         } elseif (!$widgetData->widget instanceof Counter) {
             $payload['dimensions'][] = $intervalDimension;
         }
