@@ -232,7 +232,16 @@ class Matomo extends CredentialsSource
         $parts = [];
 
         if ($hostname = $scope->getResolvedHostname()) {
-            $parts[] = 'pageHostname' . $this->_matomoOperator($scope->getHostnameMatch()) . $hostname;
+            // Matomo has no hostname segment, but it stores page URLs as `host/path` without the
+            // protocol or `www.`, so a hostname filter becomes a `pageUrl` filter on the URL's start.
+            $host = preg_replace('/^www\.(?=.)/', '', $hostname);
+
+            $parts[] = match ($scope->getHostnameMatch()) {
+                AnalyticsScope::MATCH_EXACT => 'pageUrl=^' . $host . '/',
+                // Matomo can't search the host alone, so this can also match the text in a path.
+                AnalyticsScope::MATCH_CONTAINS => 'pageUrl=@' . $host,
+                default => 'pageUrl=^' . $host,
+            };
         }
 
         if ($path = $scope->getResolvedPathPrefix()) {
