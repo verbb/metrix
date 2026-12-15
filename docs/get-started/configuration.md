@@ -70,6 +70,8 @@ return [
 ```
 
 Publicly routable self-hosted hosts do not need to be listed. Provider URLs are otherwise limited to HTTP or HTTPS public destinations and cannot follow redirects.
+
+A listed hostname must not resolve to the IPv6 loopback address `::1`, even when it also resolves to `127.0.0.1`. Craft’s URL validator always refuses `::1`, so connecting the Source and loading its widgets fail with “The provider URL is not a permitted remote address.” This often happens with `localhost`, which resolves to both addresses on many servers and in Docker and DDEV containers. Use a hostname that resolves to other addresses through DNS, such as the provider’s container name in Docker or DDEV, or a record in your internal DNS. Metrix checks the hostname with a DNS lookup, which doesn’t read your server’s hosts file. The provider URL needs a hostname, because an IP address such as `127.0.0.1` isn’t accepted there.
 :::
 
 
