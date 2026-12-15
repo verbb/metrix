@@ -160,6 +160,7 @@ return [
   'Only admins can use environment variables here.' => 'Only admins can use environment variables here.',
   'Other' => 'Other',
   'Page Views' => 'Page Views',
+  'Plausible doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.' => 'Plausible doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.',
   'Period' => 'Period',
   'Periods' => 'Periods',
   'Pick a date' => 'Pick a date',

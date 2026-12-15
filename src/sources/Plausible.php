@@ -13,6 +13,7 @@ use craft\helpers\App;
 use craft\helpers\Json;
 
 use DateTime;
+use Exception;
 use Throwable;
 
 use GuzzleHttp\Client;
@@ -137,11 +138,30 @@ class Plausible extends CredentialsSource
     {
         $intervalDimension = $this->_getIntervalDimension($widgetData);
         $dateRange = $widgetData->period::getCurrentDateRange();
+        $metric = $widgetData->metric;
+
+        // Plausible rejects event metrics broken down by session dimensions (entry and exit pages). Its own Entry and
+        // Exit pages reports count `visits` (total entrances and exits), so read page views by those pages from that.
+        // Events have no session equivalent.
+        if ($widgetData->widget::supportsDimensions() && in_array($widgetData->dimension, ['visit:entry_page', 'visit:exit_page'], true)) {
+            if ($metric === 'pageviews') {
+                $metric = 'visits';
+            } elseif ($metric === 'events') {
+                $metricLabels = array_column($this->fetchAvailableMetrics(), 'label', 'value');
+                $dimensionLabels = array_column($this->fetchAvailableDimensions(), 'label', 'value');
+
+                throw new Exception(Craft::t('metrix', 'Plausible doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.', [
+                    'metric' => $metricLabels[$metric],
+                    'dimension' => $dimensionLabels[$widgetData->dimension],
+                    'metrics' => implode(', ', array_diff_key($metricLabels, [$metric => true])),
+                ]));
+            }
+        }
 
         $payload = [
             'site_id' => $this->getSiteId(),
             'date_range' => $dateRange ? [$dateRange['start']->format(DATE_ATOM), $dateRange['end']->format(DATE_ATOM)] : 'all',
-            'metrics' => [$widgetData->metric],
+            'metrics' => [$metric],
         ];
 
         if ($widgetData->widget::supportsDimensions() && $widgetData->dimension) {
@@ -149,7 +169,7 @@ class Plausible extends CredentialsSource
 
             // Only the widget's top rows are shown, so ask for those instead of Plausible's 10,000-row default page.
             // The explicit order keeps the limited rows the highest by the widget metric.
-            $payload['order_by'] = [[$widgetData->metric, 'desc']];
+            $payload['order_by'] = [[$metric, 'desc']];
             $payload['pagination'] = ['limit' => $widgetData->getRowLimit()];
         } elseif (!$widgetData->widget instanceof Counter) {
             $payload['dimensions'][] = $intervalDimension;
