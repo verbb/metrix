@@ -8,6 +8,8 @@ use verbb\metrix\services\Widgets;
 use Craft;
 use craft\db\Migration;
 use craft\db\Table;
+use craft\events\PluginEvent;
+use craft\services\Plugins;
 
 use verbb\auth\Auth;
 
@@ -162,7 +164,38 @@ class Install extends Migration
         if (Craft::$app->getProjectConfig()->get('plugins.metrix', true) !== null) {
             Metrix::$plugin->getPresets()->ensurePresetsInDatabase();
         } else {
-            Metrix::$plugin->getPresets()->ensureDefaultPresets();
+            $this->_createDefaultPresets();
         }
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _createDefaultPresets(): void
+    {
+        $pluginsService = Craft::$app->getPlugins();
+
+        // Outside a plugin install the widget types already load, so the presets can be created straight away.
+        if ($pluginsService->isPluginEnabled('metrix')) {
+            Metrix::$plugin->getPresets()->ensureDefaultPresets();
+
+            return;
+        }
+
+        // Craft only registers the plugin after this migration has run, and until then it can't load Metrix's widget
+        // types. Presets built now would be written to project config as missing widgets, so wait for the install to
+        // finish. Craft still allows project config changes at that point, even when admin changes are disallowed.
+        $handler = function(PluginEvent $event) use (&$handler, $pluginsService): void {
+            if ($event->plugin->getHandle() !== 'metrix') {
+                return;
+            }
+
+            $pluginsService->off(Plugins::EVENT_AFTER_INSTALL_PLUGIN, $handler);
+
+            Metrix::$plugin->getPresets()->ensureDefaultPresets();
+        };
+
+        $pluginsService->on(Plugins::EVENT_AFTER_INSTALL_PLUGIN, $handler);
     }
 }
