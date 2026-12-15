@@ -13,6 +13,7 @@
 - Fixed View analytics scopes for a Craft site under a sub-path (such as `/de/`) also including pages from other paths that start with the same letters, such as `/design`.
 - Fixed views with the path prefix `/` (Begins with or Contains) failing to save again with a “Path Prefix cannot be blank” error. These views are now saved with no scope, since `/` matches every page.
 - Fixed views scoped to a disabled Craft site returning a “Craft site is unavailable” error through Craft’s HTTP MCP server.
+- Fixed Metrix’s MCP tools rejecting `last30Days`, the default period they report, when Last 30 Days is turned off in **Enabled Periods**.
 - Fixed Matomo widgets in a View scoped by hostname, or to a Craft site on its own domain, failing with an error about the site, token and report settings.
 - Fixed Matomo widgets in a View scoped to a Craft site under a sub-path (such as `/fr/`) always showing zero.
 - Fixed Matomo Referrer tables and pies always failing with a “check the site, token and report settings” error.

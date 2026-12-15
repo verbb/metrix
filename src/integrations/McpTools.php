@@ -376,11 +376,20 @@ class McpTools
     }
 
     /**
-     * Accepts a period handle, such as `lastWeek`, or the period's class name.
+     * Accepts a period handle, such as `lastWeek`, or the period's class name. The default period is accepted even
+     * when it's turned off for the dashboard, because queries and widgets still fall back to it and
+     * `metrix_sources_list` reports it as `defaultPeriod`.
      */
     private function _period(string $value): string
     {
-        foreach ($this->_enabledPeriods() as $period) {
+        $periods = $this->_enabledPeriods();
+        $default = Metrix::$plugin->getSettings()->getDefaultGlobalPeriod();
+
+        if (!in_array($default, $periods, true)) {
+            $periods[] = $default;
+        }
+
+        foreach ($periods as $period) {
             if (strcasecmp($value, $period) === 0 || strcasecmp($value, $this->_periodHandle($period)) === 0) {
                 return $period;
             }

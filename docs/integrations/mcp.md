@@ -32,7 +32,7 @@ Clients usually start with `metrix_sources_list`, then ask `metrix_query` or `me
 
 `metrix_query` takes a Source handle, a metric and a period. Metrics and dimensions can be one of Metrix’s common values, which mean the same thing across providers, or a provider’s own value from `metrix_sources_schema`. The common metrics are `visitors`, `pageviews`, `sessions`, `bounce_rate`, `avg_duration` and `events`. The common dimensions are `page`, `entry_page`, `source`, `referrer`, `country`, `region`, `device`, `browser` and `os`. Not every provider supports every one, and `metrix_sources_list` shows which ones each Source does.
 
-Periods use a short handle, such as `today`, `lastWeek`, `last30Days` or `allTime`, and only the [periods enabled](../get-started/configuration.md#enabledperiods) for the dashboard are available. A custom period’s handle is its class name with a lowercase first letter, and the full class name works too. Without a period, queries use **Last 30 Days**, the dashboard’s default.
+Periods use a short handle, such as `today`, `lastWeek`, `last30Days` or `allTime`, and only the [periods enabled](../get-started/configuration.md#enabledperiods) for the dashboard are available. A custom period’s handle is its class name with a lowercase first letter, and the full class name works too. Without a period, queries use **Last 30 Days**, the dashboard’s default. Its handle, `last30Days`, is always accepted, even when it’s turned off for the dashboard, because widgets that use the dashboard date range still fall back to it.
 
 For example, if your Plausible Source’s handle is `plausible`, these arguments ask how many people visited last week:
 
