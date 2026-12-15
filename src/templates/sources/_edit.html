@@ -47,6 +47,11 @@
 {% if source.id %}<input type="hidden" name="sourceId" value="{{ source.id }}">{% endif %}
 {{ redirectInput('metrix/sources') }}
 
+{# A source whose provider class can't be found keeps its stored type and settings until another provider is picked #}
+{% if source is missing %}
+    {{ source.getPlaceholderHtml() | raw }}
+{% endif %}
+
 <div id="source">
     {{ forms.textField({
         first: true,
@@ -98,7 +103,7 @@
             label: 'Provider' | t('metrix'),
             name: 'type',
             options: sourceOptions,
-            value: className(source),
+            value: source is missing ? source.expectedType : className(source),
             toggle: true,
             targetPrefix: '.source-settings-',
             required: true,

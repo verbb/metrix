@@ -122,6 +122,7 @@ class Sources extends Component
             $config['errorMessage'] = $e->getMessage();
             $config['expectedType'] = $config['type'];
             unset($config['type']);
+
             return new sourceTypes\MissingSource($config);
         }
     }
@@ -215,6 +216,7 @@ class Sources extends Component
 
         if ($runValidation && !$source->validate()) {
             Craft::info('Source not saved due to validation error.', __METHOD__);
+
             return false;
         }
 
@@ -228,7 +230,9 @@ class Sources extends Component
             $settingsForPersistence ?? $source->settings,
         );
 
-        if (!$isNewSource && ($sourceRecord->type !== get_class($source) || Json::decodeIfJson($sourceRecord->settings) != $settings)) {
+        $type = $this->_storedType($source);
+
+        if (!$isNewSource && ($sourceRecord->type !== $type || Json::decodeIfJson($sourceRecord->settings) != $settings)) {
             // Tokens, connection status and option lists belong to the saved provider configuration.
             $source->cache = [];
             $sourceRecord->cache = Json::encode([]);
@@ -237,7 +241,7 @@ class Sources extends Component
         $sourceRecord->name = $source->name;
         $sourceRecord->handle = $source->handle;
         $sourceRecord->enabled = $source->enabled;
-        $sourceRecord->type = get_class($source);
+        $sourceRecord->type = $type;
         $sourceRecord->settings = $settings;
 
         if ($isNewSource) {
@@ -386,7 +390,7 @@ class Sources extends Component
             $storedSettings = [];
         }
 
-        $sameProvider = !$sourceRecord->type || $sourceRecord->type === get_class($source);
+        $sameProvider = !$sourceRecord->type || $sourceRecord->type === $this->_storedType($source);
 
         foreach (array_unique($overrideKeys) as $attribute) {
             if ($sameProvider && array_key_exists($attribute, $storedSettings)) {
@@ -397,6 +401,15 @@ class Sources extends Component
         }
 
         return $settings;
+    }
+
+    /**
+     * A source whose provider class is missing is stored under the class it expects, so it loads as that provider
+     * again once the class is available.
+     */
+    private function _storedType(SourceInterface $source): string
+    {
+        return $source instanceof sourceTypes\MissingSource ? $source->expectedType : get_class($source);
     }
 
     private function _sources(): MemoizableArray

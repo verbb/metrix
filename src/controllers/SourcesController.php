@@ -7,6 +7,7 @@ use verbb\metrix\base\CredentialsSource;
 use verbb\metrix\base\SourceInterface;
 use verbb\metrix\helpers\Plugin;
 use verbb\metrix\helpers\SourceSecurity;
+use verbb\metrix\sources\MissingSource;
 
 use Craft;
 use craft\helpers\ArrayHelper;
@@ -86,6 +87,15 @@ class SourcesController extends Controller
         // Sort them by name
         ArrayHelper::multisort($sourceOptions, 'label');
 
+        // Keep a source with a missing provider class on its own type, rather than letting the select fall back to the
+        // first provider, which a save would then convert it to.
+        if ($source instanceof MissingSource && !in_array($source->expectedType, $allSourceTypes, true)) {
+            array_unshift($sourceOptions, [
+                'value' => $source->expectedType,
+                'label' => $source->expectedType,
+            ]);
+        }
+
         if ($handle && $sourcesService->getSourceByHandle($handle)) {
             $title = trim($source->name) ?: Craft::t('metrix', 'Edit Source');
         } else {
@@ -136,14 +146,25 @@ class SourcesController extends Controller
             }
         }
 
-        $source = $sourcesService->createSource([
-            'id' => $sourceId,
-            'type' => $type,
-            'name' => $this->request->getParam('name'),
-            'handle' => $this->request->getParam('handle'),
-            'enabled' => (bool)$this->request->getParam('enabled'),
-            'settings' => $this->request->getParam("types.$type"),
-        ]);
+        // A source with a missing provider class has no settings form, so unless another provider is picked, save it
+        // with its stored type and settings, ready for when the class is available again.
+        $keepMissingProvider = $storedSource instanceof MissingSource && (!$type || $type === $storedSource->expectedType);
+
+        if ($keepMissingProvider) {
+            $source = clone $storedSource;
+            $source->name = $this->request->getParam('name');
+            $source->handle = $this->request->getParam('handle');
+            $source->enabled = (bool)$this->request->getParam('enabled');
+        } else {
+            $source = $sourcesService->createSource([
+                'id' => $sourceId,
+                'type' => $type,
+                'name' => $this->request->getParam('name'),
+                'handle' => $this->request->getParam('handle'),
+                'enabled' => (bool)$this->request->getParam('enabled'),
+                'settings' => $this->request->getParam("types.$type"),
+            ]);
+        }
 
         // Source identity is authorised by the request's source ID, not provider settings.
         $source->id = $sourceId ? (int)$sourceId : null;
@@ -151,6 +172,11 @@ class SourcesController extends Controller
         $canManageSourceCredentials = Craft::$app->getUser()->checkPermission(Metrix::MANAGE_SOURCE_CREDENTIALS_PERMISSION);
         $responseSource = $canManageSourceCredentials ? $source : SourceSecurity::redactedSource($source);
         $sourceToSave = $source;
+
+        // Redaction can't tell which of a missing provider's settings are credentials, so leave them all out.
+        if (!$canManageSourceCredentials && $responseSource instanceof MissingSource) {
+            $responseSource->settings = null;
+        }
 
         if ($oldSource && !$canManageSourceCredentials) {
             $sourceToSave = SourceSecurity::prepareDelegatedSource($source, $oldSource);
@@ -179,7 +205,8 @@ class SourcesController extends Controller
 
         $settingsForPersistence = null;
 
-        if ($storedSource && !$canManageSourceCredentials) {
+        // The kept settings are the stored ones already, and a missing source's getSettings() wraps them.
+        if ($storedSource && !$canManageSourceCredentials && !$keepMissingProvider) {
             $settingsForPersistence = SourceSecurity::settingsForPersistence($sourceToSave, $storedSource);
         }
 
