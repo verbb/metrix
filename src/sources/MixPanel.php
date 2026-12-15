@@ -34,6 +34,8 @@ class MixPanel extends CredentialsSource
     public ?string $password = null;
     public ?string $projectId = null;
 
+    private array $_metadataFailures = [];
+
 
     // Public Methods
     // =========================================================================
@@ -178,23 +180,38 @@ class MixPanel extends CredentialsSource
     {
         $cacheKey = 'metrix.mixPanel.metadata.' . $this->getProjectId();
 
-        // Cache for 24 hours
-        return Craft::$app->getCache()->getOrSet($cacheKey, function() {
-            try {
-                $response = $this->request('GET', 'events/names', [
-                    'query' => [
-                        'project_id' => $this->getProjectId(),
-                        'type' => 'general',
-                    ],
-                ]);
+        // Failures aren't cached, so remember them briefly on this instance. Otherwise every widget label lookup
+        // re-sends the same failing request (and logs it again) while the provider is erroring. The short window
+        // lets long-running processes such as `craft mcp/serve` look up again once the provider recovers.
+        $failure = $this->_metadataFailures[$cacheKey] ?? null;
 
-                return $response;
-            } catch (Throwable $e) {
-                self::apiError($this, $e);
+        if ($failure && time() - $failure['time'] < 60) {
+            throw $failure['exception'];
+        }
 
-                return null; // In case of error, don't cache anything
-            }
-        }, 24 * 3600) ?? [];
+        try {
+            // Cache for 24 hours
+            return Craft::$app->getCache()->getOrSet($cacheKey, function() {
+                try {
+                    $response = $this->request('GET', 'events/names', [
+                        'query' => [
+                            'project_id' => $this->getProjectId(),
+                            'type' => 'general',
+                        ],
+                    ]);
+
+                    return $response;
+                } catch (Throwable $e) {
+                    self::apiError($this, $e);
+
+                    return null; // In case of error, don't cache anything
+                }
+            }, 24 * 3600) ?? [];
+        } catch (Throwable $e) {
+            $this->_metadataFailures[$cacheKey] = ['exception' => $e, 'time' => time()];
+
+            throw $e;
+        }
     }
 
     private function _getIntervalDimension(WidgetDataInterface $widgetData): string

@@ -42,6 +42,8 @@ class GoogleAnalytics extends OAuthSource
     public ?string $accountId = null;
     public ?string $propertyId = null;
 
+    private array $_metadataFailures = [];
+
 
     // Public Methods
     // =========================================================================
@@ -350,18 +352,33 @@ class GoogleAnalytics extends OAuthSource
     {
         $cacheKey = 'metrix.googleAnalytics.metadata.' . $this->getPropertyId();
 
-        // Cache for 24 hours
-        return Craft::$app->getCache()->getOrSet($cacheKey, function() {
-            try {
-                $response = $this->request('GET', 'https://analyticsdata.googleapis.com/v1beta/' . $this->getPropertyId() . '/metadata');
+        // Failures aren't cached, so remember them briefly on this instance. Otherwise every widget label lookup
+        // re-sends the same failing request (and logs it again) while the provider is erroring. The short window
+        // lets long-running processes such as `craft mcp/serve` look up again once the provider recovers.
+        $failure = $this->_metadataFailures[$cacheKey] ?? null;
 
-                return $response;
-            } catch (Throwable $e) {
-                self::apiError($this, $e);
+        if ($failure && time() - $failure['time'] < 60) {
+            throw $failure['exception'];
+        }
 
-                return null; // In case of error, don't cache anything
-            }
-        }, 24 * 3600) ?? [];
+        try {
+            // Cache for 24 hours
+            return Craft::$app->getCache()->getOrSet($cacheKey, function() {
+                try {
+                    $response = $this->request('GET', 'https://analyticsdata.googleapis.com/v1beta/' . $this->getPropertyId() . '/metadata');
+
+                    return $response;
+                } catch (Throwable $e) {
+                    self::apiError($this, $e);
+
+                    return null; // In case of error, don't cache anything
+                }
+            }, 24 * 3600) ?? [];
+        } catch (Throwable $e) {
+            $this->_metadataFailures[$cacheKey] = ['exception' => $e, 'time' => time()];
+
+            throw $e;
+        }
     }
 
     private function _getPropertyCreationDate(): string
