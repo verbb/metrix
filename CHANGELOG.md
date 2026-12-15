@@ -7,6 +7,7 @@
 - Fixed View analytics scopes for the primary Craft site not filtering widget data when the other sites use their own domains.
 - Fixed View analytics scopes for a Craft site under a sub-path (such as `/de/`) also including pages from other paths that start with the same letters, such as `/design`.
 - Fixed Matomo widgets in a View scoped by hostname, or to a Craft site on its own domain, failing with an error about the site, token and report settings.
+- Fixed Matomo widgets in a View scoped to a Craft site under a sub-path (such as `/fr/`) always showing zero.
 - Fixed Matomo Unique Visitors widgets, and Pageviews tables and pies by country, browser or city, showing 0 when Matomo doesn’t report that metric for the date range or report. They now show a message explaining why.
 - Fixed the dashboard re-sending a failed Mixpanel or Google Analytics metadata request for every widget label, which slowed page loads while the provider was returning errors.
 - Fixed Table and Pie widgets showing a single “total” row or a list of dates when their Common dimension isn’t supported by the source, such as preset widgets applied to Matomo, Cloudflare or Fathom. They now say the dimension isn’t available.

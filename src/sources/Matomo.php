@@ -245,12 +245,16 @@ class Matomo extends CredentialsSource
         }
 
         if ($path = $scope->getResolvedPathPrefix()) {
-            // pageUrl segment operators apply to the full URL; path matching is best-effort.
-            // Craft site paths end at a segment boundary, so `/de` doesn't also match `/design`.
-            // Matomo gives `,` (OR) precedence over `;` (AND).
+            // Matomo stores page URLs as `host/path` without the protocol or `www.`, so a bare path can
+            // only match with Contains. A Craft site's host comes from its base URL. A manual path
+            // prefix has no host to add, so it still only matches with Contains.
+            $value = $this->_craftSiteUrlHost($scope) . $path;
+
+            // Craft site paths end at a segment boundary, so `/de` doesn't also match `/design`. The site's
+            // own home page can also carry a query string. Matomo gives `,` (OR) precedence over `;` (AND).
             $parts[] = $scope->isPathSegmentMatch()
-                ? 'pageUrl==' . $path . ',pageUrl=^' . $path . '/'
-                : 'pageUrl' . $this->_matomoOperator($scope->getPathMatch()) . $path;
+                ? 'pageUrl==' . $value . ',pageUrl=^' . $value . '/,pageUrl=^' . $value . '?'
+                : 'pageUrl' . $this->_matomoOperator($scope->getPathMatch()) . $value;
         }
 
         if ($parts === []) {
@@ -309,6 +313,18 @@ class Matomo extends CredentialsSource
             AnalyticsScope::MATCH_CONTAINS => '=@',
             default => '=^',
         };
+    }
+
+    /**
+     * The host a Craft site scope's page URLs are stored under in Matomo (without `www.`), or an
+     * empty string for other scopes and for a base URL without a host.
+     */
+    private function _craftSiteUrlHost(AnalyticsScope $scope): string
+    {
+        $site = $scope->mode === AnalyticsScope::MODE_CRAFT_SITE ? $scope->getCraftSite() : null;
+        $host = $site ? parse_url((string)$site->getBaseUrl(), PHP_URL_HOST) : null;
+
+        return is_string($host) ? preg_replace('/^www\.(?=.)/', '', strtolower($host)) : '';
     }
 
     private function _fetchSummaryData(WidgetDataInterface $widgetData): array

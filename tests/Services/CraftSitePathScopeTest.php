@@ -38,6 +38,8 @@ it('limits a sub-path Craft site scope to whole path segments', function() {
     $matomo = [];
     (new Matomo())->applyAnalyticsScope($matomo, $scope);
     $regex = '/' . $plausible['filters'][0][2][0] . '/';
+    // Matomo stores page URLs as `host/path` without `www.`.
+    $url = preg_replace('/^www\./', '', strtolower((string)parse_url((string)Craft::$app->getSites()->getPrimarySite()->getBaseUrl(), PHP_URL_HOST))) . '/de';
 
     expect($scope->getResolvedPathPrefix())->toBe('/de')
         ->and($plausible['filters'])->toBe([['matches', 'event:page', ['^\\/de(\\/|$)']]])
@@ -48,7 +50,7 @@ it('limits a sub-path Craft site scope to whole path segments', function() {
             ['filter' => ['fieldName' => 'pagePath', 'stringFilter' => ['matchType' => 'EXACT', 'value' => '/de']]],
             ['filter' => ['fieldName' => 'pagePath', 'stringFilter' => ['matchType' => 'BEGINS_WITH', 'value' => '/de/']]],
         ]]])
-        ->and($matomo['segment'])->toBe('pageUrl==/de,pageUrl=^/de/');
+        ->and($matomo['segment'])->toBe("pageUrl=={$url},pageUrl=^{$url}/,pageUrl=^{$url}?");
 });
 
 it('keeps plain prefix matching for a manual path prefix', function() {
