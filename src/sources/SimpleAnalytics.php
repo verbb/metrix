@@ -40,6 +40,18 @@ class SimpleAnalytics extends CredentialsSource
     // Public Methods
     // =========================================================================
 
+    public function __construct($config = [])
+    {
+        // A new source starts on Craft's time zone, so Simple Analytics returns days and hours that line up with the
+        // periods Metrix builds. A saved source keeps the time zone it stored, including the `UTC` default it was
+        // created with.
+        if (empty($config['id']) && !array_key_exists('timezone', $config)) {
+            $config['timezone'] = Craft::$app->getTimeZone();
+        }
+
+        parent::__construct($config);
+    }
+
     public function defineRules(): array
     {
         $rules = parent::defineRules();

@@ -30,7 +30,7 @@
 
 {{ macros.proxyField(fieldVariables, 'autosuggestField', {
     label: 'Timezone' | t('metrix'),
-    instructions: 'Timezone for histogram data (e.g. UTC or Europe/Amsterdam).' | t('metrix'),
+    instructions: 'Simple Analytics counts days and hours in this time zone, such as `Europe/Amsterdam`. Match Craft’s time zone so charts line up with the dashboard’s periods, or leave it blank to use UTC.' | t('metrix'),
     name: 'timezone',
     suggestEnvVars: true,
     value: source.timezone,

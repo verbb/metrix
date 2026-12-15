@@ -179,6 +179,7 @@ return [
   'Username' => 'Username',
   'Password' => 'Password',
   'Timezone' => 'Timezone',
+  'Simple Analytics counts days and hours in this time zone, such as `Europe/Amsterdam`. Match Craft’s time zone so charts line up with the dashboard’s periods, or leave it blank to use UTC.' => 'Simple Analytics counts days and hours in this time zone, such as `Europe/Amsterdam`. Match Craft’s time zone so charts line up with the dashboard’s periods, or leave it blank to use UTC.',
   'Unable to authenticate with Umami.' => 'Unable to authenticate with Umami.',
   'Unable to authenticate with Pirsch.' => 'Unable to authenticate with Pirsch.',
   'Matomo didn’t return Unique Visitors for this date range. Matomo only processes Unique Visitors for some periods, such as days and weeks, unless it’s configured otherwise.' => 'Matomo didn’t return Unique Visitors for this date range. Matomo only processes Unique Visitors for some periods, such as days and weeks, unless it’s configured otherwise.',
