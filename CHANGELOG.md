@@ -20,6 +20,7 @@
 - Fixed the Pirsch average visit duration counter averaging time on page across pages without weighting. It now reports the average session duration for the period, matching the chart.
 - Fixed Cloudflare Table and Pie widgets sending an invalid query for Page Views by Country or Requests, Bandwidth and Threats by Browser. They now explain which metrics Cloudflare reports for that dimension.
 - Fixed Umami Line and Bar widgets for bounce rate, average visit duration or bounces charting page views instead. They now show a message that Umami can’t chart those metrics over time.
+- Fixed custom periods with a yearly interval plotting a single month’s value for each year with Umami, Pirsch and Simple Analytics sources.
 - Fixed Fathom Bounce Rate chart tooltips showing “-” instead of the percentage.
 - Fixed the dashboard re-sending a failed Mixpanel or Google Analytics metadata request for every widget label, which slowed page loads while the provider was returning errors.
 - Fixed Table and Pie widgets showing a single “total” row or a list of dates when their Common dimension isn’t supported by the source, such as preset widgets applied to Matomo, Cloudflare or Fathom. They now say the dimension isn’t available.

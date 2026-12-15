@@ -429,7 +429,8 @@ class Umami extends CredentialsSource
     {
         return match ($widgetData->period::getIntervalDimension()) {
             Period::INTERVAL_HOUR => 'hour',
-            Period::INTERVAL_MONTH, Period::INTERVAL_YEAR => 'month',
+            Period::INTERVAL_MONTH => 'month',
+            Period::INTERVAL_YEAR => 'year',
             default => 'day',
         };
     }

@@ -411,7 +411,8 @@ class Pirsch extends CredentialsSource
     private function _getScale(WidgetDataInterface $widgetData): string
     {
         return match ($widgetData->period::getIntervalDimension()) {
-            Period::INTERVAL_MONTH, Period::INTERVAL_YEAR => 'month',
+            Period::INTERVAL_MONTH => 'month',
+            Period::INTERVAL_YEAR => 'year',
             default => 'day',
         };
     }

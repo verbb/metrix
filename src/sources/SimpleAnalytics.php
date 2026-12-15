@@ -224,6 +224,11 @@ class SimpleAnalytics extends CredentialsSource
                 $date .= sprintf(' %02d:00:00', $row['hour']);
             }
 
+            // A yearly bucket can start on the range's first day, so key it to the year like the plot dimensions.
+            if ($widgetData->period::getIntervalDimension() === Period::INTERVAL_YEAR) {
+                $date = substr($date, 0, 4) . '-01-01';
+            }
+
             $data[$date] = $row[$widgetData->metric] ?? 0;
         }
 
@@ -297,7 +302,8 @@ class SimpleAnalytics extends CredentialsSource
     {
         return match ($widgetData->period::getIntervalDimension()) {
             Period::INTERVAL_HOUR => 'hour',
-            Period::INTERVAL_MONTH, Period::INTERVAL_YEAR => 'month',
+            Period::INTERVAL_MONTH => 'month',
+            Period::INTERVAL_YEAR => 'year',
             default => 'day',
         };
     }
