@@ -389,6 +389,15 @@ abstract class Widget extends SavableComponent implements WidgetInterface
             ]));
         }
 
+        // Turning a source off stops Metrix using it everywhere else, so its widgets mustn't keep calling the
+        // provider either. Re-enabling the source restores them unchanged. Only an explicit `false` counts, as
+        // sources built in code can leave `enabled` unset.
+        if ($source->enabled === false) {
+            throw new Exception(Craft::t('metrix', 'The “{source}” source is disabled. Enable it in Sources to load this widget’s data.', [
+                'source' => $source->name,
+            ]));
+        }
+
         if (!$period && $dataTypeClass !== RealtimeData::class) {
             return [];
         }
