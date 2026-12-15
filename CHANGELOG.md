@@ -39,6 +39,7 @@
 - Fixed the dashboard setup checklist asking to connect a source that was already connected but not enabled. It now says the source needs turning on.
 - Fixed the dashboard setup checklist not showing after Metrix was uninstalled and reinstalled.
 - Fixed saving a source whose provider is no longer installed turning it into a Cloudflare source and losing its settings. The source’s edit page now says the provider can’t be found.
+- Fixed refreshing a provider’s zones, sites or properties failing on MySQL and MariaDB when the account has a large number of them.
 - Fixed metrics and dimensions picked in the preset editor not being saved correctly, which could title widgets “Widget” or label them with a different metric once the preset was applied.
 - Fixed preset widgets losing their source when project config was rebuilt or the preset was saved on an environment where that source doesn’t exist.
 - Fixed Fathom Unique Visitors and Plausible Page widgets saved before Metrix 2.1 showing “Widget” or no Page label in their title and column headings.

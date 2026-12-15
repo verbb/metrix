@@ -70,7 +70,7 @@ class Install extends Migration
             'type' => $this->string()->notNull(),
             'settings' => $this->text(),
             'sortOrder' => $this->smallInteger()->unsigned(),
-            'cache' => $this->text(),
+            'cache' => $this->longText(),
             'dateLastFetch' => $this->dateTime(),
             'dateCreated' => $this->dateTime()->notNull(),
             'dateUpdated' => $this->dateTime()->notNull(),
