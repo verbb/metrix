@@ -24,7 +24,7 @@ describe('useWidgetStore duplicate lifecycle', () => {
         useWidgetStore.setState({ widgets: [], fetchGeneration: 0 });
         globalThis.Craft = {
             t: (_category, message) => message,
-            cp: { displayError: vi.fn() },
+            cp: { displayError: vi.fn(), displayNotice: vi.fn() },
         };
         vi.spyOn(console, 'error').mockImplementation(() => {});
     });
@@ -238,5 +238,32 @@ describe('useWidgetStore duplicate lifecycle', () => {
         expect(postMock).toHaveBeenCalledWith('widget-data', { id: 10, refresh: true });
         expect(useWidgetStore.getState().widgets[0].chartData.total).toBe(25);
         expect(useWidgetStore.getState().widgets[0].waitForData).toBe(false);
+    });
+
+    it('keeps the current data when a refresh is throttled', async() => {
+        const message = 'This widget was refreshed recently. Please wait before refreshing it again.';
+        const widget = { __id: 'first', data: { id: 10 }, chartData: { total: 25 }, loading: false, waitForData: false };
+        useWidgetStore.setState({ widgets: [widget] });
+        postMock.mockRejectedValueOnce({ response: { status: 429, data: { message } } });
+
+        await useWidgetStore.getState().refreshWidgetData('first');
+
+        const current = useWidgetStore.getState().widgets[0];
+        expect(current.chartData).toEqual({ total: 25 });
+        expect(current.error).toBeNull();
+        expect(current.loading).toBe(false);
+        expect(current.waitForData).toBe(false);
+        expect(Craft.cp.displayNotice).toHaveBeenCalledWith(message);
+    });
+
+    it('still shows other refresh failures on the widget', async() => {
+        const widget = { __id: 'first', data: { id: 10 }, chartData: { total: 25 } };
+        useWidgetStore.setState({ widgets: [widget] });
+        postMock.mockRejectedValueOnce({ response: { status: 500, data: { message: 'Provider error' } } });
+
+        await useWidgetStore.getState().refreshWidgetData('first');
+
+        expect(useWidgetStore.getState().widgets[0].error.message).toBe('Unable to fetch widget data.');
+        expect(Craft.cp.displayNotice).not.toHaveBeenCalled();
     });
 });

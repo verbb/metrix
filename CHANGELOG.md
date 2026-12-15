@@ -33,6 +33,7 @@
 - Fixed widgets on a disabled source still loading data from the provider.
 - Fixed widgets on a source whose provider is no longer installed showing an unknown method error instead of saying the provider isn’t available.
 - Fixed concurrent loads and refreshes of the same Counter or Line widget each requesting the previous period from the provider again.
+- Fixed a widget’s data being replaced by an error when Refresh was chosen again within a few seconds.
 - Fixed the Default Widget Period setting showing only while Inherit Dashboard Period was on, and new widgets that inherit the dashboard period using Today instead of Last 30 Days after the Widgets settings were saved.
 - Fixed `enabledPeriods` config groups past the fifth being merged together in the dashboard date-range menu.
 - Fixed the dashboard and preset editor failing to load when the Enabled Widget Types setting includes a widget type that is no longer installed.

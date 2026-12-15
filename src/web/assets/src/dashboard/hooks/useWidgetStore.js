@@ -243,6 +243,23 @@ const useWidgetStore = create((set, get) => {
                     return;
                 }
 
+                // The server throttles manual refreshes with a short per-widget cooldown (429).
+                // The data on screen is still valid, so restore the pre-refresh state and say why.
+                if (refresh && error?.response?.status === 429) {
+                    get().updateWidgetState(widget, {
+                        loading: false,
+                        waitForData: false,
+                        error: widget.error ?? null,
+                    });
+
+                    Craft.cp?.displayNotice?.(
+                        error.response.data?.message
+                            || Craft.t('metrix', 'This widget was refreshed recently. Please wait before refreshing it again.'),
+                    );
+
+                    return;
+                }
+
                 get().updateWidgetState(widget, {
                     loading: false,
                     waitForData: false,
