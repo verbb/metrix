@@ -8,6 +8,7 @@ use verbb\metrix\periods\AllTime;
 use verbb\metrix\periods\Last7Days;
 use verbb\metrix\sources\Fathom;
 use verbb\metrix\widgets\Counter;
+use verbb\metrix\widgets\Line;
 use verbb\metrix\widgets\Table;
 
 it('uses Fathom date filters and reads ungrouped totals', function() {
@@ -22,7 +23,7 @@ it('uses Fathom date filters and reads ungrouped totals', function() {
         'aggregates' => 'visits',
         'date_from' => $range['start']->format('Y-m-d H:i:s'),
         'date_to' => $range['end']->format('Y-m-d H:i:s'),
-    ])->and(array_values($data))->toBe(['45']);
+    ])->and(array_values($data))->toBe([45]);
 });
 
 it('omits Fathom date filters for all recorded history', function() {
@@ -32,7 +33,7 @@ it('omits Fathom date filters for all recorded history', function() {
     $data = $source->fetchData(new WidgetData(['widget' => new Counter(), 'period' => AllTime::class, 'metric' => 'pageviews']));
     parse_str($history[0]['request']->getUri()->getQuery(), $query);
 
-    expect($query)->not->toHaveKeys(['date_from', 'date_to'])->and(array_values($data))->toBe(['120']);
+    expect($query)->not->toHaveKeys(['date_from', 'date_to'])->and(array_values($data))->toBe([120]);
 });
 
 it('keeps direct and zero-valued Fathom dimension labels', function() {
@@ -41,7 +42,16 @@ it('keeps direct and zero-valued Fathom dimension labels', function() {
     ProviderHttp::mock($source, [[['referrer_hostname' => '', 'pageviews' => '12'], ['referrer_hostname' => '0', 'pageviews' => '4']]], $history);
     $data = $source->fetchData(new WidgetData(['widget' => new Table(), 'period' => Last7Days::class, 'metric' => 'pageviews', 'dimension' => 'referrer']));
 
-    expect($data)->toBe(['' => '12', 0 => '4']);
+    expect($data)->toBe(['' => 12, 0 => 4]);
+});
+
+it('returns Fathom chart values as numbers so percentage tooltips can format them', function() {
+    $source = new Fathom();
+    $history = [];
+    ProviderHttp::mock($source, [[['bounce_rate' => '42.5', 'date' => '2026-09-14'], ['bounce_rate' => '40', 'date' => '2026-09-15'], ['bounce_rate' => null, 'date' => '2026-09-16']]], $history);
+    $data = $source->fetchData(new WidgetData(['widget' => new Line(), 'period' => Last7Days::class, 'metric' => 'bounce_rate']));
+
+    expect($data)->toBe(['2026-09-14' => 42.5, '2026-09-15' => 40, '2026-09-16' => null]);
 });
 
 it('lists Fathom sites beyond the first page', function() {

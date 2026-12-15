@@ -203,6 +203,12 @@ class Fathom extends CredentialsSource
 
         foreach ($response as $result) {
             $metric = $result[$metricName] ?? null;
+
+            // Fathom returns every numeric value as a string. Chart tooltips and JSON consumers (MCP) expect numbers.
+            if (is_numeric($metric)) {
+                $metric += 0;
+            }
+
             $dimension = $widgetData->widget instanceof Counter ? 'total' : ($result[$groupedDimension] ?? null);
 
             if ($dimension !== null) {
