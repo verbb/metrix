@@ -241,7 +241,9 @@ class Plausible extends CredentialsSource
                 $filters[] = ['contains', 'event:page', [$path]];
             } else {
                 // begins_with — Stats API `matches` with a anchored regex (not substring contains).
-                $filters[] = ['matches', 'event:page', ['^' . preg_quote($path, '/')]];
+                // Craft site paths end at a segment boundary, so `/de` doesn't also match `/design`.
+                $boundary = $scope->isPathSegmentMatch() ? '(\/|$)' : '';
+                $filters[] = ['matches', 'event:page', ['^' . preg_quote($path, '/') . $boundary]];
             }
         }
 

@@ -232,7 +232,11 @@ class Matomo extends CredentialsSource
 
         if ($path = $scope->getResolvedPathPrefix()) {
             // pageUrl segment operators apply to the full URL; path matching is best-effort.
-            $parts[] = 'pageUrl' . $this->_matomoOperator($scope->getPathMatch()) . $path;
+            // Craft site paths end at a segment boundary, so `/de` doesn't also match `/design`.
+            // Matomo gives `,` (OR) precedence over `;` (AND).
+            $parts[] = $scope->isPathSegmentMatch()
+                ? 'pageUrl==' . $path . ',pageUrl=^' . $path . '/'
+                : 'pageUrl' . $this->_matomoOperator($scope->getPathMatch()) . $path;
         }
 
         if ($parts === []) {

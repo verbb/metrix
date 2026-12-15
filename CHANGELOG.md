@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed Umami, Plausible, Matomo and GoatCounter sources failing with a missing class error on Craft 5.0 to 5.10.5, by requiring the `craftcms/url-validator` package.
+- Fixed View analytics scopes for a Craft site under a sub-path (such as `/de/`) also including pages from other paths that start with the same letters, such as `/design`.
 - Fixed the dashboard re-sending a failed Mixpanel or Google Analytics metadata request for every widget label, which slowed page loads while the provider was returning errors.
 - Fixed Table and Pie widgets showing a single “total” row or a list of dates when their Common dimension isn’t supported by the source, such as preset widgets applied to Matomo, Cloudflare or Fathom. They now say the dimension isn’t available.
 - Fixed widgets on a disabled source still loading data from the provider.

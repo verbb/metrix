@@ -185,6 +185,16 @@ class AnalyticsScope extends Model
             : ($this->match ?: self::MATCH_BEGINS_WITH);
     }
 
+    /**
+     * Whether a begins-with path filter must stop at a path-segment boundary. A Craft site under
+     * `/de/` covers `/de` and `/de/…`, but not sibling paths such as `/design`. Manual path prefixes
+     * keep plain prefix matching, where users can enter `/de/` themselves.
+     */
+    public function isPathSegmentMatch(): bool
+    {
+        return $this->mode === self::MODE_CRAFT_SITE && $this->getPathMatch() === self::MATCH_BEGINS_WITH;
+    }
+
     public function getCraftSite(): ?Site
     {
         if (!$this->craftSiteId) {

@@ -213,6 +213,7 @@ class GoogleAnalytics extends OAuthSource
                 if ($widgetData->metric === 'bounceRate' && is_numeric($metric)) {
                     $metric = round((float)$metric * 100, 10);
                 }
+
                 $dimension = $widgetData->widget instanceof Counter
                     ? 'total'
                     : $this->_formatDimension($widgetData, $result['dimensionValues'][0]['value'] ?? null);
@@ -278,7 +279,13 @@ class GoogleAnalytics extends OAuthSource
         }
 
         if ($path = $scope->getResolvedPathPrefix()) {
-            $filters[] = $this->_dimensionFilter('pagePath', $path, $scope->getPathMatch());
+            // Craft site paths end at a segment boundary, so `/de` doesn't also match `/design`.
+            $filters[] = $scope->isPathSegmentMatch()
+                ? ['orGroup' => ['expressions' => [
+                    $this->_dimensionFilter('pagePath', $path, AnalyticsScope::MATCH_EXACT),
+                    $this->_dimensionFilter('pagePath', $path . '/', AnalyticsScope::MATCH_BEGINS_WITH),
+                ]]]
+                : $this->_dimensionFilter('pagePath', $path, $scope->getPathMatch());
         }
 
         if ($filters === []) {
