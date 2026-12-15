@@ -201,7 +201,9 @@ class AnalyticsScope extends Model
             return null;
         }
 
-        return Craft::$app->getSites()->getSiteById($this->craftSiteId);
+        // Include disabled sites in every request, as Craft's default leaves them out of requests without a CP session,
+        // such as its HTTP MCP server. Only a deleted site makes the scope unavailable.
+        return Craft::$app->getSites()->getSiteById($this->craftSiteId, withDisabled: true);
     }
 
     public function getSummaryLabel(): ?string
