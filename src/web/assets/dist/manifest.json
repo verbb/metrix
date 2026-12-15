@@ -9,13 +9,13 @@
     ]
   },
   "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/AutocompleteField.js": {
-    "file": "assets/AutocompleteField-CUABzv09.js",
+    "file": "assets/AutocompleteField-BpCYmnEw.js",
     "name": "AutocompleteField",
     "src": "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/AutocompleteField.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_has-slot-DJv86HKx-BcQ9P2Se.js",
       "_preload-helper-C5jdQSav.js",
       "_dndkit-DTpH6xrR.js",
@@ -32,13 +32,13 @@
     ]
   },
   "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/CheckboxSelectField.js": {
-    "file": "assets/CheckboxSelectField-BXvDqbzP.js",
+    "file": "assets/CheckboxSelectField-DAfOt52x.js",
     "name": "CheckboxSelectField",
     "src": "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/CheckboxSelectField.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_has-slot-DJv86HKx-BcQ9P2Se.js",
       "_preload-helper-C5jdQSav.js",
       "_dndkit-DTpH6xrR.js",
@@ -50,13 +50,13 @@
     ]
   },
   "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/CodeEditorField.js": {
-    "file": "assets/CodeEditorField-RTZm9Zs4.js",
+    "file": "assets/CodeEditorField-DMR1Rdw7.js",
     "name": "CodeEditorField",
     "src": "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/CodeEditorField.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_has-slot-DJv86HKx-BcQ9P2Se.js",
       "_preload-helper-C5jdQSav.js",
       "_dndkit-DTpH6xrR.js",
@@ -68,13 +68,13 @@
     ]
   },
   "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/ColorField.js": {
-    "file": "assets/ColorField-639geIm6.js",
+    "file": "assets/ColorField-CYBIbPPN.js",
     "name": "ColorField",
     "src": "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/ColorField.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_has-slot-DJv86HKx-BcQ9P2Se.js",
       "_preload-helper-C5jdQSav.js",
       "_dndkit-DTpH6xrR.js",
@@ -87,24 +87,24 @@
     ]
   },
   "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/ComboboxField.js": {
-    "file": "assets/ComboboxField-BvGle5HN.js",
+    "file": "assets/ComboboxField-C0das15_.js",
     "name": "ComboboxField",
     "src": "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/ComboboxField.js",
     "isDynamicEntry": true,
     "imports": [
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_react-vendor-CyP0uUi7.js",
       "_Field-BzMQLv6d.js"
     ]
   },
   "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/DateTimeField.js": {
-    "file": "assets/DateTimeField-BobSlCkI.js",
+    "file": "assets/DateTimeField-BClsn-xG.js",
     "name": "DateTimeField",
     "src": "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/DateTimeField.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_has-slot-DJv86HKx-BcQ9P2Se.js",
       "_preload-helper-C5jdQSav.js",
       "_dndkit-DTpH6xrR.js",
@@ -134,13 +134,13 @@
     ]
   },
   "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/LightswitchField.js": {
-    "file": "assets/LightswitchField-CBq9QSrt.js",
+    "file": "assets/LightswitchField-f1zvbscE.js",
     "name": "LightswitchField",
     "src": "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/LightswitchField.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_has-slot-DJv86HKx-BcQ9P2Se.js",
       "_preload-helper-C5jdQSav.js",
       "_dndkit-DTpH6xrR.js",
@@ -155,25 +155,25 @@
     ]
   },
   "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/NumberField.js": {
-    "file": "assets/NumberField-CxfR3CGW.js",
+    "file": "assets/NumberField-D1q91EAK.js",
     "name": "NumberField",
     "src": "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/NumberField.js",
     "isDynamicEntry": true,
     "imports": [
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_react-vendor-CyP0uUi7.js",
       "_Field-BzMQLv6d.js",
       "_Input-C9MONgtA.js"
     ]
   },
   "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/RadioGroupField.js": {
-    "file": "assets/RadioGroupField-Be1GSgLc.js",
+    "file": "assets/RadioGroupField-wqReS-fU.js",
     "name": "RadioGroupField",
     "src": "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/RadioGroupField.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_has-slot-DJv86HKx-BcQ9P2Se.js",
       "_preload-helper-C5jdQSav.js",
       "_dndkit-DTpH6xrR.js",
@@ -187,39 +187,39 @@
     ]
   },
   "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/SelectField.js": {
-    "file": "assets/SelectField-BTCEHYdl.js",
+    "file": "assets/SelectField-B3qpAWDt.js",
     "name": "SelectField",
     "src": "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/SelectField.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_dndkit-DTpH6xrR.js",
       "_react-vendor-CyP0uUi7.js",
       "_Field-BzMQLv6d.js",
-      "_SelectInput-DpG8mjuX.js"
+      "_SelectInput-JCoYSjlI.js"
     ]
   },
   "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/TextField.js": {
-    "file": "assets/TextField-DPGeCf5Z.js",
+    "file": "assets/TextField-Bp_zPfI4.js",
     "name": "TextField",
     "src": "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/TextField.js",
     "isDynamicEntry": true,
     "imports": [
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_react-vendor-CyP0uUi7.js",
       "_Field-BzMQLv6d.js",
       "_Input-C9MONgtA.js"
     ]
   },
   "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/TextareaField.js": {
-    "file": "assets/TextareaField-Dd9sqwk8.js",
+    "file": "assets/TextareaField-BjfYOi3H.js",
     "name": "TextareaField",
     "src": "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/TextareaField.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_has-slot-DJv86HKx-BcQ9P2Se.js",
       "_preload-helper-C5jdQSav.js",
       "_dndkit-DTpH6xrR.js",
@@ -232,12 +232,12 @@
       "_field-labels-pY-gQDwQ-qJ92s-2-.js"
     ]
   },
-  "_ChartRenderer-BVH7F4D-.js": {
-    "file": "assets/ChartRenderer-BVH7F4D-.js",
+  "_ChartRenderer-a33I_03t.js": {
+    "file": "assets/ChartRenderer-a33I_03t.js",
     "name": "ChartRenderer",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_dndkit-DTpH6xrR.js",
       "_react-vendor-CyP0uUi7.js",
       "_direction-BGJVPm3r.js",
@@ -270,12 +270,12 @@
       "_pk-input-OJU_0hYY-6_V86ifr.js"
     ]
   },
-  "_MetrixConfig-CFWBnkt0.js": {
-    "file": "assets/MetrixConfig-CFWBnkt0.js",
+  "_MetrixConfig-Cf1ytVgE.js": {
+    "file": "assets/MetrixConfig-Cf1ytVgE.js",
     "name": "MetrixConfig",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_forms-Bp9cJWca.js",
       "_has-slot-DJv86HKx-BcQ9P2Se.js",
       "_preload-helper-C5jdQSav.js",
@@ -303,26 +303,26 @@
       "src/dashboard/components/widgets/TableWidget.jsx"
     ]
   },
-  "_SelectInput-DpG8mjuX.js": {
-    "file": "assets/SelectInput-DpG8mjuX.js",
+  "_SelectInput-JCoYSjlI.js": {
+    "file": "assets/SelectInput-JCoYSjlI.js",
     "name": "SelectInput",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_preload-helper-C5jdQSav.js",
       "_dndkit-DTpH6xrR.js",
       "_react-vendor-CyP0uUi7.js",
       "_pk-status-CdiRBRyh-DCdjiqch.js"
     ]
   },
-  "_Widget-B2wwm_1z.js": {
-    "file": "assets/Widget-B2wwm_1z.js",
+  "_Widget-D_RLhM_w.js": {
+    "file": "assets/Widget-D_RLhM_w.js",
     "name": "Widget",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_forms-Bp9cJWca.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_has-slot-DJv86HKx-BcQ9P2Se.js",
       "_preload-helper-C5jdQSav.js",
       "_dndkit-DTpH6xrR.js",
@@ -337,22 +337,22 @@
       "src/dashboard/components/widgets/WidgetSettings.jsx"
     ]
   },
-  "_WidgetLarge-Ctc9xKW8.js": {
-    "file": "assets/WidgetLarge-Ctc9xKW8.js",
+  "_WidgetLarge-BGSWKEus.js": {
+    "file": "assets/WidgetLarge-BGSWKEus.js",
     "name": "WidgetLarge",
     "imports": [
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_react-vendor-CyP0uUi7.js",
-      "_Widget-B2wwm_1z.js"
+      "_Widget-D_RLhM_w.js"
     ]
   },
-  "_WidgetSmall-_9-M1atF.js": {
-    "file": "assets/WidgetSmall-_9-M1atF.js",
+  "_WidgetSmall-bFmmOHuA.js": {
+    "file": "assets/WidgetSmall-bFmmOHuA.js",
     "name": "WidgetSmall",
     "imports": [
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_react-vendor-CyP0uUi7.js",
-      "_Widget-B2wwm_1z.js"
+      "_Widget-D_RLhM_w.js"
     ]
   },
   "_button-group-item.styles-D7tuu-sr-Z5j8GzwZ.js": {
@@ -543,14 +543,14 @@
     "file": "assets/translate-Bxe4lWga.js",
     "name": "translate"
   },
-  "_useWidgetSettingsForm-CTwQl7by.js": {
-    "file": "assets/useWidgetSettingsForm-CTwQl7by.js",
+  "_useWidgetSettingsForm-DHfUwvcE.js": {
+    "file": "assets/useWidgetSettingsForm-DHfUwvcE.js",
     "name": "useWidgetSettingsForm",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_forms-Bp9cJWca.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_preload-helper-C5jdQSav.js",
       "_dndkit-DTpH6xrR.js",
       "_react-vendor-CyP0uUi7.js"
@@ -571,8 +571,8 @@
       "../../../node_modules/@verbb/plugin-kit-react/dist/forms/fields/CodeEditorField.js"
     ]
   },
-  "_useWidgetSettingsStore-D1RSTdzz.js": {
-    "file": "assets/useWidgetSettingsStore-D1RSTdzz.js",
+  "_useWidgetSettingsStore-DmBy9H3n.js": {
+    "file": "assets/useWidgetSettingsStore-DmBy9H3n.js",
     "name": "useWidgetSettingsStore",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
@@ -612,101 +612,101 @@
     ]
   },
   "src/dashboard/components/widgets/BarWidget.jsx": {
-    "file": "assets/BarWidget-Bauck48M.js",
+    "file": "assets/BarWidget-BVd2SM-h.js",
     "name": "BarWidget",
     "src": "src/dashboard/components/widgets/BarWidget.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_dndkit-DTpH6xrR.js",
       "_react-vendor-CyP0uUi7.js",
-      "_WidgetLarge-Ctc9xKW8.js",
-      "_ChartRenderer-BVH7F4D-.js"
+      "_WidgetLarge-BGSWKEus.js",
+      "_ChartRenderer-a33I_03t.js"
     ]
   },
   "src/dashboard/components/widgets/CounterWidget.jsx": {
-    "file": "assets/CounterWidget-D9xuVz7i.js",
+    "file": "assets/CounterWidget-CRab0Spg.js",
     "name": "CounterWidget",
     "src": "src/dashboard/components/widgets/CounterWidget.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_dndkit-DTpH6xrR.js",
       "_react-vendor-CyP0uUi7.js",
-      "_WidgetSmall-_9-M1atF.js"
+      "_WidgetSmall-bFmmOHuA.js"
     ]
   },
   "src/dashboard/components/widgets/LineWidget.jsx": {
-    "file": "assets/LineWidget-BY8hK_ob.js",
+    "file": "assets/LineWidget-HU5KrKy0.js",
     "name": "LineWidget",
     "src": "src/dashboard/components/widgets/LineWidget.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_dndkit-DTpH6xrR.js",
       "_react-vendor-CyP0uUi7.js",
-      "_WidgetLarge-Ctc9xKW8.js",
-      "_ChartRenderer-BVH7F4D-.js"
+      "_WidgetLarge-BGSWKEus.js",
+      "_ChartRenderer-a33I_03t.js"
     ]
   },
   "src/dashboard/components/widgets/PieWidget.jsx": {
-    "file": "assets/PieWidget-DWxRg9fn.js",
+    "file": "assets/PieWidget-Bh4Ej5MU.js",
     "name": "PieWidget",
     "src": "src/dashboard/components/widgets/PieWidget.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_dndkit-DTpH6xrR.js",
       "_react-vendor-CyP0uUi7.js",
       "_direction-BGJVPm3r.js",
-      "_WidgetLarge-Ctc9xKW8.js",
-      "_ChartRenderer-BVH7F4D-.js"
+      "_WidgetLarge-BGSWKEus.js",
+      "_ChartRenderer-a33I_03t.js"
     ]
   },
   "src/dashboard/components/widgets/RealtimeWidget.jsx": {
-    "file": "assets/RealtimeWidget-_EtnRVsu.js",
+    "file": "assets/RealtimeWidget-BCIP9TCJ.js",
     "name": "RealtimeWidget",
     "src": "src/dashboard/components/widgets/RealtimeWidget.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_dndkit-DTpH6xrR.js",
       "_react-vendor-CyP0uUi7.js",
-      "_WidgetSmall-_9-M1atF.js"
+      "_WidgetSmall-bFmmOHuA.js"
     ]
   },
   "src/dashboard/components/widgets/TableWidget.jsx": {
-    "file": "assets/TableWidget-Cod2_cgd.js",
+    "file": "assets/TableWidget-BuIL8LS5.js",
     "name": "TableWidget",
     "src": "src/dashboard/components/widgets/TableWidget.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_dndkit-DTpH6xrR.js",
       "_react-vendor-CyP0uUi7.js",
       "_direction-BGJVPm3r.js",
-      "_WidgetLarge-Ctc9xKW8.js"
+      "_WidgetLarge-BGSWKEus.js"
     ]
   },
   "src/dashboard/components/widgets/WidgetSettings.jsx": {
-    "file": "assets/WidgetSettings-OkRBWg5c.js",
+    "file": "assets/WidgetSettings-DV6c3CZR.js",
     "name": "WidgetSettings",
     "src": "src/dashboard/components/widgets/WidgetSettings.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_dndkit-DTpH6xrR.js",
       "_react-vendor-CyP0uUi7.js",
-      "_Widget-B2wwm_1z.js",
-      "_useWidgetSettingsForm-CTwQl7by.js"
+      "_Widget-D_RLhM_w.js",
+      "_useWidgetSettingsForm-DHfUwvcE.js"
     ]
   },
   "src/dashboard/metrix-dashboard.js": {
@@ -716,20 +716,20 @@
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
       "_forms-Bp9cJWca.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_has-slot-DJv86HKx-BcQ9P2Se.js",
       "_preload-helper-C5jdQSav.js",
       "_dndkit-DTpH6xrR.js",
       "_lit-DcdfZI5D.js",
       "_react-vendor-CyP0uUi7.js",
-      "_Widget-B2wwm_1z.js",
+      "_Widget-D_RLhM_w.js",
       "_pk-state-panel-BjL_ch5N-HJuANg-w.js",
-      "_SelectInput-DpG8mjuX.js",
+      "_SelectInput-JCoYSjlI.js",
       "_pk-input-OJU_0hYY-6_V86ifr.js",
-      "_WidgetLarge-Ctc9xKW8.js",
-      "_WidgetSmall-_9-M1atF.js"
+      "_WidgetLarge-BGSWKEus.js",
+      "_WidgetSmall-bFmmOHuA.js"
     ],
     "dynamicImports": [
       "src/dashboard/components/widgets/WidgetSettings.jsx"
@@ -742,11 +742,11 @@
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
-      "_useWidgetSettingsStore-D1RSTdzz.js",
-      "_MetrixConfig-CFWBnkt0.js",
+      "_useWidgetSettingsStore-DmBy9H3n.js",
+      "_MetrixConfig-Cf1ytVgE.js",
       "_dndkit-DTpH6xrR.js",
       "_react-vendor-CyP0uUi7.js",
-      "_useWidgetSettingsForm-CTwQl7by.js"
+      "_useWidgetSettingsForm-DHfUwvcE.js"
     ]
   },
   "src/sources/metrix-sources-index.js": {
