@@ -7,6 +7,7 @@
 - Fixed Table and Pie widgets showing a single “total” row or a list of dates when their Common dimension isn’t supported by the source, such as preset widgets applied to Matomo, Cloudflare or Fathom. They now say the dimension isn’t available.
 - Fixed widgets on a disabled source still loading data from the provider.
 - Fixed widgets on a source whose provider is no longer installed showing an unknown method error instead of saying the provider isn’t available.
+- Fixed metrics and dimensions picked in the preset editor not being saved correctly, which could title widgets “Widget” or label them with a different metric once the preset was applied.
 - Fixed preset widgets losing their source when project config was rebuilt or the preset was saved on an environment where that source doesn’t exist.
 - Fixed Fathom Unique Visitors and Plausible Page widgets saved before Metrix 2.1 showing “Widget” or no Page label in their title and column headings.
 

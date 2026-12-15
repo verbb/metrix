@@ -112,7 +112,19 @@ class Preset extends SavableComponent
             // Presets aren't associated with a view
             ArrayHelper::remove($widgetConfig, 'view');
 
-            $widgets[] = Metrix::$plugin->getWidgets()->createWidget($widgetConfig);
+            // The editor posts raw picker values (`__canonical__:visitors`, or '' after a source or type
+            // change) alongside any stale canonical fields, so normalize them into native/canonical storage
+            // the same way dashboard widgets are. Only a missing or null value leaves the stored fields alone.
+            $metric = $widgetConfig['metric'] ?? null;
+            $dimension = $widgetConfig['dimension'] ?? null;
+
+            $widget = Metrix::$plugin->getWidgets()->createWidget($widgetConfig);
+
+            if ($widget instanceof Widget) {
+                $widget->normalizePropertyFields($metric, $dimension);
+            }
+
+            $widgets[] = $widget;
         }
 
         return $widgets;
