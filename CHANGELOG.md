@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed Umami, Plausible, Matomo and GoatCounter sources failing with a missing class error on Craft 5.0 to 5.10.5, by requiring the `craftcms/url-validator` package.
+- Fixed widgets on a source whose provider is no longer installed showing an unknown method error instead of saying the provider isn’t available.
 
 ## 2.3.0 - 2026-12-02
 

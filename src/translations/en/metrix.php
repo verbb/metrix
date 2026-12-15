@@ -111,6 +111,7 @@ return [
   'The dashboard failed to load. Please refresh the page or try again.' => 'The dashboard failed to load. Please refresh the page or try again.',
   'The presets editor failed to load. Please refresh the page or try again.' => 'The presets editor failed to load. Please refresh the page or try again.',
   'This source does not support realtime data.' => 'This source does not support realtime data.',
+  'The “{source}” source can’t load data because its provider isn’t available. Check that the plugin or module that provides it is installed.' => 'The “{source}” source can’t load data because its provider isn’t available. Check that the plugin or module that provides it is installed.',
   'Failed to update widget. Please try again.' => 'Failed to update widget. Please try again.',
   'Fathom' => 'Fathom',
   'from {label}' => 'from {label}',

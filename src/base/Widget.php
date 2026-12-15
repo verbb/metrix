@@ -6,12 +6,14 @@ use verbb\metrix\base\SourceInterface;
 use verbb\metrix\helpers\Canonical;
 use verbb\metrix\helpers\Options;
 use verbb\metrix\models\View;
+use verbb\metrix\sources\MissingSource;
 
 use verbb\metrix\widgets\data\RealtimeData;
 
 use Craft;
 use craft\base\SavableComponent;
 
+use Exception;
 use Throwable;
 
 abstract class Widget extends SavableComponent implements WidgetInterface
@@ -369,6 +371,14 @@ abstract class Widget extends SavableComponent implements WidgetInterface
 
         if (!$source) {
             return [];
+        }
+
+        // A source whose provider class is no longer installed loads as a MissingSource, which can't
+        // fetch anything. Say so plainly rather than failing on an undefined method.
+        if ($source instanceof MissingSource) {
+            throw new Exception(Craft::t('metrix', 'The “{source}” source can’t load data because its provider isn’t available. Check that the plugin or module that provides it is installed.', [
+                'source' => $source->name,
+            ]));
         }
 
         if (!$period && $dataTypeClass !== RealtimeData::class) {
