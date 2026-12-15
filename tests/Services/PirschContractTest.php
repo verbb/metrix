@@ -104,3 +104,42 @@ it('returns empty Pirsch domain options when the API returns null', function() {
 
     expect($source->fetchSourceSettings('domainId'))->toBe([]);
 });
+
+it('weights the Pirsch average duration counter by non-bounced sessions from the duration chart series', function() {
+    $history = [];
+    $source = pirschFixture([
+        [['day' => '2026-09-13T00:00:00Z', 'average_time_spent_seconds' => 100], ['day' => '2026-09-14T00:00:00Z', 'average_time_spent_seconds' => 400]],
+        [['day' => '2026-09-13T00:00:00Z', 'sessions' => 300], ['day' => '2026-09-14T00:00:00Z', 'sessions' => 100]],
+    ], $history);
+    $data = $source->fetchData(new WidgetData(['widget' => new Counter(), 'period' => Last7Days::class, 'metric' => 'avg_duration']));
+    parse_str($history[1]['request']->getUri()->getQuery(), $query);
+
+    expect($data)->toBe(['total' => 175.0])->and(count($history))->toBe(2)
+        ->and($history[0]['request']->getUri()->getPath())->toBe('/api/v1/statistics/duration/session')
+        ->and($history[1]['request']->getUri()->getPath())->toBe('/api/v1/statistics/visitor')
+        ->and($query['scale'])->toBe('day');
+});
+
+it('leaves bounced sessions out of the Pirsch average duration weighting', function() {
+    // Pirsch averages each bucket over non-zero-duration sessions, so day one's 290 bounces carry no weight:
+    // (10 * 100 + 100 * 400) / 110 = 373 s, where weighting by all sessions would give 175 s.
+    $history = [];
+    $source = pirschFixture([
+        [['day' => '2026-12-07T00:00:00Z', 'average_time_spent_seconds' => 100], ['day' => '2026-12-08T00:00:00Z', 'average_time_spent_seconds' => 400]],
+        [['day' => '2026-12-07T00:00:00Z', 'sessions' => 300, 'bounces' => 290], ['day' => '2026-12-08T00:00:00Z', 'sessions' => 100, 'bounces' => 0]],
+    ], $history);
+    $data = $source->fetchData(new WidgetData(['widget' => new Counter(), 'period' => Last7Days::class, 'metric' => 'avg_duration']));
+
+    expect($data)->toBe(['total' => 373.0]);
+});
+
+it('returns zero for a Pirsch average duration counter with no sessions to weight', function() {
+    $history = [];
+    $source = pirschFixture([
+        [['day' => '2026-12-08T00:00:00Z', 'average_time_spent_seconds' => 50]],
+        [['day' => '2026-12-09T00:00:00Z', 'sessions' => 5, 'bounces' => 0], ['day' => '2026-12-08T00:00:00Z', 'sessions' => 4, 'bounces' => 4]],
+    ], $history);
+    $data = $source->fetchData(new WidgetData(['widget' => new Counter(), 'period' => Last7Days::class, 'metric' => 'avg_duration']));
+
+    expect($data)->toBe(['total' => 0.0]);
+});

@@ -243,13 +243,17 @@ class Pirsch extends CredentialsSource
 
     private function _fetchCounterData(WidgetDataInterface $widgetData): array
     {
+        // Pirsch's totals have no duration.
+        if ($widgetData->metric === 'avg_duration') {
+            return ['total' => $this->_averageSessionDuration($widgetData)];
+        }
+
         $response = $this->request('GET', 'api/v1/statistics/total', [
             'query' => $this->_getFilterQuery($widgetData),
         ]);
 
         $value = match ($widgetData->metric) {
             'bounce_rate' => round(((float)($response['bounce_rate'] ?? 0)) * 100, 2),
-            'avg_duration' => $this->_averageDurationFromPages($widgetData),
             default => $response[$widgetData->metric] ?? 0,
         };
 
@@ -274,6 +278,7 @@ class Pirsch extends CredentialsSource
             if ($hourly && isset($row['hour'])) {
                 $key = $query['from'] . sprintf(' %02d:00:00', $row['hour']);
                 $data[$key] = $this->_metricValue($row[$metricField] ?? 0, $widgetData->metric);
+
                 continue;
             }
 
@@ -437,28 +442,45 @@ class Pirsch extends CredentialsSource
         return $metric === 'bounce_rate' ? round($number * 100, 2) : $number;
     }
 
-    private function _averageDurationFromPages(WidgetDataInterface $widgetData): float
+    /**
+     * Average session duration for the period, from the same `duration/session` series as the
+     * duration chart. Pirsch averages each bucket over sessions with a non-zero duration only,
+     * which leaves out bounced sessions, so each bucket is weighted by its sessions minus bounces
+     * from `statistics/visitor`. Weighting by all sessions would over-count high-bounce days.
+     */
+    private function _averageSessionDuration(WidgetDataInterface $widgetData): float
     {
-        $response = $this->request('GET', 'api/v1/statistics/page', [
-            'query' => $this->_getFilterQuery($widgetData),
-        ]);
+        $query = array_merge($this->_getFilterQuery($widgetData), ['scale' => $this->_getScale($widgetData)]);
+        $durations = $this->request('GET', 'api/v1/statistics/duration/session', ['query' => $query]) ?? [];
+        $visitors = $this->request('GET', 'api/v1/statistics/visitor', ['query' => $query]) ?? [];
+        $weights = [];
 
-        $totalSeconds = 0.0;
-        $count = 0;
-
-        foreach ($response as $row) {
-            if (!isset($row['average_time_spent_seconds'])) {
-                continue;
+        foreach ($visitors as $row) {
+            if ($bucket = $this->_bucketKey($row)) {
+                $weights[$bucket] = max(0.0, (float)($row['sessions'] ?? 0) - (float)($row['bounces'] ?? 0));
             }
-
-            $totalSeconds += (float)$row['average_time_spent_seconds'];
-            $count++;
         }
 
-        if (!$count) {
+        $totalSeconds = 0.0;
+        $totalWeight = 0.0;
+
+        foreach ($durations as $row) {
+            $bucket = $this->_bucketKey($row);
+            $weight = $bucket ? ($weights[$bucket] ?? 0.0) : 0.0;
+
+            $totalSeconds += (float)($row['average_time_spent_seconds'] ?? 0) * $weight;
+            $totalWeight += $weight;
+        }
+
+        if (!$totalWeight) {
             return 0.0;
         }
 
-        return round($totalSeconds / $count);
+        return round($totalSeconds / $totalWeight);
+    }
+
+    private function _bucketKey(array $row): ?string
+    {
+        return $row['day'] ?? $row['week'] ?? $row['month'] ?? $row['year'] ?? null;
     }
 }
