@@ -40,7 +40,9 @@ A View can optionally limit widget data to a **Craft site**, **path prefix**, or
 - **Path prefix** — e.g. `/en` or `/fr/` for path-based multi-site.
 - **Hostname** — e.g. `fr.example.com` for domain-based multi-site on one property.
 
-For example, when one analytics property includes an English site under `/en` and a French site under `/fr`, edit the French View under **Metrix → Views**. Set **Scope** to the path option, enter `/fr` as **Path prefix**, and choose a prefix match. Save and compare a page breakdown with the provider to confirm only French paths are included.
+For example, when one analytics property includes an English site under `/en` and a French site under `/fr`, edit the French View under **Metrix → Views**. Set **Scope** to **Path prefix**, enter `/fr` as **Path prefix**, and set **Match** to **Begins with**. On a Matomo source, choose **Contains** instead, or set **Scope** to **Craft site** and choose the French site. Save and compare a page breakdown with the provider to confirm only French paths are included.
+
+Matomo stores each page address with its hostname, so a path prefix with **Begins with** or **Exact** never matches there and every widget in the View shows no data. [Views Scoped to a Path](docs:providers/matomo#views-scoped-to-a-path) on the Matomo page explains what **Contains** can also match.
 
 If each Craft site has its own analytics property or Plausible site, create separate Sources and Views for those connections.
 

@@ -8,7 +8,7 @@ If Google Analytics disconnects after several days, check whether the external O
 
 ## A Widget Shows No Data
 
-First distinguish an empty result from an error. Confirm the selected property or site contains data for the same metric and period. Then check the widget's Source, metric, dimension and inherited View date range. A View's Craft site, path or hostname scope can legitimately exclude all rows.
+First distinguish an empty result from an error. Confirm the selected property or site contains data for the same metric and period. Then check the widget's Source, metric, dimension and inherited View date range. A View's Craft site, path or hostname scope can legitimately exclude all rows. On a Matomo source, a **Path prefix** scope only matches with **Contains**, as the [Matomo page](docs:providers/matomo#views-scoped-to-a-path) explains.
 
 Use **Refresh** on the widget once to bypass its cache. If the provider account also shows no matching data, changing Metrix cache settings will not help.
 

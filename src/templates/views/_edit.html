@@ -96,7 +96,7 @@
 
 {{ forms.textField({
     label: 'Path prefix' | t('metrix'),
-    instructions: 'e.g. /en or /fr/. Applied as a page-path filter where the provider supports it.' | t('metrix'),
+    instructions: 'Filters widget data by page path, such as `/en` or `/fr/`, for providers that support it. Matomo only matches a path prefix with **Contains**, so use that or a **Craft site** scope for Matomo sources.' | t('metrix'),
     fieldId: 'path',
     id: 'analyticsScope-pathPrefix',
     name: 'analyticsScope[pathPrefix]',

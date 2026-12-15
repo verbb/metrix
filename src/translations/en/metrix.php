@@ -290,7 +290,7 @@ return [
   'Hostname' => 'Hostname',
   'Select a site' => 'Select a site',
   'Metrix derives the filter from the site’s base URL. It uses the path when the base URL has one (such as `/fr/`), and the hostname when the site is on a different domain from the primary site. A primary site without a path uses its hostname when all other sites are on different domains.' => 'Metrix derives the filter from the site’s base URL. It uses the path when the base URL has one (such as `/fr/`), and the hostname when the site is on a different domain from the primary site. A primary site without a path uses its hostname when all other sites are on different domains.',
-  'e.g. /en or /fr/. Applied as a page-path filter where the provider supports it.' => 'e.g. /en or /fr/. Applied as a page-path filter where the provider supports it.',
+  'Filters widget data by page path, such as `/en` or `/fr/`, for providers that support it. Matomo only matches a path prefix with **Contains**, so use that or a **Craft site** scope for Matomo sources.' => 'Filters widget data by page path, such as `/en` or `/fr/`, for providers that support it. Matomo only matches a path prefix with **Contains**, so use that or a **Craft site** scope for Matomo sources.',
   'e.g. fr.example.com. Applied as a hostname filter where the provider supports it.' => 'e.g. fr.example.com. Applied as a hostname filter where the provider supports it.',
   'Match' => 'Match',
   'How the path or hostname value is matched.' => 'How the path or hostname value is matched.',
