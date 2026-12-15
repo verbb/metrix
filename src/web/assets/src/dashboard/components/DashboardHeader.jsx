@@ -20,9 +20,11 @@ export const DashboardHeader = ({
     const canManageViewLayouts = useAppStore((state) => state.canManageViewLayouts);
     const periodGroups = normalizePeriodOptionGroups(periodOptions);
 
+    // Both rows wrap so that, on a narrow screen, the selects and actions move onto new lines instead of overlapping
+    // each other. `ms-auto` keeps the actions at the end of the row when they wrap. Wide screens still get a single row.
     return (
-        <header className="flex items-center justify-between mb-4 gap-4">
-            <div className="flex items-center gap-4 min-w-0">
+        <header className="flex flex-wrap items-center justify-between mb-4 gap-x-4 gap-y-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0">
                 <h1 className="font-bold text-lg shrink-0" title={Craft.t('metrix', 'Dashboard')}>
                     {Craft.t('metrix', 'Dashboard')}
                 </h1>
@@ -49,7 +51,7 @@ export const DashboardHeader = ({
             </div>
 
             {showHeaderActions && canManageViewLayouts && (
-                <div className="flex gap-2 shrink-0">
+                <div className="flex gap-2 shrink-0 ms-auto">
                     <WidgetNew />
                     <WidgetLayoutSettings />
                 </div>

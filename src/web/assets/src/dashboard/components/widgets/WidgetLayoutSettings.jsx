@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 import {
     DndContext,
@@ -131,6 +131,22 @@ const DraggableWidgetRow = ({
     );
 };
 
+// The 400px panel only fits beside the gear on wider screens. On narrow ones it opens below the gear instead, where
+// it can use the width of the screen. Rendering without a browser (tests, server markup) keeps the wide placement.
+const WIDE_LAYOUT_QUERY = '(min-width: 768px)';
+
+const subscribeToWideLayout = (onChange) => {
+    const query = window.matchMedia?.(WIDE_LAYOUT_QUERY);
+
+    query?.addEventListener('change', onChange);
+
+    return () => query?.removeEventListener('change', onChange);
+};
+
+const getIsWideLayout = () => window.matchMedia?.(WIDE_LAYOUT_QUERY).matches ?? true;
+
+const getIsWideLayoutWithoutBrowser = () => true;
+
 export const WidgetLayoutSettings = () => {
     const canManageViewLayouts = useAppStore((state) => state.canManageViewLayouts);
     const widgets = useWidgetStore((state) => state.widgets);
@@ -139,6 +155,7 @@ export const WidgetLayoutSettings = () => {
     const removeWidget = useWidgetStore((state) => state.removeWidget);
 
     const [isOpen, setIsOpen] = useState(false);
+    const isWideLayout = useSyncExternalStore(subscribeToWideLayout, getIsWideLayout, getIsWideLayoutWithoutBrowser);
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { delay: 0, tolerance: 5 } }),
@@ -177,7 +194,7 @@ export const WidgetLayoutSettings = () => {
     return (
         <Popover
             open={isOpen}
-            placement="left-start"
+            placement={isWideLayout ? 'left-start' : 'bottom-end'}
             sideOffset={3}
             flush
             withArrow
