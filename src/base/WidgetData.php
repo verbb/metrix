@@ -26,6 +26,7 @@ class WidgetData extends Model implements WidgetDataInterface
     public ?AnalyticsScope $scope = null;
 
     protected bool $refreshCache = false;
+    protected ?float $requestStartedAt = null;
 
 
     // Public Methods
@@ -39,6 +40,7 @@ class WidgetData extends Model implements WidgetDataInterface
 
         $this->refreshCache = $refreshCache;
         $requestStartedAt = microtime(true);
+        $this->requestStartedAt = $requestStartedAt;
         $cacheDuration = Metrix::$plugin->getSettings()->getCacheDuration();
         $cacheKey = $this->getCacheKey();
 
@@ -225,16 +227,60 @@ class WidgetData extends Model implements WidgetDataInterface
             return $callback();
         }
 
-        if ($this->refreshCache) {
-            Craft::$app->getCache()->delete($this->getCacheKey($suffix));
+        $cache = Craft::$app->getCache();
+        $cacheKey = $this->getCacheKey($suffix);
+        $requestStartedAt = $this->requestStartedAt ?? microtime(true);
+
+        // A refresh accepts only an entry generated after its request began, like the main payload.
+        $cached = $cache->get($cacheKey);
+
+        if ($cached !== false) {
+            [$cachedData, , $generatedAt] = $this->_unwrapCacheEnvelope($cached);
+
+            if (!$this->refreshCache || $generatedAt >= $requestStartedAt) {
+                return $cachedData;
+            }
         }
 
-        return Craft::$app->getCache()->getOrSet(
-            $this->getCacheKey($suffix),
-            $callback,
-            $duration,
-            $this->getCacheDependency(),
-        );
+        // Coalesce concurrent fetches of the related entry under its own lock, as for the main payload.
+        $mutex = Craft::$app->getMutex();
+        $mutexName = 'metrix:widget-data:' . hash('sha256', serialize($cacheKey));
+        $hasLock = $mutex->acquire($mutexName, 10);
+
+        try {
+            $cached = $cache->get($cacheKey);
+
+            if ($cached !== false) {
+                [$cachedData, , $generatedAt] = $this->_unwrapCacheEnvelope($cached);
+
+                if (!$hasLock || !$this->refreshCache || $generatedAt >= $requestStartedAt) {
+                    return $cachedData;
+                }
+            }
+
+            if (!$hasLock) {
+                throw new Exception(Craft::t('metrix', 'The widget data is already being refreshed. Please try again.'));
+            }
+
+            $data = $callback();
+
+            $cache->set(
+                $cacheKey,
+                [
+                    'raw' => $data,
+                    'fetchedAt' => time(),
+                    'generatedAt' => microtime(true),
+                ],
+                $duration,
+                $this->getCacheDependency(),
+            );
+
+            return $data;
+        } finally {
+            if ($hasLock) {
+                $mutex->release($mutexName);
+            }
+        }
     }
 
 
