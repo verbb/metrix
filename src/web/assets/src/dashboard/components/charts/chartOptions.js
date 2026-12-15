@@ -23,6 +23,37 @@ export function createAreaFill(color) {
     };
 }
 
+/** Marker size for a line chart value that has no neighbouring value to join. */
+export const ISOLATED_POINT_RADIUS = 4;
+
+function hasPlottedValue(value) {
+    if (value === null || value === undefined) {
+        return false;
+    }
+
+    return typeof value !== 'number' || Number.isFinite(value);
+}
+
+/**
+ * Whether a line chart value has no value on either side. Chart.js only draws a value as part of
+ * a segment, so with markers hidden a lone value (a single bucket, or the first bucket of a period
+ * still in progress) would otherwise draw nothing at all.
+ */
+export function isIsolatedValue(values, index) {
+    if (!Array.isArray(values) || !hasPlottedValue(values[index])) {
+        return false;
+    }
+
+    return !hasPlottedValue(values[index - 1]) && !hasPlottedValue(values[index + 1]);
+}
+
+/** Scriptable `pointRadius` that only shows a marker for isolated values. */
+export function isolatedPointRadius(radius = ISOLATED_POINT_RADIUS) {
+    return (context) => {
+        return isIsolatedValue(context.dataset?.data, context.dataIndex) ? radius : 0;
+    };
+}
+
 export function getAxisFormatters(cols) {
     return {
         xAxisFormat: chartFormat(cols[0], 'label'),
@@ -61,9 +92,15 @@ export function buildCartesianScales({
     xAxisFormat,
     yAxisFormat,
     style = 'bar',
+    labelCount = null,
 }) {
     const mirrored = style === 'line';
     const tickColor = mirrored ? CHART_COLORS[0] : CHART_AXIS_LABEL_COLOR;
+
+    // A mirrored line axis runs edge to edge, so a single bucket is centred instead of sitting
+    // on the clipped left edge, and two edge labels are kept inside the plot.
+    const singleLabel = mirrored && labelCount === 1;
+    const edgeLabelsOnly = mirrored && labelCount === 2;
 
     return {
         y: {
@@ -95,11 +132,13 @@ export function buildCartesianScales({
             },
         },
         x: {
+            ...(singleLabel ? { offset: true } : {}),
             border: { display: false },
             ticks: {
                 mirror: mirrored,
                 autoSkip: true,
                 ...(style === 'bar' ? { maxTicksLimit: 8 } : {}),
+                ...(edgeLabelsOnly ? { align: 'inner' } : {}),
                 color: tickColor,
                 ...(mirrored ? {
                     textStrokeColor: '#fff',
@@ -108,7 +147,9 @@ export function buildCartesianScales({
                 } : { padding: 5 }),
                 font: { size: 10 },
                 callback(value, index, values) {
-                    if (mirrored && (index === 0 || index === values.length - 1)) {
+                    // Edge labels collide with the mirrored y-axis labels, but with fewer than
+                    // three they're the only dates the chart has.
+                    if (mirrored && values.length >= 3 && (index === 0 || index === values.length - 1)) {
                         return '';
                     }
 

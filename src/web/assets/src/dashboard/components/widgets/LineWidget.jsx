@@ -10,6 +10,7 @@ import {
     buildComparisonLegendPlugin,
     createAreaFill,
     getAxisFormatters,
+    isolatedPointRadius,
 } from '@dashboard/components/charts/chartOptions';
 import { WidgetLarge } from '@dashboard/components/widgets/WidgetLarge';
 
@@ -52,6 +53,7 @@ export const LineWidget = (props) => {
             borderWidth: 3,
             pointHoverBorderColor: 'white',
             pointHoverBorderWidth: 2,
+            pointRadius: isolatedPointRadius(),
             pointHoverRadius: 6,
             fill: true,
             tension: 0.4,
@@ -73,6 +75,7 @@ export const LineWidget = (props) => {
                 borderWidth: 3,
                 pointHoverBorderColor: 'white',
                 pointHoverBorderWidth: 2,
+                pointRadius: isolatedPointRadius(),
                 pointHoverRadius: 5,
                 fill: true,
                 tension: 0.4,
@@ -99,6 +102,7 @@ export const LineWidget = (props) => {
             xAxisFormat,
             yAxisFormat,
             style: 'line',
+            labelCount: labels.length,
         });
 
         return (
