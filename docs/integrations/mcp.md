@@ -46,7 +46,7 @@ For example, if your Plausible Source’s handle is `plausible`, these arguments
 
 The result describes the Source, View, scope, metric and the exact dates of the period and the period it’s compared with, followed by the data. A total comes back as one row holding the value and its percentage change from the previous period, so `"rows": [[1240, 12.5]]` means 1,240 visitors, up 12.5% on the week before. Each column has a `format`, such as `percentage`, `duration` or `percentageChange`, so the client knows how to read the numbers.
 
-Add `"series": true` to get a value for each hour, day or month of the period instead, depending on its length, with the previous period’s values alongside in `comparisonRows`. Add a `dimension`, such as `"dimension": "page"`, for the top values of that dimension sorted by the metric. Dimension results return 10 rows unless you pass a `limit` up to 500, and they have no comparison.
+Add `"series": true` to get a value for each hour, day or month of the period instead, depending on its length (Matomo has no hourly values, so use a period longer than a day), with the previous period’s values alongside in `comparisonRows`. Add a `dimension`, such as `"dimension": "page"`, for the top values of that dimension sorted by the metric. Dimension results return 10 rows unless you pass a `limit` up to 500, and they have no comparison.
 
 Each kind of result has the same shape as one of Metrix’s widgets. A total matches a Counter, a series matches a Line chart and a dimension breakdown matches a Table. If [`enabledWidgetTypes`](../get-started/configuration.md#enabledwidgettypes) turns one of those widget types off, the matching kind of query isn’t available either.
 

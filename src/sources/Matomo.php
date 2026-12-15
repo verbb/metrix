@@ -155,6 +155,14 @@ class Matomo extends CredentialsSource
 
     public function fetchData(WidgetDataInterface $widgetData): array
     {
+        $plot = is_a($widgetData->widget::getDataType(), PlotData::class, true);
+
+        // Charts use Matomo's daily reports, which can't fill hourly buckets, so every hour would
+        // read as 0. Say so instead. Thrown outside the `try` so it isn't wrapped as an API error.
+        if ($plot && $widgetData->period::getIntervalDimension() === Period::INTERVAL_HOUR) {
+            throw new Exception(Craft::t('metrix', 'Hourly charts aren’t available for Matomo. Choose a longer period, or use a Counter widget for this period.'));
+        }
+
         try {
             if ($widgetData->widget::supportsDimensions() && $widgetData->dimension) {
                 return $this->_fetchDimensionData($widgetData);

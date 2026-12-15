@@ -131,6 +131,7 @@ return [
   'Last Week' => 'Last Week',
   'Last Year' => 'Last Year',
   'Matomo' => 'Matomo',
+  'Hourly charts aren’t available for Matomo. Choose a longer period, or use a Counter widget for this period.' => 'Hourly charts aren’t available for Matomo. Choose a longer period, or use a Counter widget for this period.',
   'Metric' => 'Metric',
   'Metrix' => 'Metrix',
   'Missing Source' => 'Missing Source',

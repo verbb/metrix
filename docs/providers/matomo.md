@@ -12,3 +12,6 @@ Follow these steps to configure Matomo Analytics for Metrix.
 1. Open the **Provider** tab and click the refresh button beside **Site ID** to load the available sites.
 1. Select the intended **Site ID**, turn **Enabled** on, and save.
 1. Reopen the Source and click **Connect** if it is shown as disconnected after saving the settings. Confirm a widget can load data for the selected site.
+
+## Line and Bar Widgets
+Metrix can’t get hourly figures from Matomo, so Line and Bar widgets need a period longer than a day. With **Today** or **Yesterday**, they show a message instead of a chart.

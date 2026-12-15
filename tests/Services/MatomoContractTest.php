@@ -7,7 +7,10 @@ use verbb\metrix\base\WidgetData;
 use verbb\metrix\periods\Last7Days;
 use verbb\metrix\periods\AllTime;
 use verbb\metrix\periods\Last12Months;
+use verbb\metrix\periods\Today;
+use verbb\metrix\periods\Yesterday;
 use verbb\metrix\sources\Matomo;
+use verbb\metrix\widgets\Bar;
 use verbb\metrix\widgets\Counter;
 use verbb\metrix\widgets\Line;
 use verbb\metrix\widgets\Table;
@@ -129,6 +132,25 @@ it('normalizes Matomo monthly report keys for charts', function() {
     $data = $source->fetchData(new WidgetData(['widget' => new Line(), 'period' => Last12Months::class, 'metric' => 'nb_visits']));
 
     expect($data)->toBe(['2026-08-01' => 12]);
+});
+
+it('explains that Matomo charts have no hourly data instead of plotting zeros', function(string $widgetClass, string $period) {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    ProviderHttp::mock($source, [[]], $history);
+
+    expect(fn() => $source->fetchData(new WidgetData(['widget' => new $widgetClass(), 'period' => $period, 'metric' => 'nb_visits'])))
+        ->toThrow(Exception::class, 'Hourly charts aren’t available for Matomo. Choose a longer period, or use a Counter widget for this period.');
+    expect($history)->toBe([]);
+})->with([[Line::class, Today::class], [Bar::class, Yesterday::class]]);
+
+it('still reads Matomo counters and breakdowns for hourly periods', function() {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    ProviderHttp::mock($source, [['nb_visits' => 40], [['label' => 'Australia', 'nb_visits' => 30]]], $history);
+
+    expect($source->fetchData(new WidgetData(['widget' => new Counter(), 'period' => Today::class, 'metric' => 'nb_visits'])))->toBe(['total' => 40])
+        ->and($source->fetchData(new WidgetData(['widget' => new Table(), 'period' => Today::class, 'metric' => 'nb_visits', 'dimension' => 'country'])))->toBe(['Australia' => 30]);
 });
 
 it('uses the configured Matomo site start for All Time reports', function() {
