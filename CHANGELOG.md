@@ -35,6 +35,7 @@
 - Fixed concurrent loads and refreshes of the same Counter or Line widget each requesting the previous period from the provider again.
 - Fixed a widget’s data being replaced by an error when Refresh was chosen again within a few seconds.
 - Fixed the Default Widget Period setting showing only while Inherit Dashboard Period was on, and new widgets that inherit the dashboard period using Today instead of Last 30 Days after the Widgets settings were saved.
+- Fixed widget settings switching to another source and clearing the metric and dimension when the widget’s source is disabled or unavailable.
 - Fixed `enabledPeriods` config groups past the fifth being merged together in the dashboard date-range menu.
 - Fixed the dashboard and preset editor failing to load when the Enabled Widget Types setting includes a widget type that is no longer installed.
 - Fixed the dashboard setup checklist asking to connect a source that was already connected but not enabled. It now says the source needs turning on.

@@ -38,6 +38,7 @@ defineMetrixCpConstructor('Presets', (settings) => {
         newWidget,
         hasSource,
         sources = [],
+        unavailableSources = [],
     } = settings;
 
     if (!hasSource) {
@@ -62,6 +63,7 @@ defineMetrixCpConstructor('Presets', (settings) => {
 
     // Capability gating in widget settings reads the dashboard app store.
     useDashboardAppStore.getState().setSources(sources);
+    useDashboardAppStore.getState().setUnavailableSources(unavailableSources);
 
     loadSettings(widgetSettings);
     setNewWidget(newWidget);

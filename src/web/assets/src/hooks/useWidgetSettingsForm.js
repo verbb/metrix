@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
+import useAppStore from '@dashboard/hooks/useAppStore';
 import useWidgetSettingsStore from '@dashboard/hooks/useWidgetSettingsStore';
 
 import { applyWidgetFieldEffects } from '@utils/widgetFieldEffects';
+import { withSavedSourceOption } from '@utils/widgetSettingsSchema';
 
 /**
  * Shared widget settings form state for dashboard and preset editors.
@@ -17,8 +19,10 @@ export function useWidgetSettingsForm({
     const previousValuesRef = useRef(null);
 
     const { getSettingsByType, metrics, dimensions } = useWidgetSettingsStore();
+    const unavailableSources = useAppStore((state) => state.unavailableSources);
 
     const initialWidget = isNew ? newWidget : widget.data;
+    const savedSource = isNew ? null : widget.data?.source;
 
     const [localData, setLocalData] = useState(initialWidget);
     const [currentSchema, setCurrentSchema] = useState([]);
@@ -27,8 +31,8 @@ export function useWidgetSettingsForm({
 
     useEffect(() => {
         const schema = getSettingsByType(localData.type, localData.source);
-        setCurrentSchema(schema);
-    }, [localData.type, localData.source, getSettingsByType]);
+        setCurrentSchema(withSavedSourceOption(schema, savedSource, unavailableSources));
+    }, [localData.type, localData.source, getSettingsByType, savedSource, unavailableSources]);
 
     const handleValuesChange = useCallback((values, formApi) => {
         const previousValues = previousValuesRef.current ?? values;

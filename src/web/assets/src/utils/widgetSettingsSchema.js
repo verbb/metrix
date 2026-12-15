@@ -85,6 +85,31 @@ export const buildWidgetSettingsDefaultValues = (rawFields = [], data = {}) => {
     }, {});
 };
 
+/**
+ * Keep a widget's saved source selectable when it's no longer a configured source (disabled, missing settings
+ * or provider). The select would otherwise swap in the first source, which clears the metric and dimension.
+ */
+export const withSavedSourceOption = (rawFields = [], savedSource = null, unavailableSources = []) => {
+    if (!savedSource) {
+        return rawFields;
+    }
+
+    return rawFields.map((field) => {
+        if (field?.name !== 'source' || field.type !== 'select' || !Array.isArray(field.options)) {
+            return field;
+        }
+
+        if (field.options.some((option) => String(option.value) === String(savedSource))) {
+            return field;
+        }
+
+        const option = (unavailableSources || []).find((entry) => entry.value === savedSource)
+            ?? { label: savedSource, value: savedSource };
+
+        return { ...field, options: [...field.options, option] };
+    });
+};
+
 export const getWidgetSettingsSchemaKey = (rawFields = []) => {
     return rawFields.map((field) => field.name).join('|');
 };

@@ -199,6 +199,7 @@ class Preset extends SavableComponent
             'newWidget' => $newWidget,
             'hasSource' => (bool)$firstSource,
             'sources' => Options::getSourceOptions(),
+            'unavailableSources' => Options::getUnavailableSourceOptions(),
         ];
     }
 }

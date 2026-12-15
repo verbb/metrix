@@ -11,8 +11,8 @@ const DIMENSION_WIDGET_TYPES = new Set([
 ]);
 
 function getSourceCapabilities(sourceHandle) {
-    const sources = useAppStore.getState().sources || [];
-    const match = sources.find((entry) => entry.value === sourceHandle);
+    const { sources, unavailableSources } = useAppStore.getState();
+    const match = [...(sources || []), ...(unavailableSources || [])].find((entry) => entry.value === sourceHandle);
 
     return match?.capabilities || {
         realtime: true,

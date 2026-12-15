@@ -93,6 +93,7 @@ class DashboardController extends Controller
             'realtimeInterval' => $settings->getRealtimeInterval(),
             'newWidget' => $newWidget,
             'sources' => $sources,
+            'unavailableSources' => Options::getUnavailableSourceOptions(),
             'presets' => $presets,
             'periodOptions' => $periodOptions,
             'viewOptions' => $viewOptions,

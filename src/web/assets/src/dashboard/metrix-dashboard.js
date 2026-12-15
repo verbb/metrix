@@ -55,6 +55,7 @@ defineMetrixCpConstructor('Dashboard', (settings) => {
         setViewOptions,
         setPresets,
         setSources,
+        setUnavailableSources,
         setRealtimeInterval,
         setGlobalPeriod,
         setCanManageViewLayouts,
@@ -71,6 +72,7 @@ defineMetrixCpConstructor('Dashboard', (settings) => {
         viewOptions,
         presets,
         sources,
+        unavailableSources = [],
         canManageViewLayouts,
         canManageSources,
         setup,
@@ -84,6 +86,7 @@ defineMetrixCpConstructor('Dashboard', (settings) => {
     setViewOptions(viewOptions);
     setPresets(presets);
     setSources(sources);
+    setUnavailableSources(unavailableSources);
     setGlobalPeriod(null);
     setCanManageViewLayouts(canManageViewLayouts);
     setCanManageSources(Boolean(canManageSources));

@@ -320,6 +320,8 @@ return [
   '{name} Property' => '{name} Property',
   '{name} Site ID' => '{name} Site ID',
   '{name} Zone ID' => '{name} Zone ID',
+  '{name} (disabled)' => '{name} (disabled)',
+  '{name} (unavailable)' => '{name} (unavailable)',
   '{provider} connected.' => '{provider} connected.',
   '{provider} disconnected.' => '{provider} disconnected.',
   '“{id}” does not support connection.' => '“{id}” does not support connection.',

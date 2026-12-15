@@ -9,6 +9,7 @@ const useAppStore = create((set) => {
         realtimeInterval: null,
         presets: [],
         sources: [],
+        unavailableSources: [],
         viewOptions: [],
         newWidget: {},
         periodOptions: [],
@@ -34,6 +35,10 @@ const useAppStore = create((set) => {
 
         setSources: (sources) => {
             return set({ sources });
+        },
+
+        setUnavailableSources: (unavailableSources) => {
+            return set({ unavailableSources });
         },
 
         setViewOptions: (viewOptions) => {

@@ -5,6 +5,7 @@ use verbb\metrix\Metrix;
 use verbb\metrix\helpers\SemanticPresets;
 
 use Craft;
+use craft\base\MissingComponentInterface;
 
 class Options
 {
@@ -21,6 +22,39 @@ class Options
                 'value' => $source->handle,
                 'capabilities' => $source->getCapabilities(),
             ];
+        }
+
+        return $options;
+    }
+
+    public static function getUnavailableSourceOptions(): array
+    {
+        $options = [];
+        $configuredHandles = array_map(fn($source) => $source->handle, Metrix::$plugin->getSources()->getAllConfiguredSources());
+
+        // A widget keeps its saved source when that source is turned off, loses its settings or loses its provider.
+        // The widget's settings form offers the source as an extra option, so editing it doesn't swap in another one.
+        foreach (Metrix::$plugin->getSources()->getAllSources() as $source) {
+            if (in_array($source->handle, $configuredHandles, true)) {
+                continue;
+            }
+
+            $label = $source->enabled === false
+                ? Craft::t('metrix', '{name} (disabled)', ['name' => $source->name])
+                : Craft::t('metrix', '{name} (unavailable)', ['name' => $source->name]);
+
+            $option = [
+                'label' => $label,
+                'value' => $source->handle,
+            ];
+
+            // A missing provider's capabilities are unknown rather than absent. Leaving them out lets the form fall
+            // back to allowing every chart type, so a Realtime widget on it isn't switched to another type.
+            if (!$source instanceof MissingComponentInterface) {
+                $option['capabilities'] = $source->getCapabilities();
+            }
+
+            $options[] = $option;
         }
 
         return $options;
