@@ -251,7 +251,8 @@ class AnalyticsScope extends Model
 
     /**
      * Map a Craft site base URL to hostname and/or path filters.
-     * Different host from primary → hostname. Same host → path prefix.
+     * Different host from primary → hostname. Same host → path prefix, unless the site is
+     * at the root of a host no other site uses while other sites use other hosts.
      *
      * @return array{hostname: ?string, pathPrefix: ?string}
      */
@@ -280,10 +281,46 @@ class AnalyticsScope extends Model
             ];
         }
 
+        // A site at the root of its own host (typically the primary site when the other sites use
+        // other domains) has no path to filter on, but its hostname still separates its traffic.
+        if ($siteHost && $sitePath === null && $this->_hostSeparatesSite($site, $siteHost)) {
+            return [
+                'hostname' => $siteHost,
+                'pathPrefix' => null,
+            ];
+        }
+
         // Shared root URL → path-prefix filter (e.g. /en, /fr).
         return [
             'hostname' => null,
             'pathPrefix' => $sitePath,
         ];
+    }
+
+    /**
+     * Whether a hostname filter separates the site's traffic from the other sites' traffic. Another
+     * site with URLs (enabled or not) must be on a different host, and none may share this host.
+     * With no other site there's nothing to separate, so the scope stays unfiltered as before.
+     */
+    private function _hostSeparatesSite(Site $site, string $host): bool
+    {
+        $hasSiteOnOtherHost = false;
+
+        foreach (Craft::$app->getSites()->getAllSites(true) as $otherSite) {
+            if ($otherSite->id === $site->id || !$otherSite->hasUrls) {
+                continue;
+            }
+
+            $otherHost = parse_url((string)$otherSite->getBaseUrl(), PHP_URL_HOST);
+
+            // A host-less base URL (such as `@web/de/` in a console request) may be on this host.
+            if (!is_string($otherHost) || strcasecmp($otherHost, $host) === 0) {
+                return false;
+            }
+
+            $hasSiteOnOtherHost = true;
+        }
+
+        return $hasSiteOnOtherHost;
     }
 }
