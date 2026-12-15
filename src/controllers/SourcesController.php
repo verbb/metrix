@@ -179,7 +179,9 @@ class SourcesController extends Controller
         }
 
         if ($oldSource && !$canManageSourceCredentials) {
-            $sourceToSave = SourceSecurity::prepareDelegatedSource($source, $oldSource);
+            // Read the posted settings as `createSource()` does, so an endpoint the form leaves out keeps its saved value.
+            $postedSettings = Json::decodeIfJson($this->request->getParam("types.$type"));
+            $sourceToSave = SourceSecurity::prepareDelegatedSource($source, $oldSource, is_array($postedSettings) ? $postedSettings : []);
         }
 
         $validDelegatedChange = $this->_validateDelegatedSourceChange($sourceToSave, $oldSource);
@@ -192,6 +194,19 @@ class SourcesController extends Controller
             && SourceSecurity::hasProtectedConfigurationOverrides($oldSource, $storedSource)
         ) {
             $sourceToSave->addError('handle', Craft::t('metrix', 'You do not have permission to rename a source with protected configuration overrides.'));
+            $validDelegatedChange = false;
+        }
+
+        // Config overrides follow the handle, so a new handle could give this source an endpoint or credentials the user can't see. Compare the trimmed handle, as validation trims it before saving.
+        $targetHandle = trim((string)$sourceToSave->handle);
+
+        if (
+            $oldSource
+            && !$canManageSourceCredentials
+            && $targetHandle !== $oldSource->handle
+            && $sourcesService->getSourceOverrides($targetHandle) !== []
+        ) {
+            $sourceToSave->addError('handle', Craft::t('metrix', 'You do not have permission to use a handle that has configuration overrides.'));
             $validDelegatedChange = false;
         }
 

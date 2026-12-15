@@ -312,6 +312,7 @@ return [
   'Width' => 'Width',
   'Year to Date' => 'Year to Date',
   'Yesterday' => 'Yesterday',
+  'You do not have permission to use a handle that has configuration overrides.' => 'You do not have permission to use a handle that has configuration overrides.',
   'You must have at least one source enabled.' => 'You must have at least one source enabled.',
   '{attribute} is required.' => '{attribute} is required.',
   '{attribute} must be at least {value} characters long.' => '{attribute} must be at least {value} characters long.',

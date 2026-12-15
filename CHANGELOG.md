@@ -52,6 +52,7 @@
 - Fixed the dashboard setup checklist not showing after Metrix was uninstalled and reinstalled.
 - Fixed the main Metrix nav item and breadcrumbs showing a permission error for users who can access Sources or Views but not the dashboard. They now go to the first Metrix page they can open, and users who can’t open any Metrix page no longer see the nav item.
 - Fixed saving a source whose provider is no longer installed turning it into a Cloudflare source and losing its settings. The source’s edit page now says the provider can’t be found.
+- Fixed users without the “Manage source credentials and connections” permission being unable to save any change to an Umami or Plausible source with a self-hosted Base URL.
 - Fixed refreshing a provider’s zones, sites or properties failing on MySQL and MariaDB when the account has a large number of them.
 - Fixed metrics and dimensions picked in the preset editor not being saved correctly, which could title widgets “Widget” or label them with a different metric once the preset was applied.
 - Fixed preset widgets losing their source when project config was rebuilt or the preset was saved on an environment where that source doesn’t exist.

@@ -55,8 +55,9 @@ class SourceSecurity
     /**
      * Restore protected values omitted by the redacted delegated-manager form.
      * Explicit non-empty changes remain in place so validation still rejects them.
+     * When the submitted settings are given, an endpoint they leave out is restored too, as the form doesn't render it and its class default may not be empty.
      */
-    public static function prepareDelegatedSource(SourceInterface $source, SourceInterface $original): SourceInterface
+    public static function prepareDelegatedSource(SourceInterface $source, SourceInterface $original, ?array $submittedSettings = null): SourceInterface
     {
         if (get_class($source) !== get_class($original)) {
             return $source;
@@ -65,11 +66,15 @@ class SourceSecurity
         $prepared = clone $source;
         $settings = $source->getSettings();
         $originalSettings = $original->getSettings();
+        $omittedEndpoints = $submittedSettings !== null && $original instanceof CredentialsSource
+            ? array_diff($original->getEndpointAttributes(), array_keys($submittedSettings))
+            : [];
 
         foreach (self::_protectedAttributes($original) as $attribute) {
             $value = $settings[$attribute] ?? null;
+            $omitted = in_array($attribute, $omittedEndpoints, true);
 
-            if (array_key_exists($attribute, $settings) && !self::_isEmptySubmission($value)) {
+            if (!$omitted && array_key_exists($attribute, $settings) && !self::_isEmptySubmission($value)) {
                 continue;
             }
 
