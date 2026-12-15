@@ -45,7 +45,7 @@ The handle of the view.
 
 Views can optionally scope every widget fetch to a Craft site, path prefix, or hostname. That is stored under `settings.analyticsScope` and applied by providers that support it (Google Analytics, Plausible path filters, Matomo segments).
 
-When a Craft site is selected, Metrix derives the filter from the site’s base URL: a different host than the primary site becomes a hostname filter; a shared root URL becomes a path-prefix filter.
+When a Craft site is selected, Metrix derives the filter from the site’s base URL. A site on a different host than the primary site gets a hostname filter, and a site whose base URL has a path gets a path-prefix filter. A site can have both. The primary site gets a hostname filter when it’s at the root of its host and every other site is on a different host. When the primary site is `https://example.com/`, a site at `https://example.ch/fr/` filters by the hostname `example.ch` and the path `/fr`, while `https://example.com/fr/` filters by the path. In Matomo, the path filter always includes the site’s hostname. Plausible only applies the path.
 
 For separate analytics properties or domains, continue to use separate Sources. View scope is for one property covering multiple Craft sites.
 

@@ -36,7 +36,7 @@ See [Permissions](permissions.md) for the full list.
 
 A View can optionally limit widget data to a **Craft site**, **path prefix**, or **hostname**. Use this when one analytics property (e.g. a single GA4 property) covers multiple Craft sites.
 
-- **Craft site** — Metrix derives a hostname or path filter from the site base URL.
+- **Craft site** — Metrix derives a hostname filter, a path filter or both from the site base URL.
 - **Path prefix** — e.g. `/en` or `/fr/` for path-based multi-site.
 - **Hostname** — e.g. `fr.example.com` for domain-based multi-site on one property.
 

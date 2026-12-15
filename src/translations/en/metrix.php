@@ -285,7 +285,7 @@ return [
   'Path prefix' => 'Path prefix',
   'Hostname' => 'Hostname',
   'Select a site' => 'Select a site',
-  'Metrix derives a hostname or path filter from the site’s base URL (hostname when domains differ; path when sites share a root URL).' => 'Metrix derives a hostname or path filter from the site’s base URL (hostname when domains differ; path when sites share a root URL).',
+  'Metrix derives the filter from the site’s base URL. It uses the path when the base URL has one (such as `/fr/`), and the hostname when the site is on a different domain from the primary site. A primary site without a path uses its hostname when all other sites are on different domains.' => 'Metrix derives the filter from the site’s base URL. It uses the path when the base URL has one (such as `/fr/`), and the hostname when the site is on a different domain from the primary site. A primary site without a path uses its hostname when all other sites are on different domains.',
   'e.g. /en or /fr/. Applied as a page-path filter where the provider supports it.' => 'e.g. /en or /fr/. Applied as a page-path filter where the provider supports it.',
   'e.g. fr.example.com. Applied as a hostname filter where the provider supports it.' => 'e.g. fr.example.com. Applied as a hostname filter where the provider supports it.',
   'Match' => 'Match',

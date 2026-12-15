@@ -8,6 +8,7 @@
 ### Fixed
 - Fixed Umami, Plausible, Matomo and GoatCounter sources failing with a missing class error on Craft 5.0 to 5.10.5, by requiring the `craftcms/url-validator` package.
 - Fixed the Google Analytics Redirect URI on multi-site installs using headless mode or an empty `cpTrigger` including a `site` parameter that changed with the user’s site permissions and the site selected in the control panel. If you registered a Redirect URI ending in `site=…` with Google, update it to the **Redirect URI** now shown on the source before reconnecting.
+- Fixed View analytics scopes for a Craft site under a sub-path of another domain (such as `https://example.ch/fr/`) including traffic from the whole domain, so figures for existing Views of these sites may drop.
 - Fixed View analytics scopes for the primary Craft site not filtering widget data when the other sites use their own domains.
 - Fixed View analytics scopes for a Craft site under a sub-path (such as `/de/`) also including pages from other paths that start with the same letters, such as `/design`.
 - Fixed views with the path prefix `/` (Begins with or Contains) failing to save again with a “Path Prefix cannot be blank” error. These views are now saved with no scope, since `/` matches every page.

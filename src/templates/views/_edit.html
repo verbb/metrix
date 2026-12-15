@@ -84,7 +84,7 @@
 
 {{ forms.selectField({
     label: 'Craft site' | t('metrix'),
-    instructions: 'Metrix derives a hostname or path filter from the site’s base URL (hostname when domains differ; path when sites share a root URL).' | t('metrix'),
+    instructions: 'Metrix derives the filter from the site’s base URL. It uses the path when the base URL has one (such as `/fr/`), and the hostname when the site is on a different domain from the primary site. A primary site without a path uses its hostname when all other sites are on different domains.' | t('metrix'),
     fieldId: 'craftSite',
     id: 'analyticsScope-craftSiteId',
     name: 'analyticsScope[craftSiteId]',

@@ -253,8 +253,8 @@ class AnalyticsScope extends Model
 
     /**
      * Map a Craft site base URL to hostname and/or path filters.
-     * Different host from primary → hostname. Same host → path prefix, unless the site is
-     * at the root of a host no other site uses while other sites use other hosts.
+     * Different host from primary → hostname, plus the site's path when it has one. Same host →
+     * path prefix, unless the site is at the root of a host no other site uses while other sites use other hosts.
      *
      * @return array{hostname: ?string, pathPrefix: ?string}
      */
@@ -275,11 +275,12 @@ class AnalyticsScope extends Model
         $primaryUrl = rtrim((string)$primary->getBaseUrl(), '/');
         $primaryHost = strtolower((string)(parse_url($primaryUrl, PHP_URL_HOST) ?: ''));
 
-        // Distinct domain/subdomain → filter by hostname (covers multi-domain Craft).
+        // Distinct domain/subdomain → filter by hostname (covers multi-domain Craft). Keep the site's
+        // path too, so sites under `/de/` and `/fr/` on the same other domain stay apart.
         if ($siteHost && $primaryHost && strcasecmp($siteHost, $primaryHost) !== 0) {
             return [
                 'hostname' => $siteHost,
-                'pathPrefix' => null,
+                'pathPrefix' => $sitePath,
             ];
         }
 
