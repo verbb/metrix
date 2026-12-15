@@ -6,6 +6,7 @@ import { Button } from '@verbb/plugin-kit-react/components/Button';
 import { Icon } from '@verbb/plugin-kit-react/components/Icon';
 
 import { cn } from '@utils';
+import { getValueDirection } from '@utils/direction';
 
 const LEGEND_HEIGHT = 50;
 
@@ -108,7 +109,7 @@ export const ChartLegend = ({
                                     className="h-2.5 w-2.5 shrink-0 rounded-full"
                                     style={{ background: item.fillStyle }}
                                 />
-                                {item.text}
+                                <span dir={getValueDirection(item.text)}>{item.text}</span>
                             </button>
                         ))}
                     </div>

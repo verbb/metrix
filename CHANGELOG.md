@@ -31,6 +31,7 @@
 - Fixed Counter widgets showing a 0% change when the previous period had no data. The Counter now shows “-” instead, and MCP returns `null` for the change.
 - Fixed the previous-period line on Line widgets dropping to zero for the rest of the day, week, month or year with the Today, Week to Date, Month to Date and Year to Date periods, and on days the previous month doesn’t have with Month to Date and Last Month.
 - Fixed Line widgets showing an empty chart when a period had only one value, or a value with no data either side of it.
+- Fixed Table widgets showing paths and some text values reversed and their column headings run together, and Pie widget legends and tooltips showing them reversed, for users with a right-to-left control panel language.
 - Fixed widgets on a disabled source still loading data from the provider.
 - Fixed widgets on a source whose provider is no longer installed showing an unknown method error instead of saying the provider isn’t available.
 - Fixed concurrent loads and refreshes of the same Counter or Line widget each requesting the previous period from the provider again.

@@ -43,3 +43,19 @@ it('exposes the report as a table with column and row relationships', () => {
     expect(html.match(/role="row"/g)).toHaveLength(2);
     expect(html.match(/role="cell"/g)).toHaveLength(2);
 });
+
+it('isolates values in their own direction and uses logical alignment for right-to-left CPs', () => {
+    globalThis.React = React;
+    globalThis.Craft = { t: (_category, message) => message };
+    const html = renderToStaticMarkup(<TableWidget widget={{
+        data: {},
+        chartData: { cols: [{ id: 'page', label: 'Page', type: 'string' }, { id: 'visits', label: 'Visits', type: 'integer' }], rows: [['/about', 42], ['United States', 7]] },
+    }} />);
+
+    expect(html).toContain('dir="ltr">/about</span>');
+    expect(html).toContain('dir="auto">United States</span>');
+    expect(html).toContain('metrix-table-row-bar');
+    expect(html).not.toMatch(/\b(?:text-left|text-right|left-0)\b/);
+    expect(html).toMatch(/<button[^>]*class="[^"]*text-start[^"]*"[^>]*><span>Page<\/span>/);
+    expect(html).toMatch(/<button[^>]*class="[^"]*text-end[^"]*"[^>]*><span>Visits<\/span>/);
+});

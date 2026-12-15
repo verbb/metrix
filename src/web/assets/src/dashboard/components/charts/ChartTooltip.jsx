@@ -1,6 +1,7 @@
 import { forwardRef } from 'react';
 
 import { cn, format } from '@utils';
+import { getValueDirection } from '@utils/direction';
 
 const ChartTooltip = forwardRef(({ data, position, visibility }, ref) => {
     const dataPoints = data?.tooltipModel?.dataPoints?.filter((point) => {
@@ -30,7 +31,9 @@ const ChartTooltip = forwardRef(({ data, position, visibility }, ref) => {
                 </div>
 
                 <div className="flex flex-col gap-1">
-                    <div className="text-[10px] text-gray-500">{metric}</div>
+                    <div className="text-[10px] text-gray-500">
+                        <span dir={getValueDirection(metric)}>{metric}</span>
+                    </div>
 
                     {dataPoints.map((point, index) => {
                         const color = data?.tooltipModel?.labelColors?.[index]?.backgroundColor;

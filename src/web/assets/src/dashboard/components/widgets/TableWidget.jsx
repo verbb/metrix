@@ -10,6 +10,7 @@ import { WidgetLarge } from '@dashboard/components/widgets/WidgetLarge';
 import {
     api, cn, format, chartFormat, WIDGET_HEIGHT, sort, TABLE_ROW_BAR_COLOR,
 } from '@utils';
+import { getValueDirection } from '@utils/direction';
 
 const BASE_MAX_ITEMS = WIDGET_HEIGHT - 5;
 
@@ -91,7 +92,7 @@ export const TableWidget = (props) => {
             return (
                 <div className="w-full h-full relative">
                     <div
-                        className="absolute top-0 left-0 h-full rounded metrix-table-row-bar"
+                        className="absolute top-0 start-0 h-full rounded metrix-table-row-bar"
                         style={{ width: `${width}%`, backgroundColor: TABLE_ROW_BAR_COLOR }}
                     ></div>
 
@@ -111,19 +112,20 @@ export const TableWidget = (props) => {
                                 className={
                                     index === 0
                                         ? 'flex-grow w-full overflow-hidden'
-                                        : 'text-right items-center justify-end flex w-16 min-w-16'
+                                        : 'text-end items-center justify-end flex w-16 min-w-16'
                                 }
                             >
                                 {index === 0 ? (
                                     <Bar row={row} colIndex={1}>
                                         <div className="flex justify-start px-2 py-1.5 group text-sm relative z-[1] break-all w-full">
+                                            {/* The wrapper shrinks to the value, so an LTR path still sits at the start of an RTL cell. */}
                                             <div className="max-w-max w-full flex items-center md:overflow-hidden">
-                                                <span className="w-full md:truncate">{row[index]}</span>
+                                                <span className="w-full md:truncate" dir={getValueDirection(row[index])}>{row[index]}</span>
                                             </div>
                                         </div>
                                     </Bar>
                                 ) : (
-                                    <span className="text-sm text-right w-full">
+                                    <span className="text-sm text-end w-full">
                                         {format(row[index], chartFormat(col, 'label'))}
                                     </span>
                                 )}
@@ -148,11 +150,11 @@ export const TableWidget = (props) => {
                                     key={col.id}
                                     role="columnheader"
                                     aria-sort={sortConfig.key === col.id ? (sortConfig.direction === 'asc' ? 'ascending' : 'descending') : 'none'}
-                                    className={index === 0 ? 'flex-grow truncate' : 'text-right'}
+                                    className={index === 0 ? 'flex-grow truncate' : 'text-end'}
                                 >
                                     <button
                                         type="button"
-                                        className={cn('cursor-pointer w-full', index === 0 ? 'text-left' : 'text-right')}
+                                        className={cn('cursor-pointer w-full', index === 0 ? 'text-start' : 'text-end')}
                                         onClick={() => handleSort(col.id)}
                                     >
                                         <span>{col.label}</span>
