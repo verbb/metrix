@@ -7,6 +7,7 @@
 - New Simple Analytics sources now start with Craft’s time zone instead of UTC, so their daily totals and hourly charts line up with the dashboard’s periods. Existing sources keep their current time zone, so if your site isn’t on UTC, check the Timezone setting on your Simple Analytics sources.
 - Realtime widgets now keep trying after a dropped connection or a provider outage, waiting longer between attempts, instead of stopping until the widget is refreshed.
 - The **Path prefix** instructions on Views now explain that Matomo sources only match a path prefix with **Contains**.
+- Users without the “Manage source credentials and connections” permission can no longer rename a source to a handle that has settings in `config/metrix.php`.
 
 ### Fixed
 - Fixed Umami, Plausible, Matomo and GoatCounter sources failing with a missing class error on Craft 5.0 to 5.10.5, by requiring the `craftcms/url-validator` package.
