@@ -89,6 +89,8 @@ class CpReactAsset extends AssetBundle
                 'Save' => 'Save',
                 'Search options...' => 'Search options...',
                 'Select option...' => 'Select option...',
+                'Select the data source for the widget.' => 'Select the data source for the widget.',
+                'Source' => 'Source',
                 'Settings' => 'Settings',
                 'Show error details' => 'Show error details',
                 'Something went wrong' => 'Something went wrong',

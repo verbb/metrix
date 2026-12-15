@@ -1,4 +1,4 @@
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { applyWidgetFieldEffects } from './widgetFieldEffects';
 import { buildWidgetSettingsDefaultValues, getSavedSelectOptions, withSavedSelectOptions } from './widgetSettingsSchema';
 
@@ -128,4 +128,51 @@ it('leaves a hidden single-source field as it is', () => {
     const hidden = [{ type: 'hidden', name: 'source', value: 'umami' }];
 
     expect(withSavedSelectOptions(hidden, saved({ source: 'oldSite' }), {})).toEqual(hidden);
+});
+
+describe('a hidden single-source field', () => {
+    const hidden = [{ type: 'hidden', name: 'source', value: 'umami' }, { type: 'combobox', name: 'metric' }, { type: 'combobox', name: 'dimension' }];
+    const configuredSources = [{ label: 'Umami', value: 'umami', capabilities: { realtime: true, dimensions: true } }];
+    const missing = [{ label: 'productionOnly (unavailable)', value: 'productionOnly' }];
+    const withHidden = (widget, sources = missing, configured = configuredSources) => {
+        return withSavedSelectOptions(hidden, widget, getSavedSelectOptions(widget, sources), configured);
+    };
+
+    it('shows an unavailable saved source next to the configured one, and keeps it on save', () => {
+        const widget = saved({ source: 'productionOnly', metric: '__canonical__:pageviews', dimension: '__canonical__:page' });
+        const fields = withHidden(widget);
+        const source = fields.find((field) => field.name === 'source');
+
+        expect(source).toMatchObject({ type: 'select', label: 'Source', validation: { required: true } });
+        expect(source.options).toEqual([configuredSources[0], missing[0]]);
+        expect(openAndSave(fields, widget, { title: 'Pages' })).toMatchObject({
+            source: 'productionOnly',
+            metric: '__canonical__:pageviews',
+            dimension: '__canonical__:page',
+            title: 'Pages',
+        });
+    });
+
+    it('lets the widget move to the configured source', () => {
+        const widget = saved({ source: 'productionOnly', metric: '__canonical__:pageviews', dimension: '__canonical__:page' });
+
+        expect(openAndSave(withHidden(widget), widget, { source: 'umami' })).toMatchObject({ source: 'umami', metric: '', dimension: '' });
+    });
+
+    it('does the same for a disabled source, labelled as disabled', () => {
+        const fields = withHidden(saved({ source: 'oldSite' }), unavailableSources);
+
+        expect(optionsFor(fields, 'source').map((option) => option.label)).toEqual(['Umami', 'Old site (disabled)']);
+    });
+
+    it('uses the handle when the configured source has no label to hand', () => {
+        const fields = withHidden(saved({ source: 'productionOnly' }), missing, []);
+
+        expect(optionsFor(fields, 'source')[0]).toEqual({ label: 'umami', value: 'umami' });
+    });
+
+    it('stays hidden for a widget on the configured source and for a new widget', () => {
+        expect(withHidden(saved({ source: 'umami' }))).toEqual(hidden);
+        expect(withHidden({ period: LAST_30, periodLabel: 'Last 30 Days' })).toEqual(hidden);
+    });
 });

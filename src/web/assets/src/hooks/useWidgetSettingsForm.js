@@ -19,6 +19,7 @@ export function useWidgetSettingsForm({
     const previousValuesRef = useRef(null);
 
     const { getSettingsByType, metrics, dimensions } = useWidgetSettingsStore();
+    const sources = useAppStore((state) => state.sources);
     const unavailableSources = useAppStore((state) => state.unavailableSources);
 
     const initialWidget = isNew ? newWidget : widget.data;
@@ -33,8 +34,8 @@ export function useWidgetSettingsForm({
 
     useEffect(() => {
         const schema = getSettingsByType(localData.type, localData.source);
-        setCurrentSchema(withSavedSelectOptions(schema, savedValues, getSavedSelectOptions(savedValues, unavailableSources)));
-    }, [localData.type, localData.source, getSettingsByType, savedValues, unavailableSources]);
+        setCurrentSchema(withSavedSelectOptions(schema, savedValues, getSavedSelectOptions(savedValues, unavailableSources), sources));
+    }, [localData.type, localData.source, getSettingsByType, savedValues, sources, unavailableSources]);
 
     const handleValuesChange = useCallback((values, formApi) => {
         const previousValues = previousValuesRef.current ?? values;

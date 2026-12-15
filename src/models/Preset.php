@@ -149,6 +149,16 @@ class Preset extends SavableComponent
         $firstSource = Metrix::$plugin->getSources()->getAllConfiguredSources()[0] ?? null;
 
         foreach ($this->getWidgets() as $widget) {
+            // A source that exists on another environment but not this one stays on the widget, and the editor shows it
+            // as unavailable. Swapping in the first source would move the widget to it as soon as the preset is saved.
+            $missingSourceHandle = $this->_getMissingSourceHandle($widget);
+
+            if ($missingSourceHandle) {
+                $widgets[] = array_merge($widget->getFrontEndData(), ['source' => $missingSourceHandle]);
+
+                continue;
+            }
+
             // Set a default source, if not already set
             if ($firstSource && !$widget->getSource()) {
                 $widget->setSource($firstSource);
@@ -199,7 +209,43 @@ class Preset extends SavableComponent
             'newWidget' => $newWidget,
             'hasSource' => (bool)$firstSource,
             'sources' => Options::getSourceOptions(),
-            'unavailableSources' => Options::getUnavailableSourceOptions(),
+            'unavailableSources' => [...Options::getUnavailableSourceOptions(), ...$this->_getMissingSourceOptions()],
         ];
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _getMissingSourceHandle(WidgetInterface $widget): ?string
+    {
+        if (!$widget instanceof Widget || $widget->getSource()) {
+            return null;
+        }
+
+        // A widget only keeps a handle it couldn't resolve, so this is a source that doesn't exist here.
+        return $widget->getSerializedWidget()['source'] ?? null;
+    }
+
+    private function _getMissingSourceOptions(): array
+    {
+        $options = [];
+
+        foreach ($this->getWidgets() as $widget) {
+            $handle = $this->_getMissingSourceHandle($widget);
+
+            if (!$handle || isset($options[$handle])) {
+                continue;
+            }
+
+            // There's no source to read a name or capabilities from. Without capabilities, the form offers every chart
+            // type and dimension, as it does for a source whose provider is missing.
+            $options[$handle] = [
+                'label' => Craft::t('metrix', '{name} (unavailable)', ['name' => $handle]),
+                'value' => $handle,
+            ];
+        }
+
+        return array_values($options);
     }
 }

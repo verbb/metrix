@@ -60,6 +60,7 @@
 - Fixed refreshing a provider’s zones, sites or properties failing on MySQL and MariaDB when the account has a large number of them.
 - Fixed metrics and dimensions picked in the preset editor not being saved correctly, which could title widgets “Widget” or label them with a different metric once the preset was applied.
 - Fixed preset widgets losing their source when project config was rebuilt or the preset was saved on an environment where that source doesn’t exist.
+- Fixed the preset editor moving a preset widget to another source when saved on an environment where the widget’s source doesn’t exist. The editor now shows that source as unavailable and keeps it until you pick another. On sites with one source, the preset editor and widget settings now also show a widget’s unavailable source and let you move it to the configured one.
 - Fixed Fathom Unique Visitors and Plausible Page widgets saved before Metrix 2.1 showing “Widget” or no Page label in their title and column headings.
 - Fixed installing Metrix from project config that has no presets adding the default presets to that environment’s database only, which could make a later preset deploy fail.
 - Fixed a fresh install writing the default presets to project config with placeholder widget types and an “uninstalled plugin” error, so the preset files changed again on their first save or a project config rebuild.

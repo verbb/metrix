@@ -89,14 +89,38 @@ export const buildWidgetSettingsDefaultValues = (rawFields = [], data = {}) => {
  * Keep a widget's saved values selectable when a select no longer offers them, such as a disabled source or
  * period, or a row limit set through the API or a preset. Plugin Kit's select would otherwise swap in its first
  * option, so saving an unrelated change would also change the value (and a source swap clears metric and dimension).
- * `savedOptions` supplies a labelled option per field name, otherwise the value is shown as it is.
+ * `savedOptions` supplies a labelled option per field name, otherwise the value is shown as it is. `configuredSources`
+ * labels the configured source when a hidden single-source field has to become a select.
  */
-export const withSavedSelectOptions = (rawFields = [], savedValues = null, savedOptions = {}) => {
+export const withSavedSelectOptions = (rawFields = [], savedValues = null, savedOptions = {}, configuredSources = []) => {
     if (!savedValues) {
         return rawFields;
     }
 
     return rawFields.map((field) => {
+        // With one configured source, the Source field is hidden and holds that source. A widget saved on a source that
+        // isn't available here would then show nothing about it and have no way to move to the configured one, so
+        // offer both in a select. Only widgets saved on an unavailable source get this, so the usual layout is unchanged.
+        if (field?.type === 'hidden' && field.name === 'source') {
+            const savedSource = savedValues.source;
+
+            if (!savedSource || savedSource === field.value || !savedOptions.source) {
+                return field;
+            }
+
+            const configuredSource = configuredSources.find((option) => option.value === field.value)
+                ?? { label: String(field.value), value: field.value };
+
+            return {
+                type: 'select',
+                name: 'source',
+                label: Craft.t('metrix', 'Source'),
+                instructions: Craft.t('metrix', 'Select the data source for the widget.'),
+                validation: { required: true },
+                options: [configuredSource, savedOptions.source],
+            };
+        }
+
         if (field?.type !== 'select' || !field.name || !Array.isArray(field.options)) {
             return field;
         }
