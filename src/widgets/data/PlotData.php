@@ -56,18 +56,25 @@ class PlotData extends WidgetData
 
         if ($this->period::previousDisplayName()) {
             $previousRawData = $this->_fetchPreviousPeriodData();
+            $previousPeriodRange = $this->period::getPreviousDateRange();
             $previousDimensions = $this->period::withDateRange(
-                $this->period::getPreviousDateRange(),
+                $previousPeriodRange,
                 fn() => $this->period::generatePlotDimensions($this, $previousRawData),
             );
+
+            // An open-ended previous range runs up to now.
+            $previousPeriodEnd = $previousPeriodRange['end'] ?? $now;
 
             // Align by bucket index — previous period uses different date keys than the current x-axis.
             foreach ($rows as $index => $row) {
                 $previousDimension = $previousDimensions[$index] ?? null;
-                $comparisonValue = 0;
+                $comparisonValue = null;
 
+                // To-date periods only fetch the previous period up to the same point in time, so
+                // buckets after that (or with no matching previous bucket) have no value, not zero.
                 if ($previousDimension !== null) {
-                    $comparisonValue = $previousRawData[$previousDimension] ?? 0;
+                    $defaultValue = new DateTime($previousDimension) <= $previousPeriodEnd ? 0 : null;
+                    $comparisonValue = $previousRawData[$previousDimension] ?? $defaultValue;
                 }
 
                 $comparisonRows[] = [

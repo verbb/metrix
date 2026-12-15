@@ -16,6 +16,7 @@
 - Fixed Umami Line and Bar widgets for bounce rate, average visit duration or bounces charting page views instead. They now show a message that Umami can’t chart those metrics over time.
 - Fixed the dashboard re-sending a failed Mixpanel or Google Analytics metadata request for every widget label, which slowed page loads while the provider was returning errors.
 - Fixed Table and Pie widgets showing a single “total” row or a list of dates when their Common dimension isn’t supported by the source, such as preset widgets applied to Matomo, Cloudflare or Fathom. They now say the dimension isn’t available.
+- Fixed the previous-period line on Line widgets dropping to zero for the rest of the day, week, month or year with the Today, Week to Date, Month to Date and Year to Date periods, and on days the previous month doesn’t have with Month to Date and Last Month.
 - Fixed widgets on a disabled source still loading data from the provider.
 - Fixed widgets on a source whose provider is no longer installed showing an unknown method error instead of saying the provider isn’t available.
 - Fixed metrics and dimensions picked in the preset editor not being saved correctly, which could title widgets “Widget” or label them with a different metric once the preset was applied.
