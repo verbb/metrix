@@ -82,7 +82,7 @@ Save the widget and check it against the same data in the provider account. Use 
 Vertical bars for comparing categories or time periods — e.g. daily traffic for the last 7 days.
 
 #### Counter
-A key metric at a glance, with a comparison to the previous period.
+A key metric at a glance, with a comparison to the previous period. With **Today**, the comparison covers yesterday up to the same time of day. Google Analytics, Matomo and Simple Analytics only take whole dates in a date range and can’t count yesterday up to a time of day, so a **Today** counter on those Sources shows “-” instead of a change from yesterday. Other periods compare as usual.
 
 #### Line
 Trends over time. Line widgets can also show a previous-period comparison series when the selected period supports it.

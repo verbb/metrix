@@ -354,6 +354,16 @@ abstract class Source extends SavableComponent implements SourceInterface
     }
 
     /**
+     * Whether the provider honours the time of day in a date range, so a range that ends part way through a day only
+     * counts up to that time. Providers that only take whole dates return false, and Today counters then show no
+     * change instead of comparing today so far with the whole of yesterday.
+     */
+    public function supportsPartialDayRanges(): bool
+    {
+        return true;
+    }
+
+    /**
      * Whether View analytics scope (path/hostname) can be applied to this provider.
      */
     public function supportsAnalyticsScope(): bool

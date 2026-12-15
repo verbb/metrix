@@ -394,3 +394,11 @@ Returns the Source’s icon as SVG markup, or `null` for none.
 
 Returns whether the Source can answer breakdown widgets such as tables and pie charts. Defaults to `true`. Return `false` for an event-only provider.
 :::
+
+::: reference
+### `supportsPartialDayRanges()`
+
+**Returns:** `bool`
+
+Returns whether the provider honours the time of day in a date range, such as **Today**’s comparison with yesterday up to the same time. Defaults to `true`. Return `false` when the provider’s API only takes whole dates, so a **Today** counter shows no change instead of comparing today so far with the whole of yesterday.
+:::

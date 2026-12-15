@@ -122,6 +122,12 @@ class Matomo extends CredentialsSource
         return parent::fetchSourceSettings($settingsKey);
     }
 
+    // Matomo's `date` parameter only takes whole dates.
+    public function supportsPartialDayRanges(): bool
+    {
+        return false;
+    }
+
     public function fetchAvailableMetrics(): array
     {
         $metrics = [

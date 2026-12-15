@@ -97,6 +97,14 @@ Returns whether the source can break data down by dimension, for table and pie w
 :::
 
 ::: reference
+### `supportsPartialDayRanges()`
+
+**Returns:** `bool`
+
+Returns whether the provider honours the time of day in a date range. When it’s `false`, a **Today** counter on the source shows no change from yesterday, because the provider would compare with the whole of yesterday.
+:::
+
+::: reference
 ### `supportsAnalyticsScope()`
 
 **Returns:** `bool`

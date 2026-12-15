@@ -23,6 +23,7 @@
 - Fixed Plausible Page Views and Events tables and pies by Entry Page or Exit Page failing, including the Content Performance preset’s Entry pages table. Page views by entry or exit page now show entrances or exits, and Events by those pages explains which metrics Plausible reports instead.
 - Fixed the Pirsch average visit duration counter averaging time on page across pages without weighting. It now reports the average session duration for the period, matching the chart.
 - Fixed “from yesterday” on Today counters for Pirsch and Mixpanel sources comparing today so far with the whole of yesterday.
+- Fixed Today counters on Google Analytics, Matomo and Simple Analytics sources comparing today so far with the whole of yesterday. Those providers only take whole dates, so the counter now shows “-” instead of a change from yesterday, and MCP returns `null`.
 - Fixed Cloudflare Table and Pie widgets sending an invalid query for Page Views by Country or Requests, Bandwidth and Threats by Browser. They now explain which metrics Cloudflare reports for that dimension.
 - Fixed Umami Line and Bar widgets for bounce rate, average visit duration or bounces charting page views instead. They now show a message that Umami can’t chart those metrics over time.
 - Fixed custom periods with a yearly interval plotting a single month’s value for each year with Umami, Pirsch and Simple Analytics sources.

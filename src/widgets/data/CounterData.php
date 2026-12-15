@@ -1,7 +1,9 @@
 <?php
 namespace verbb\metrix\widgets\data;
 
+use verbb\metrix\base\Source;
 use verbb\metrix\base\WidgetData;
+use verbb\metrix\periods\Today;
 use Craft;
 
 class CounterData extends WidgetData
@@ -15,7 +17,9 @@ class CounterData extends WidgetData
 
         // Check if the period supports previous data
         if ($this->period::previousDisplayName()) {
-            $change = $this->calculatePercentageChange($total);
+            // Today compares with yesterday up to the same time. A provider that only takes whole dates would count
+            // all of yesterday, so there's no fair change to show and the previous period isn't fetched.
+            $change = $this->_isWholeDayComparison() ? null : $this->calculatePercentageChange($total);
 
             $previousLabel = Craft::t('metrix', 'from {label}', ['label' => strtolower($this->period::previousDisplayName())]);
 
@@ -63,5 +67,16 @@ class CounterData extends WidgetData
         }
 
         return round((($currentValue - $previousValue) / $previousValue) * 100, 2);
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _isWholeDayComparison(): bool
+    {
+        return is_a($this->period, Today::class, true)
+            && $this->source instanceof Source
+            && !$this->source->supportsPartialDayRanges();
     }
 }

@@ -84,6 +84,12 @@ class SimpleAnalytics extends CredentialsSource
         return App::parseEnv($this->timezone) ?: 'UTC';
     }
 
+    // The Stats API's `start` and `end` only take whole dates.
+    public function supportsPartialDayRanges(): bool
+    {
+        return false;
+    }
+
     public function fetchAvailableMetrics(): array
     {
         $metrics = [

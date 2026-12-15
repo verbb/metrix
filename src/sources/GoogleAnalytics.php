@@ -146,6 +146,12 @@ class GoogleAnalytics extends OAuthSource
         return parent::fetchSourceSettings($settingsKey);
     }
 
+    // The Data API's date ranges are whole dates in the property's time zone.
+    public function supportsPartialDayRanges(): bool
+    {
+        return false;
+    }
+
     public function fetchAvailableMetrics(): array
     {
         $data = $this->_getPropertyMetadata();
