@@ -64,6 +64,9 @@ class DashboardSetup
             'connect' => [
                 'done' => $hasConnectedSource,
                 'sourceName' => $sourceToConnect?->name,
+                // New sources start disabled, and only an enabled source counts as connected, so a source that is
+                // already connected only needs turning on to finish this step.
+                'needsEnabling' => $sourceToConnect && !$sourceToConnect->enabled && $sourceToConnect->isConnected(),
                 'url' => $canConnectSources && $sourceToConnect ? $sourceToConnect->getCpEditUrl() : null,
             ],
             'widgets' => [

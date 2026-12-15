@@ -31,9 +31,14 @@ export const DashboardSetup = ({
         || (!connect.done && !setup.canConnectSources)
         || !canManageViewLayouts;
 
-    const connectDescription = connect.sourceName
-        ? Craft.t('metrix', 'Connect “{name}” so Metrix can read its data.', { name: connect.sourceName })
-        : Craft.t('metrix', 'Sign in to the service or check its API credentials so Metrix can read its data.');
+    // A connected source still has to be enabled before Metrix uses it, so say so instead of asking to connect again.
+    let connectDescription = Craft.t('metrix', 'Sign in to the service or check its API credentials so Metrix can read its data.');
+
+    if (connect.needsEnabling) {
+        connectDescription = Craft.t('metrix', '“{name}” is connected. Turn on its Enabled setting so Metrix can read its data.', { name: connect.sourceName });
+    } else if (connect.sourceName) {
+        connectDescription = Craft.t('metrix', 'Connect “{name}” so Metrix can read its data.', { name: connect.sourceName });
+    }
 
     return (
         <SetupChecklist
@@ -63,7 +68,7 @@ export const DashboardSetup = ({
 
                 {connect.url ? (
                     <Button slot="action" href={connect.url}>
-                        {Craft.t('metrix', 'Connect source')}
+                        {connect.needsEnabling ? Craft.t('metrix', 'Enable source') : Craft.t('metrix', 'Connect source')}
                     </Button>
                 ) : null}
             </SetupStep>

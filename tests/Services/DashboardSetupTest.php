@@ -62,12 +62,12 @@ function dashboardSetupInstallDate(?DateTime $date): void
     $property->setValue($plugins, $info);
 }
 
-function dashboardSetupSource(string $suffix, array $cache = []): Plausible
+function dashboardSetupSource(string $suffix, array $cache = [], bool $enabled = true): Plausible
 {
     $source = new Plausible([
         'name' => 'Source ' . $suffix,
         'handle' => 'source' . $suffix,
-        'enabled' => true,
+        'enabled' => $enabled,
         'apiKey' => 'fixture-key',
         'siteId' => 'example.test',
     ]);
@@ -98,7 +98,25 @@ it('ticks the source step and names the source still to connect', function() {
 
     expect($steps['source']['done'])->toBeTrue()
         ->and($steps['connect']['done'])->toBeFalse()
-        ->and($steps['connect']['sourceName'])->toBe($source->name);
+        ->and($steps['connect']['sourceName'])->toBe($source->name)
+        ->and($steps['connect']['needsEnabling'])->toBeFalse();
+});
+
+it('asks to turn on a connected source that is disabled', function() {
+    // New sources start disabled, so connecting one leaves only the Enabled setting to finish the step.
+    $source = dashboardSetupSource($this->setupSuffix, ['connection' => 'success'], false);
+    $steps = DashboardSetup::getSteps();
+
+    expect($source->isConnected())->toBeTrue()
+        ->and($steps['connect']['done'])->toBeFalse()
+        ->and($steps['connect']['sourceName'])->toBe($source->name)
+        ->and($steps['connect']['needsEnabling'])->toBeTrue();
+});
+
+it('asks to connect a disabled source before it is connected', function() {
+    dashboardSetupSource($this->setupSuffix, [], false);
+
+    expect(DashboardSetup::getSteps()['connect']['needsEnabling'])->toBeFalse();
 });
 
 it('ticks the connect step once a source is connected', function() {

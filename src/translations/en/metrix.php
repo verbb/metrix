@@ -82,6 +82,7 @@ return [
   'Edit Widget' => 'Edit Widget',
   'Enable Cache' => 'Enable Cache',
   'Enable CP Section' => 'Enable CP Section',
+  'Enable source' => 'Enable source',
   'Enabled' => 'Enabled',
   'Enabled Periods' => 'Enabled Periods',
   'Enabled Widget Types' => 'Enabled Widget Types',
@@ -321,4 +322,5 @@ return [
   '{provider} connected.' => '{provider} connected.',
   '{provider} disconnected.' => '{provider} disconnected.',
   '“{id}” does not support connection.' => '“{id}” does not support connection.',
+  '“{name}” is connected. Turn on its Enabled setting so Metrix can read its data.' => '“{name}” is connected. Turn on its Enabled setting so Metrix can read its data.',
 ];

@@ -56,6 +56,7 @@ class CpReactAsset extends AssetBundle
                 'Details' => 'Details',
                 'Duplicate' => 'Duplicate',
                 'Edit Widget' => 'Edit Widget',
+                'Enable source' => 'Enable source',
                 'Failed to delete widget. Please try again.' => 'Failed to delete widget. Please try again.',
                 'Failed to duplicate widget. Please try again.' => 'Failed to duplicate widget. Please try again.',
                 'Failed to fetch widget data. Please try again.' => 'Failed to fetch widget data. Please try again.',
@@ -102,6 +103,7 @@ class CpReactAsset extends AssetBundle
                 '{attribute} must be at least {value} characters long.' => '{attribute} must be at least {value} characters long.',
                 '{attribute} must be no more than {value} characters long.' => '{attribute} must be no more than {value} characters long.',
                 '{done} of {total} done' => '{done} of {total} done',
+                '“{name}” is connected. Turn on its Enabled setting so Metrix can read its data.' => '“{name}” is connected. Turn on its Enabled setting so Metrix can read its data.',
             ]);
         }
     }
