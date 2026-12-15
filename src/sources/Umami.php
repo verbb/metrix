@@ -301,6 +301,14 @@ class Umami extends CredentialsSource
 
     private function _fetchPlotData(WidgetDataInterface $widgetData): array
     {
+        // Umami's `pageviews` endpoint only returns page view and session series. Other metrics
+        // have no time series, so fail clearly rather than charting page views under their label.
+        $seriesKey = match ($widgetData->metric) {
+            'pageviews' => 'pageviews',
+            'visitors', 'visits' => 'sessions',
+            default => throw new Exception(Craft::t('metrix', 'Umami can’t chart this metric over time. Use a Counter or Table widget for it instead.')),
+        };
+
         [$startAt, $endAt] = $this->_getTimestampRange($widgetData);
 
         $response = $this->request('GET', 'api/websites/' . $this->getWebsiteId() . '/pageviews', [
@@ -311,12 +319,6 @@ class Umami extends CredentialsSource
                 'timezone' => Craft::$app->getTimeZone(),
             ],
         ]);
-
-        $seriesKey = match ($widgetData->metric) {
-            'pageviews' => 'pageviews',
-            'visitors', 'visits' => 'sessions',
-            default => 'pageviews',
-        };
 
         $data = [];
 

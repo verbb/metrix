@@ -78,3 +78,13 @@ it('does not exchange an invalid Umami API key for a login token', function() {
         ->toThrow(\GuzzleHttp\Exception\ClientException::class);
     expect(count($history))->toBe(1);
 });
+
+it('refuses Umami charts for metrics without a time series instead of plotting page views', function(string $metric) {
+    $source = new Umami(['apiKey' => 'fixture']);
+    $history = [];
+    ProviderHttp::mock($source, [['pageviews' => [['x' => '2026-09-14T00:00:00Z', 'y' => 915]], 'sessions' => []]], $history);
+
+    expect(fn() => $source->fetchData(new WidgetData(['widget' => new Line(), 'period' => Last7Days::class, 'metric' => $metric])))
+        ->toThrow(Exception::class, 'Umami can’t chart this metric over time.');
+    expect($history)->toBe([]);
+})->with(['bounce_rate', 'avg_duration', 'bounces']);
