@@ -68,6 +68,7 @@ abstract class Widget extends SavableComponent implements WidgetInterface
     public ?int $limit = null;
 
     private ?SourceInterface $_source = null;
+    private ?string $_sourceHandle = null;
     private ?View $_view = null;
 
 
@@ -122,12 +123,17 @@ abstract class Widget extends SavableComponent implements WidgetInterface
 
     public function setSource(SourceInterface|string $source): void
     {
+        $handle = null;
+
         if (is_string($source)) {
+            $handle = $source;
             $source = Metrix::$plugin->getSources()->getSourceByHandle($source);
         }
 
         $this->_source = $source;
-        // Preset handles can outlive a source or be deployed before it exists.
+        // Preset handles can outlive a source or be deployed before it exists. Keep an unresolved
+        // handle so project config rebuilds and preset re-saves don't drop it on this environment.
+        $this->_sourceHandle = $source ? null : $handle;
         $this->sourceId = $source?->id;
     }
 
@@ -358,6 +364,8 @@ abstract class Widget extends SavableComponent implements WidgetInterface
         // Presets store source by handle in project config (not sourceId).
         if ($source = $this->getSource()) {
             $settings['source'] = $source->handle;
+        } elseif ($this->_sourceHandle) {
+            $settings['source'] = $this->_sourceHandle;
         }
 
         return $settings;
