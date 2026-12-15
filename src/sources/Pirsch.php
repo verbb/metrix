@@ -399,13 +399,25 @@ class Pirsch extends CredentialsSource
     private function _getFilterQuery(WidgetDataInterface $widgetData): array
     {
         $dateRange = $widgetData->period::getCurrentDateRange();
+        $start = $dateRange['start'] ?? null;
+        $end = $dateRange['end'] ?? new DateTime();
 
-        return [
+        $query = [
             'id' => $this->getDomainId(),
-            'from' => isset($dateRange['start']) ? $dateRange['start']->format('Y-m-d') : '1970-01-01',
-            'to' => ($dateRange['end'] ?? new DateTime())->format('Y-m-d'),
+            'from' => $start ? $start->format('Y-m-d') : '1970-01-01',
+            'to' => $end->format('Y-m-d'),
             'tz' => Craft::$app->getTimeZone(),
         ];
+
+        // `from` and `to` are whole dates. For part of a single day, such as Today's comparison up to the same time
+        // yesterday, Pirsch also takes `from_time` and `to_time` (only when `from` and `to` are the same date).
+        // An end of exactly midnight is a plain date from a custom period, so it still means the whole day.
+        if ($start && $query['from'] === $query['to'] && $end->format('H:i:s') !== '00:00:00' && ($start->format('H:i') !== '00:00' || $end->format('H:i') !== '23:59')) {
+            $query['from_time'] = $start->format('H:i');
+            $query['to_time'] = $end->format('H:i');
+        }
+
+        return $query;
     }
 
     private function _getScale(WidgetDataInterface $widgetData): string

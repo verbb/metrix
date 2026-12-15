@@ -124,7 +124,17 @@ class MixPanel extends CredentialsSource
 
         $formattedData = [];
 
+        // `to_date` covers the whole day, so for a range that ended on an earlier day, such as Today's comparison up to
+        // the same time yesterday, drop the hours after its end. Hours are labelled in the project's time zone, so the
+        // current day is left alone to keep its total matching Mixpanel's own. An end of exactly midnight is a plain date
+        // from a custom period, so it still means the whole day.
+        $trimHours = $intervalDimension === 'hour' && $dateRange['end']->format('H:i:s') !== '00:00:00' && $endDate < (new DateTime())->format('Y-m-d');
+
         foreach ($series as $dimension) {
+            if ($trimHours && strtotime($dimension) > $dateRange['end']->getTimestamp()) {
+                continue;
+            }
+
             $formattedData[$dimension] = (int)($values[$dimension] ?? 0);
         }
 
