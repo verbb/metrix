@@ -105,8 +105,10 @@ class Install extends Migration
 
     public function createIndexes(): void
     {
-        $this->createIndex(null, '{{%metrix_presets}}', ['name'], true);
-        $this->createIndex(null, '{{%metrix_presets}}', ['handle'], true);
+        // Project config can pass a preset's name or handle to another preset in one apply, so the preset model checks
+        // uniqueness instead, as Craft does for sections and sites.
+        $this->createIndex(null, '{{%metrix_presets}}', ['name'], false);
+        $this->createIndex(null, '{{%metrix_presets}}', ['handle'], false);
 
         $this->createIndex(null, '{{%metrix_sources}}', ['name'], true);
         $this->createIndex(null, '{{%metrix_sources}}', ['handle'], true);

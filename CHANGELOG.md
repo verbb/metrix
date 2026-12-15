@@ -43,6 +43,7 @@
 - Fixed preset widgets losing their source when project config was rebuilt or the preset was saved on an environment where that source doesn’t exist.
 - Fixed Fathom Unique Visitors and Plausible Page widgets saved before Metrix 2.1 showing “Widget” or no Page label in their title and column headings.
 - Fixed installing Metrix from project config that has no presets adding the default presets to that environment’s database only, which could make a later preset deploy fail.
+- Fixed project config deploys failing with a duplicate-key error when one preset took a name or handle that another preset gave up in the same deploy.
 - Fixed an error when uninstalling Metrix while a Google Analytics source was connected.
 
 ## 2.3.0 - 2026-12-02
