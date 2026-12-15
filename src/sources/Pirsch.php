@@ -308,8 +308,22 @@ class Pirsch extends CredentialsSource
             default => 'api/v1/statistics/page',
         };
 
+        $metricField = $this->_getBreakdownMetricField($widgetData->metric, $widgetData->dimension);
+
+        // Reading a field the endpoint doesn't return would show 0 for every row, so explain instead.
+        if ($metricField === null) {
+            $metricLabels = array_column($this->fetchAvailableMetrics(), 'label', 'value');
+            $dimensionLabels = array_column($this->fetchAvailableDimensions(), 'label', 'value');
+            $supportedMetrics = array_filter(array_keys($metricLabels), fn($metric) => $this->_getBreakdownMetricField($metric, $widgetData->dimension) !== null);
+
+            throw new Exception(Craft::t('metrix', 'Pirsch doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.', [
+                'metric' => $metricLabels[$widgetData->metric] ?? $widgetData->metric,
+                'dimension' => $dimensionLabels[$widgetData->dimension] ?? $widgetData->dimension,
+                'metrics' => implode(', ', array_map(fn($metric) => $metricLabels[$metric], $supportedMetrics)),
+            ]));
+        }
+
         $data = [];
-        $metricField = $this->_getBreakdownMetricField($widgetData->metric);
         $limit = $widgetData->getRowLimit();
         $offset = 0;
         $rows = [];
@@ -424,15 +438,31 @@ class Pirsch extends CredentialsSource
         };
     }
 
-    private function _getBreakdownMetricField(string $metric): string
+    /**
+     * Each Pirsch statistics endpoint returns its own set of fields (Pirsch API v1). Pages have
+     * every metric. Entry pages have no views or bounce rate, but count the sessions that started
+     * on each page as `entries`, which are that page's entry page views. Referrers have no views or
+     * time spent, and countries, browsers, operating systems and languages only have visitors.
+     * Returns null when the dimension's endpoint doesn't report the metric.
+     */
+    private function _getBreakdownMetricField(string $metric, string $dimension): ?string
     {
-        return match ($metric) {
+        $field = match ($metric) {
             'views', 'pageviews' => 'views',
             'sessions' => 'sessions',
             'bounce_rate' => 'bounce_rate',
             'avg_duration' => 'average_time_spent_seconds',
             default => 'visitors',
         };
+
+        $fields = match ($dimension) {
+            'entry_page' => ['visitors' => 'visitors', 'views' => 'entries', 'sessions' => 'sessions', 'average_time_spent_seconds' => 'average_time_spent_seconds'],
+            'referrer' => ['visitors' => 'visitors', 'sessions' => 'sessions', 'bounce_rate' => 'bounce_rate'],
+            'country', 'browser', 'os', 'language' => ['visitors' => 'visitors'],
+            default => null,
+        };
+
+        return $fields === null ? $field : ($fields[$field] ?? null);
     }
 
     private function _metricValue(mixed $value, string $metric): float|int

@@ -16,6 +16,7 @@
 - Fixed Matomo Referrer tables and pies always failing with a “check the site, token and report settings” error.
 - Fixed Matomo Unique Visitors widgets, and Pageviews tables and pies by country, browser or city, showing 0 when Matomo doesn’t report that metric for the date range or report. They now show a message explaining why.
 - Fixed Matomo Line and Bar charts for Today and Yesterday showing every hour as zero. They now show a message that hourly charts aren’t available for Matomo.
+- Fixed Pirsch Table and Pie widgets showing 0 for every row when Pirsch doesn’t report the metric for that dimension, including the Content Performance preset’s Entry pages table. Entry pages now show their entries as page views, and other unsupported combinations explain which metrics Pirsch reports for that dimension.
 - Fixed the Pirsch average visit duration counter averaging time on page across pages without weighting. It now reports the average session duration for the period, matching the chart.
 - Fixed Cloudflare Table and Pie widgets sending an invalid query for Page Views by Country or Requests, Bandwidth and Threats by Browser. They now explain which metrics Cloudflare reports for that dimension.
 - Fixed Umami Line and Bar widgets for bounce rate, average visit duration or bounces charting page views instead. They now show a message that Umami can’t chart those metrics over time.
