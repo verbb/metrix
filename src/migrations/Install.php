@@ -29,12 +29,12 @@ class Install extends Migration
 
     public function safeDown(): bool
     {
+        // Delete all tokens for this plugin first, because our after-delete-token listener reads `metrix_sources`.
+        Auth::getInstance()->getTokens()->deleteTokensByOwner('metrix');
+
         $this->dropProjectConfig();
         $this->dropForeignKeys();
         $this->dropTables();
-
-        // Delete all tokens for this plugin
-        Auth::getInstance()->getTokens()->deleteTokensByOwner('metrix');
 
         return true;
     }

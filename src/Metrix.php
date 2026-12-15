@@ -246,6 +246,12 @@ class Metrix extends Plugin
                 return;
             }
 
+            // A failed uninstall on MySQL can drop the tables but leave the plugin installed, and retrying it deletes
+            // the remaining tokens with no sources table to look them up in.
+            if (!Craft::$app->getDb()->tableExists('{{%metrix_sources}}')) {
+                return;
+            }
+
             $source = $this->getSources()->getSourceById((int)$token->reference);
 
             if ($source) {
