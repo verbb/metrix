@@ -9,3 +9,7 @@ Follow these steps to configure GoatCounter for Metrix.
 3. In Metrix, create a Source and choose **GoatCounter**.
 4. Enter your **Site URL** (e.g. `https://yoursite.goatcounter.com`).
 5. Paste the **API Key**, save, and Connect.
+
+## Page Views and Visitors
+
+GoatCounter only reports visitors, so the **Page Views** metric shows the same count as **Unique Visitors** for a GoatCounter Source. This applies to counters, charts and tables alike, so a table of pages by Page Views ranks them by visitors. The **Website Overview** preset adds a Unique Visitors counter and a Page Views counter, so on a GoatCounter Source it shows two counters with the same figure. You can remove the Page Views counter once the preset has added it.
