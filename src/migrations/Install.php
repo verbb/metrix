@@ -153,6 +153,14 @@ class Install extends Migration
         ]);
 
         Metrix::$plugin->getViews()->saveView($view);
-        Metrix::$plugin->getPresets()->ensureDefaultPresets();
+
+        // When another environment's project config installs the plugin, its presets are the full set, even if there
+        // are none. Presets created here wouldn't reach project config while Craft applies incoming changes, so they'd
+        // only exist in this database.
+        if (Craft::$app->getProjectConfig()->get('plugins.metrix', true) !== null) {
+            Metrix::$plugin->getPresets()->ensurePresetsInDatabase();
+        } else {
+            Metrix::$plugin->getPresets()->ensureDefaultPresets();
+        }
     }
 }

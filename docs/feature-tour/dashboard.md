@@ -52,7 +52,7 @@ Google Analytics Realtime widgets require an unscoped View because Google’s Re
 
 A **Preset** supplies a starting collection of widgets when you create a View. Choose one that matches your task, then review each widget's Source and metric against the connected provider. Presets are stored in plugin settings and project config, so they can be shared with the project's other configuration.
 
-Fresh installs include seeded presets such as **Website Overview**, **Content Performance**, **Acquisition**, and **Realtime**.
+Fresh installs include seeded presets such as **Website Overview**, **Content Performance**, **Acquisition**, and **Realtime**. If the project already has Metrix’s project config, such as when you deploy to another environment, you get that project’s presets instead.
 
 ## Widgets
 
