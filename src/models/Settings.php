@@ -143,6 +143,25 @@ class Settings extends Model
             }
         }
 
+        // The config file can define more groups than the built-in ones, so add the dividers that have no row yet.
+        // Otherwise the groups past the last built-in divider merge into one.
+        if ($this->enabledPeriods) {
+            $rowIds = array_column($rows, 'id');
+
+            foreach (array_column($periodSettings, 'id') as $id) {
+                if (str_starts_with($id, 'divider') && !in_array($id, $rowIds, true)) {
+                    $rows[] = [
+                        'id' => $id,
+                        'type' => [
+                            'value' => '',
+                            'class' => 'is-divider',
+                        ],
+                        'enabled' => true,
+                    ];
+                }
+            }
+        }
+
         // Ensure that we re-order rows based on saved data.
         $savedOrder = array_column($periodSettings, 'id');
 

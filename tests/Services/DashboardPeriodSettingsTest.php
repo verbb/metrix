@@ -48,3 +48,17 @@ it('omits disabled dividers from the dashboard period groups', function() {
     ]]);
     expect($settings->getEnabledPeriods())->toBe([[Today::class, \verbb\metrix\periods\Last7Days::class]]);
 });
+
+it('keeps every configured period group separate when there are more than the built-in groups', function() {
+    $config = array_map(fn($period) => [$period], [
+        Today::class,
+        \verbb\metrix\periods\Yesterday::class,
+        \verbb\metrix\periods\Last7Days::class,
+        \verbb\metrix\periods\Last30Days::class,
+        \verbb\metrix\periods\Last12Months::class,
+        \verbb\metrix\periods\AllTime::class,
+    ]);
+    $settings = new \verbb\metrix\models\Settings(['enabledPeriods' => $config]);
+
+    expect($settings->getEnabledPeriods())->toBe($config);
+});
