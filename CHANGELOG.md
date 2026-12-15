@@ -6,6 +6,7 @@
 - Fixed Umami, Plausible, Matomo and GoatCounter sources failing with a missing class error on Craft 5.0 to 5.10.5, by requiring the `craftcms/url-validator` package.
 - Fixed View analytics scopes for the primary Craft site not filtering widget data when the other sites use their own domains.
 - Fixed View analytics scopes for a Craft site under a sub-path (such as `/de/`) also including pages from other paths that start with the same letters, such as `/design`.
+- Fixed views with the path prefix `/` (Begins with or Contains) failing to save again with a “Path Prefix cannot be blank” error. These views are now saved with no scope, since `/` matches every page.
 - Fixed views scoped to a disabled Craft site returning a “Craft site is unavailable” error through Craft’s HTTP MCP server.
 - Fixed Matomo widgets in a View scoped by hostname, or to a Craft site on its own domain, failing with an error about the site, token and report settings.
 - Fixed Matomo widgets in a View scoped to a Craft site under a sub-path (such as `/fr/`) always showing zero.

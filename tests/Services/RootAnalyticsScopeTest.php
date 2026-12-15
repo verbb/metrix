@@ -31,3 +31,37 @@ it('keeps root prefix matching unfiltered', function() {
     $scope = new AnalyticsScope(['mode' => 'path', 'pathPrefix' => '/', 'match' => 'begins_with']);
     expect($scope->isActive())->toBeFalse()->and($scope->toConfig()['pathPrefix'])->toBeNull();
 });
+
+it('stores a root path prefix as no scope so the view can be saved again', function() {
+    $transaction = Craft::$app->getDb()->beginTransaction();
+
+    try {
+        $view = new View(['name' => 'Root scope', 'handle' => 'rootScope']);
+        $view->setAnalyticsScope(['mode' => 'path', 'pathPrefix' => '/', 'match' => 'contains']);
+        expect($view->settings)->not->toHaveKey('analyticsScope')
+            ->and((new Views())->saveView($view))->toBeTrue();
+
+        $reloaded = (new Views())->getViewById($view->id);
+        expect($reloaded->getAnalyticsScope()->mode)->toBe(AnalyticsScope::MODE_NONE);
+    } finally {
+        $transaction->rollBack();
+    }
+});
+
+it('opens a stored path scope without a prefix as no scope', function() {
+    $view = new View(['settings' => json_encode(['analyticsScope' => [
+        'mode' => 'path',
+        'pathPrefix' => null,
+        'match' => 'begins_with',
+    ]])]);
+
+    expect($view->getAnalyticsScope()->mode)->toBe(AnalyticsScope::MODE_NONE)
+        ->and($view->settings)->toBe([]);
+});
+
+it('keeps a blank path prefix as a path scope so validation can flag it', function() {
+    $view = new View();
+    $view->setAnalyticsScope(['mode' => 'path', 'pathPrefix' => '', 'match' => 'begins_with']);
+
+    expect($view->getAnalyticsScope()->mode)->toBe(AnalyticsScope::MODE_PATH);
+});

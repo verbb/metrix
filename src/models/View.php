@@ -47,6 +47,13 @@ class View extends Model
             $config['settings'] = is_array($decoded) ? $decoded : [];
         }
 
+        // Older saves stored a root path prefix as a path scope with no prefix. It filters nothing, and the edit form can't save it again.
+        $scopeConfig = $config['settings']['analyticsScope'] ?? null;
+
+        if (is_array($scopeConfig) && ($scopeConfig['mode'] ?? null) === AnalyticsScope::MODE_PATH && trim((string)($scopeConfig['pathPrefix'] ?? '')) === '') {
+            unset($config['settings']['analyticsScope']);
+        }
+
         parent::__construct($config);
     }
 
@@ -75,6 +82,15 @@ class View extends Model
             return;
         }
 
-        $this->settings['analyticsScope'] = $model->toConfig();
+        $config = $model->toConfig();
+
+        // A root path prefix matches every page, so it's stored as no scope. A blank prefix is kept so validation can flag it.
+        if ($model->mode === AnalyticsScope::MODE_PATH && $config['pathPrefix'] === null && trim((string)$model->pathPrefix) !== '') {
+            unset($this->settings['analyticsScope']);
+
+            return;
+        }
+
+        $this->settings['analyticsScope'] = $config;
     }
 }
