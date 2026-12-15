@@ -194,7 +194,14 @@ export function buildComparisonLegendPlugin() {
     };
 }
 
-export function preprocessPieRows(rows, thresholdPercentage = 1) {
+// Rates and averages can't be added together, so these metrics never get an "Other" slice.
+const NON_ADDITIVE_PIE_FORMATS = ['percentage', 'duration'];
+
+export function preprocessPieRows(rows, thresholdPercentage = 1, valueColumn = null) {
+    if (NON_ADDITIVE_PIE_FORMATS.includes(valueColumn?.labelFormat)) {
+        return rows;
+    }
+
     const totalValue = rows.reduce((sum, row) => sum + row[1], 0);
     const threshold = (thresholdPercentage / 100) * totalValue;
     const groupedRows = [];

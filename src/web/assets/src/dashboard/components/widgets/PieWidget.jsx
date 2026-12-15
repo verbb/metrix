@@ -36,7 +36,7 @@ export const PieWidget = (props) => {
             return;
         }
 
-        setLegend(buildPieLegendItems(preprocessPieRows(widget.chartData.rows, 1)));
+        setLegend(buildPieLegendItems(preprocessPieRows(widget.chartData.rows, 1, widget.chartData.cols?.[1])));
     }, [widget.chartData]);
 
     function syncLegendVisibility() {
@@ -51,7 +51,7 @@ export const PieWidget = (props) => {
     }
 
     function renderContent(data) {
-        const processedRows = preprocessPieRows(data.rows, 1);
+        const processedRows = preprocessPieRows(data.rows, 1, data.cols[1]);
         const labels = processedRows.map((row) => row[0]);
         const values = processedRows.map((row) => row[1]);
         const { xAxisTooltipFormat, yAxisTooltipFormat } = getAxisFormatters(data.cols);
