@@ -9,7 +9,7 @@
 - The **Path prefix** instructions on Views now explain that Matomo sources only match a path prefix with **Contains**.
 - Users without the “Manage source credentials and connections” permission can no longer rename a source to a handle that has settings in `config/metrix.php`.
 - Updating now adds Auth’s new index to its token table, so finding a connected account’s token stays fast on sites with many stored tokens.
-- Update the minimum Auth requirement to `2.1.1`.
+- Update the minimum Auth requirement to `2.2.0`.
 
 ### Fixed
 - Fixed Umami, Plausible, Matomo and GoatCounter sources failing with a missing class error on Craft 5.0 to 5.10.5, by requiring the `craftcms/url-validator` package.
