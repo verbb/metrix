@@ -130,6 +130,11 @@ class Metrix extends Plugin
             ];
         }
 
+        // No Metrix page the user can open means no section, rather than a nav item that leads to a permission error.
+        if (empty($nav['subnav'])) {
+            return null;
+        }
+
         return $nav;
     }
 
@@ -149,7 +154,7 @@ class Metrix extends Plugin
     private function _registerCpRoutes(): void
     {
         Event::on(UrlManager::class, UrlManager::EVENT_REGISTER_CP_URL_RULES, function(RegisterUrlRulesEvent $event) {
-            $event->rules['metrix'] = 'metrix/dashboard/index';
+            $event->rules['metrix'] = 'metrix/dashboard/section';
             $event->rules['metrix/dashboard'] = 'metrix/dashboard/index';
             $event->rules['metrix/sources'] = 'metrix/sources/index';
             $event->rules['metrix/sources/new'] = 'metrix/sources/edit';

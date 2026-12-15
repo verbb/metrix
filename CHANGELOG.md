@@ -38,6 +38,7 @@
 - Fixed the dashboard and preset editor failing to load when the Enabled Widget Types setting includes a widget type that is no longer installed.
 - Fixed the dashboard setup checklist asking to connect a source that was already connected but not enabled. It now says the source needs turning on.
 - Fixed the dashboard setup checklist not showing after Metrix was uninstalled and reinstalled.
+- Fixed the main Metrix nav item and breadcrumbs showing a permission error for users who can access Sources or Views but not the dashboard. They now go to the first Metrix page they can open, and users who can’t open any Metrix page no longer see the nav item.
 - Fixed saving a source whose provider is no longer installed turning it into a Cloudflare source and losing its settings. The source’s edit page now says the provider can’t be found.
 - Fixed refreshing a provider’s zones, sites or properties failing on MySQL and MariaDB when the account has a large number of them.
 - Fixed metrics and dimensions picked in the preset editor not being saved correctly, which could title widgets “Widget” or label them with a different metric once the preset was applied.

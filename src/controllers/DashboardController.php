@@ -45,6 +45,21 @@ class DashboardController extends Controller
         return true;
     }
 
+    public function actionSection(): Response
+    {
+        // The main Metrix nav item and breadcrumbs link to the bare `metrix` route, which is the dashboard. Anyone without
+        // the Dashboard permission goes to the first Metrix page they can open instead of the dashboard's permission error.
+        if (!Craft::$app->getUser()->checkPermission('metrix-dashboard')) {
+            $subnav = Metrix::$plugin->getCpNavItem()['subnav'] ?? [];
+
+            if ($subnav) {
+                return $this->redirect(reset($subnav)['url']);
+            }
+        }
+
+        return $this->actionIndex();
+    }
+
     public function actionIndex(): Response
     {
         DashboardPermissions::requireDashboardAccess();
