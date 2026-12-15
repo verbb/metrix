@@ -116,3 +116,11 @@ Once a View contains a widget, the dashboard header has a **date range** control
 - **Year to Date**
 - **Last Year**
 - **All Time**
+
+### Comparing With the Previous Period
+
+Counter widgets show how a figure has changed since the previous period, such as “+12% from previous 7 days”. **Last 7 Days** and **Last 30 Days** cover that many days including today, from midnight on the first day up to now. **Last 12 Months** covers this month up to now and the eleven months before it. Each is compared with the same number of whole days or months just before it, so the previous period is complete while the current one is still in progress.
+
+As a result, the change reads lower than it should, most of all early in the day, or early in the month for **Last 12 Months**. With steady traffic, **Last 7 Days** shows a fall of about 14% just after midnight, because the current period is missing almost a whole day, and **Last 12 Months** shows a fall of about 8% early on the 1st. The gap shrinks as the day or month goes on.
+
+When you need to compare two complete periods, choose **Yesterday**, **Last Week**, **Last Month** or **Last Year**, which compare finished days, weeks, months or years.
