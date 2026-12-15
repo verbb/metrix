@@ -63,7 +63,14 @@ class Settings extends Model
         }
 
         if (is_array($this->enabledWidgetTypes)) {
-            return $this->enabledWidgetTypes;
+            $registeredTypes = Metrix::$plugin->getWidgets()->getAllWidgetTypes();
+
+            // The saved list can outlive a custom widget's plugin or module, or name a mistyped class in the config
+            // file. Skip anything that isn't a loadable, registered widget class, as saved widgets of that type
+            // already load as missing widgets.
+            return array_values(array_filter($this->enabledWidgetTypes, fn($type) => is_string($type)
+                && in_array($type, $registeredTypes, true)
+                && is_subclass_of($type, WidgetInterface::class)));
         }
 
         return Metrix::$plugin->getWidgets()->getAllWidgetTypes();
