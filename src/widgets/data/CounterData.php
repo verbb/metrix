@@ -36,7 +36,7 @@ class CounterData extends WidgetData
         ];
     }
 
-    protected function calculatePercentageChange(int|float $currentValue): float
+    protected function calculatePercentageChange(int|float $currentValue): ?float
     {
         $previousPeriodRange = $this->period::getPreviousDateRange();
         $originalRange = $this->period::$currentDateRange;
@@ -56,8 +56,10 @@ class CounterData extends WidgetData
 
         $previousValue = array_sum($previousData);
 
+        // There's no percentage change from an empty previous period. Return null rather than 0, which reads as
+        // unchanged and is only true when both periods are empty.
         if (!$previousValue) {
-            return 0.0;
+            return $currentValue ? null : 0.0;
         }
 
         return round((($currentValue - $previousValue) / $previousValue) * 100, 2);

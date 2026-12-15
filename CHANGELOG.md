@@ -27,6 +27,7 @@
 - Fixed Fathom Bounce Rate chart tooltips showing “-” instead of the percentage.
 - Fixed the dashboard re-sending a failed Mixpanel or Google Analytics metadata request for every widget label, which slowed page loads while the provider was returning errors.
 - Fixed Table and Pie widgets showing a single “total” row or a list of dates when their Common dimension isn’t supported by the source, such as preset widgets applied to Matomo, Cloudflare or Fathom. They now say the dimension isn’t available.
+- Fixed Counter widgets showing a 0% change when the previous period had no data. The Counter now shows “-” instead, and MCP returns `null` for the change.
 - Fixed the previous-period line on Line widgets dropping to zero for the rest of the day, week, month or year with the Today, Week to Date, Month to Date and Year to Date periods, and on days the previous month doesn’t have with Month to Date and Last Month.
 - Fixed widgets on a disabled source still loading data from the provider.
 - Fixed widgets on a source whose provider is no longer installed showing an unknown method error instead of saying the provider isn’t available.

@@ -44,7 +44,7 @@ For example, if your Plausible Source’s handle is `plausible`, these arguments
 }
 ```
 
-The result describes the Source, View, scope, metric and the exact dates of the period and the period it’s compared with, followed by the data. A total comes back as one row holding the value and its percentage change from the previous period, so `"rows": [[1240, 12.5]]` means 1,240 visitors, up 12.5% on the week before. Each column has a `format`, such as `percentage`, `duration` or `percentageChange`, so the client knows how to read the numbers.
+The result describes the Source, View, scope, metric and the exact dates of the period and the period it’s compared with, followed by the data. A total comes back as one row holding the value and its percentage change from the previous period, so `"rows": [[1240, 12.5]]` means 1,240 visitors, up 12.5% on the week before. The change is `null` when the previous period’s value is zero and this one’s isn’t. Each column has a `format`, such as `percentage`, `duration` or `percentageChange`, so the client knows how to read the numbers.
 
 Add `"series": true` to get a value for each hour, day or month of the period instead, depending on its length (Matomo has no hourly values, so use a period longer than a day), with the previous period’s values alongside in `comparisonRows`. A value is `null` where the previous period has nothing to compare with yet, such as the rest of the day for `today`. Add a `dimension`, such as `"dimension": "page"`, for the top values of that dimension sorted by the metric. Dimension results return 10 rows unless you pass a `limit` up to 500, and they have no comparison.
 
