@@ -152,6 +152,25 @@ class Cloudflare extends CredentialsSource
             default => throw new Exception(Craft::t('metrix', 'Unsupported Cloudflare dimension.')),
         };
 
+        // Cloudflare's nested maps only expose some metrics (`countryMap` has no page views, and
+        // `browserMap` only has page views), so an unsupported pair would send an invalid query.
+        $dimensionMetrics = match ($dimension) {
+            'country' => ['requests', 'bandwidth', 'threats'],
+            'browser' => ['pageViews'],
+            default => null,
+        };
+
+        if ($dimensionMetrics !== null && !in_array($widgetData->metric, $dimensionMetrics, true)) {
+            $metricLabels = array_column($this->fetchAvailableMetrics(), 'label', 'value');
+            $dimensionLabels = array_column($this->fetchAvailableDimensions(), 'label', 'value');
+
+            throw new Exception(Craft::t('metrix', 'Cloudflare doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.', [
+                'metric' => $metricLabels[$widgetData->metric],
+                'dimension' => $dimensionLabels[$dimension],
+                'metrics' => implode(', ', array_map(fn($value) => $metricLabels[$value], $dimensionMetrics)),
+            ]));
+        }
+
         $data = [];
 
         foreach ($this->_getDateRanges($widgetData, $intervalDimension) as $dateRange) {
@@ -200,6 +219,7 @@ class Cloudflare extends CredentialsSource
                     if ($hourly) {
                         $date->setTimezone(new DateTimeZone(Craft::$app->getTimeZone()));
                     }
+
                     $key = match ($widgetData->period::getIntervalDimension()) {
                         Period::INTERVAL_HOUR => $date->format('Y-m-d H:00:00'),
                         Period::INTERVAL_MONTH => $date->format('Y-m-01'),

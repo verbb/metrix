@@ -182,6 +182,7 @@ return [
   'Matomo only reports Unique Visitors by {dimension} for single days, so they can’t be shown for this date range. Use Total Visits instead.' => 'Matomo only reports Unique Visitors by {dimension} for single days, so they can’t be shown for this date range. Use Total Visits instead.',
   'Matomo didn’t return “{metric}” for this report.' => 'Matomo didn’t return “{metric}” for this report.',
   'Umami can’t chart this metric over time. Use a Counter or Table widget for it instead.' => 'Umami can’t chart this metric over time. Use a Counter or Table widget for it instead.',
+  'Cloudflare doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.' => 'Cloudflare doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.',
   'Please connect to the provider to be able to configure “{setting}”.' => 'Please connect to the provider to be able to configure “{setting}”.',
   'Plugin name for the end user.' => 'Plugin name for the end user.',
   'Preset' => 'Preset',

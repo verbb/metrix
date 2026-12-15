@@ -94,3 +94,18 @@ it('queries available Cloudflare history in bounded non-overlapping daily ranges
     expect((new DateTimeImmutable($dates[0]))->modify('+1 day')->format('Y-m-d'))->toBe($dates[1])
         ->and((new DateTimeImmutable($dates[1]))->modify('+1 day')->format('Y-m-d'))->toBe($dates[2]);
 });
+
+it('rejects Cloudflare metric and dimension pairs the nested maps do not provide', function(string $dimension, string $metric, string $message) {
+    $source = new Cloudflare(['apiToken' => 'fixture', 'zoneId' => 'fixture']);
+    $history = [];
+    ProviderHttp::mock($source, [['data' => ['viewer' => ['zones' => [['httpRequests1dGroups' => []]]]]]], $history);
+
+    expect(fn() => $source->fetchData(new WidgetData(['widget' => new Table(), 'period' => Last7Days::class, 'metric' => $metric, 'dimension' => $dimension])))
+        ->toThrow(Exception::class, $message);
+    expect($history)->toBe([]);
+})->with([
+    ['country', 'pageViews', 'Cloudflare doesn’t report Page Views by Country. Choose one of these metrics instead: Requests, Bandwidth, Threats.'],
+    ['browser', 'requests', 'Cloudflare doesn’t report Requests by Browser. Choose one of these metrics instead: Page Views.'],
+    ['browser', 'bandwidth', 'Cloudflare doesn’t report Bandwidth by Browser.'],
+    ['browser', 'threats', 'Cloudflare doesn’t report Threats by Browser.'],
+]);

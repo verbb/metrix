@@ -13,6 +13,7 @@
 - Fixed Matomo Referrer tables and pies always failing with a “check the site, token and report settings” error.
 - Fixed Matomo Unique Visitors widgets, and Pageviews tables and pies by country, browser or city, showing 0 when Matomo doesn’t report that metric for the date range or report. They now show a message explaining why.
 - Fixed Matomo Line and Bar charts for Today and Yesterday showing every hour as zero. They now show a message that hourly charts aren’t available for Matomo.
+- Fixed Cloudflare Table and Pie widgets sending an invalid query for Page Views by Country or Requests, Bandwidth and Threats by Browser. They now explain which metrics Cloudflare reports for that dimension.
 - Fixed Umami Line and Bar widgets for bounce rate, average visit duration or bounces charting page views instead. They now show a message that Umami can’t chart those metrics over time.
 - Fixed the dashboard re-sending a failed Mixpanel or Google Analytics metadata request for every widget label, which slowed page loads while the provider was returning errors.
 - Fixed Table and Pie widgets showing a single “total” row or a list of dates when their Common dimension isn’t supported by the source, such as preset widgets applied to Matomo, Cloudflare or Fathom. They now say the dimension isn’t available.
