@@ -252,6 +252,10 @@ class DashboardController extends Controller
             $this->_requireRefreshBudget($widget->id);
         }
 
+        // The dashboard requests every widget in parallel. Release the session lock before
+        // the provider call so those requests (and the user's other tabs) don't queue behind it.
+        $this->_closeSession();
+
         try {
             return $this->asJson($widget->getWidgetData(
                 $this->_getGlobalPeriodFromRequest(),
@@ -298,6 +302,9 @@ class DashboardController extends Controller
         $globalPeriod = $this->_getGlobalPeriodFromRequest();
         $refreshCache = $this->_getRefreshFromRequest();
         $results = [];
+
+        // Nothing below writes to the session, so don't hold its lock across the provider calls.
+        $this->_closeSession();
 
         foreach ($ids as $id) {
             $widgetId = (int)$id;
@@ -570,6 +577,14 @@ class DashboardController extends Controller
 
         if (!Craft::$app->getCache()->add($cacheKey, true, self::REFRESH_COOLDOWN)) {
             throw new TooManyRequestsHttpException(Craft::t('metrix', 'This widget was refreshed recently. Please wait before refreshing it again.'));
+        }
+    }
+
+    private function _closeSession(): void
+    {
+        // `craft\helpers\Session::close()` needs Craft 5.4, so close the component directly.
+        if (Craft::$app->has('session')) {
+            Craft::$app->getSession()->close();
         }
     }
 }

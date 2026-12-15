@@ -37,6 +37,7 @@
 - Fixed widgets on a source whose provider is no longer installed showing an unknown method error instead of saying the provider isn’t available.
 - Fixed concurrent loads and refreshes of the same Counter or Line widget each requesting the previous period from the provider again.
 - Fixed a widget’s data being replaced by an error when Refresh was chosen again within a few seconds.
+- Fixed the dashboard loading widgets one at a time, and blocking other control panel pages in the same browser, while widget data was fetched from the provider.
 - Fixed the dashboard redrawing every widget’s chart whenever any widget loaded or a Realtime widget refreshed, which slowed down views with many widgets.
 - Fixed the dashboard header controls overlapping on phone-width screens, which stopped New widget and Layout settings from being tapped, and the Layout settings panel running off the screen.
 - Fixed widgets not being reorderable by drag on touch screens in the dashboard Layout settings panel and the preset editor.
