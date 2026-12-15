@@ -127,6 +127,12 @@ class Plausible extends CredentialsSource
         ], array_keys($dimensions), $dimensions);
     }
 
+    public function resolveLegacyDimension(string $value): string
+    {
+        // Page was offered as `visit:page` before 2.1, and `fetchData()` still requests it as `event:page`.
+        return $value === 'visit:page' ? 'event:page' : $value;
+    }
+
     public function fetchData(WidgetDataInterface $widgetData): array
     {
         $intervalDimension = $this->_getIntervalDimension($widgetData);

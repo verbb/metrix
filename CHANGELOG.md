@@ -8,6 +8,7 @@
 - Fixed widgets on a disabled source still loading data from the provider.
 - Fixed widgets on a source whose provider is no longer installed showing an unknown method error instead of saying the provider isn’t available.
 - Fixed preset widgets losing their source when project config was rebuilt or the preset was saved on an environment where that source doesn’t exist.
+- Fixed Fathom Unique Visitors and Plausible Page widgets saved before Metrix 2.1 showing “Widget” or no Page label in their title and column headings.
 
 ## 2.3.0 - 2026-12-02
 

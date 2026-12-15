@@ -152,6 +152,12 @@ class Fathom extends CredentialsSource
         ], array_keys($dimensions), $dimensions);
     }
 
+    public function resolveLegacyMetric(string $value): string
+    {
+        // Unique Visitors was offered as `visitors` before 2.1, and `fetchData()` still requests it as `visits`.
+        return $value === 'visitors' ? 'visits' : $value;
+    }
+
     public function fetchData(WidgetDataInterface $widgetData): array
     {
         $dateRange = $widgetData->period::getCurrentDateRange();

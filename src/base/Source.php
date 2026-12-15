@@ -379,6 +379,24 @@ abstract class Source extends SavableComponent implements SourceInterface
         return $this->getCanonicalDimensionMap()[$key] ?? null;
     }
 
+    /**
+     * Returns the current value for a metric this provider used to offer under another value, so widgets saved with
+     * the old value still find their label.
+     */
+    public function resolveLegacyMetric(string $value): string
+    {
+        return $value;
+    }
+
+    /**
+     * Returns the current value for a dimension this provider used to offer under another value, so widgets saved with
+     * the old value still find their label.
+     */
+    public function resolveLegacyDimension(string $value): string
+    {
+        return $value;
+    }
+
     public function getAvailableMetrics(): array
     {
         return Canonical::mergeGroupedPropertyOptions(
