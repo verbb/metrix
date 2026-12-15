@@ -201,6 +201,12 @@ class Settings extends Model
         $config = $this->defaultWidgetConfig;
         $enabledTypes = $this->getEnabledWidgetTypes();
 
+        // The settings form always posts the hidden period select, so ignore a stored period while new widgets
+        // inherit the dashboard range.
+        if ($config['inheritPeriod'] ?? false) {
+            unset($config['period']);
+        }
+
         if ($enabledTypes && !in_array($config['type'] ?? null, $enabledTypes, true)) {
             $config['type'] = $enabledTypes[0];
         }

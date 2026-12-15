@@ -21,6 +21,7 @@
 - Fixed the previous-period line on Line widgets dropping to zero for the rest of the day, week, month or year with the Today, Week to Date, Month to Date and Year to Date periods, and on days the previous month doesn’t have with Month to Date and Last Month.
 - Fixed widgets on a disabled source still loading data from the provider.
 - Fixed widgets on a source whose provider is no longer installed showing an unknown method error instead of saying the provider isn’t available.
+- Fixed the Default Widget Period setting showing only while Inherit Dashboard Period was on, and new widgets that inherit the dashboard period using Today instead of Last 30 Days after the Widgets settings were saved.
 - Fixed metrics and dimensions picked in the preset editor not being saved correctly, which could title widgets “Widget” or label them with a different metric once the preset was applied.
 - Fixed preset widgets losing their source when project config was rebuilt or the preset was saved on an environment where that source doesn’t exist.
 - Fixed Fathom Unique Visitors and Plausible Page widgets saved before Metrix 2.1 showing “Widget” or no Page label in their title and column headings.

@@ -399,6 +399,9 @@ class DashboardController extends Controller
             $widget->inheritPeriod = (bool)ArrayHelper::remove($widgetData, 'inheritPeriod');
 
             if ($widget->inheritPeriod) {
+                // Drop any posted period as well, or `setAttributes()` below would restore it and the widget
+                // would use that period instead of the default when no dashboard range is selected.
+                ArrayHelper::remove($widgetData, 'period');
                 $widget->period = null;
             }
         }
