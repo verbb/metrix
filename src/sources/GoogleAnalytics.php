@@ -210,8 +210,9 @@ class GoogleAnalytics extends OAuthSource
             foreach ($results as $result) {
                 $metric = $result['metricValues'][0]['value'] ?? null;
 
+                // GA returns full-precision fractions, so round to two decimals like the other sources' rates.
                 if ($widgetData->metric === 'bounceRate' && is_numeric($metric)) {
-                    $metric = round((float)$metric * 100, 10);
+                    $metric = round((float)$metric * 100, 2);
                 }
 
                 $dimension = $widgetData->widget instanceof Counter

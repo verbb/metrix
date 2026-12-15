@@ -50,3 +50,20 @@ it('retains metric units in counter dimension and plot column metadata', functio
     [DimensionData::class, Table::class],
     [PlotData::class, Line::class],
 ])->with([['bounce_rate', 'percentage'], ['avg_duration', 'duration']]);
+
+it('rounds full-precision bounce-rate fractions to two decimals', function(string $type) {
+    $source = new class(['propertyId' => 'properties/fixture']) extends GoogleAnalytics {
+        public function request(string $method = 'GET', string $uri = '', array $options = [])
+        {
+            return ['rows' => [['metricValues' => [['value' => '0.43478260869565216']], 'dimensionValues' => [['value' => '01']]]]];
+        }
+    };
+    $data = $source->fetchData(new WidgetData(['widget' => new $type(), 'period' => Today::class, 'metric' => 'bounceRate']));
+    expect(array_values($data))->toBe([43.48]);
+
+    $matomo = new Matomo(['apiUrl' => 'https://example.test', 'apiToken' => 'fixture']);
+    $history = [];
+    ProviderHttp::mock($matomo, [$type === Table::class ? [['label' => 'AU', 'bounce_rate' => 0.43478260869565216]] : ['bounce_rate' => 0.43478260869565216]], $history);
+    $data = $matomo->fetchData(new WidgetData(['widget' => new $type(), 'period' => Today::class, 'metric' => 'bounce_rate', 'dimension' => $type === Table::class ? 'country' : null]));
+    expect(array_values($data))->toBe([43.48]);
+})->with([Counter::class, Table::class]);

@@ -391,7 +391,7 @@ class Matomo extends CredentialsSource
         }
 
         if ($metric === 'bounce_rate' && is_numeric($value)) {
-            return round((float)$value * 100, 10);
+            return round((float)$value * 100, 2);
         }
 
         return is_numeric($value) ? $value + 0 : 0;
