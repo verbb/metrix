@@ -205,8 +205,10 @@
     color: #d81f23;
 }
 
+/* Without this, a touch drag on the handle is taken by the browser for panning and dnd-kit's PointerSensor gets a pointercancel */
 .metrix-preset-widget-row__btn--drag {
     cursor: move;
+    touch-action: none;
 }
 
 .metrix-layout-settings-sortable {
@@ -247,8 +249,10 @@
     color: #d81f23;
 }
 
+/* Without this, a touch drag on the handle is taken by the browser for panning and dnd-kit's PointerSensor gets a pointercancel */
 .metrix-layout-settings-row__btn--drag {
     cursor: move;
+    touch-action: none;
 }
 
 /* Table widget — legacy row bar fill */
