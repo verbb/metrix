@@ -40,6 +40,8 @@ export const DashboardEmptyState = ({
 }) => {
     const canManageViewLayouts = useAppStore((state) => state.canManageViewLayouts);
     const canManageSources = useAppStore((state) => state.canManageSources);
+    const currentView = useAppStore((state) => state.currentView);
+    const hiddenWidgetTypes = useAppStore((state) => state.hiddenWidgetTypes);
 
     if (type === 'noSources') {
         return (
@@ -65,6 +67,27 @@ export const DashboardEmptyState = ({
                 {canManageViewLayouts ? (
                     <Button slot="actions" variant="primary" href={cpUrl('metrix/views')}>
                         {Craft.t('metrix', 'Configure views')}
+                    </Button>
+                ) : null}
+            </StatePanel>
+        );
+    }
+
+    // Widgets whose type is turned off or no longer installed are hidden, but they're still in the view and come back
+    // once the type is available. Presets can only be applied to a view with no widgets, so explain the empty view
+    // instead of offering them.
+    const hiddenTypes = hiddenWidgetTypes?.[currentView] ?? [];
+
+    if (hiddenTypes.length) {
+        return (
+            <StatePanel heading={Craft.t('metrix', 'This view’s widgets are hidden')}>
+                {Craft.t('metrix', 'Every widget in this view has a type that’s turned off in Metrix settings or no longer installed ({types}). They’ll show again once their type is available.', {
+                    types: hiddenTypes.join(', '),
+                })}
+
+                {canManageViewLayouts ? (
+                    <Button slot="actions" variant="primary" onClick={onNewWidget}>
+                        {Craft.t('metrix', 'New widget')}
                     </Button>
                 ) : null}
             </StatePanel>

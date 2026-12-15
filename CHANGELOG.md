@@ -52,6 +52,7 @@
 - Fixed widget settings switching to another source and clearing the metric and dimension when the widget’s source is disabled or unavailable.
 - Fixed `enabledPeriods` config groups past the fifth being merged together in the dashboard date-range menu.
 - Fixed the dashboard and preset editor failing to load when the Enabled Widget Types setting includes a widget type that is no longer installed.
+- Fixed a view whose widgets are all of a widget type that’s turned off showing “No widgets yet” and offering presets that can’t be applied. It now says the view’s widgets are hidden and why.
 - Fixed the dashboard setup checklist asking to connect a source that was already connected but not enabled. It now says the source needs turning on.
 - Fixed the dashboard setup checklist not showing after Metrix was uninstalled and reinstalled.
 - Fixed the main Metrix nav item and breadcrumbs showing a permission error for users who can access Sources or Views but not the dashboard. They now go to the first Metrix page they can open, and users who can’t open any Metrix page no longer see the nav item.

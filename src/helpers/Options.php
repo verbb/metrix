@@ -6,6 +6,7 @@ use verbb\metrix\helpers\SemanticPresets;
 
 use Craft;
 use craft\base\MissingComponentInterface;
+use craft\helpers\StringHelper;
 
 class Options
 {
@@ -58,6 +59,34 @@ class Options
         }
 
         return $options;
+    }
+
+    /**
+     * The widget types each view holds but the dashboard hides, keyed by view handle. A widget is hidden when its type
+     * is turned off under Settings → Widgets or its class is no longer installed, and it comes back once the type is
+     * available. A view that only has hidden widgets can then say so, instead of looking empty and offering presets,
+     * which can only be applied to a view with no widgets at all.
+     */
+    public static function getHiddenWidgetTypes(array $viewHandles): array
+    {
+        $widgetsService = Metrix::$plugin->getWidgets();
+        $hiddenTypes = [];
+
+        foreach ($widgetsService->getAllWidgets() as $widget) {
+            $viewHandle = $widget->getView()?->handle;
+
+            if (!in_array($viewHandle, $viewHandles, true) || $widgetsService->isAllowedWidgetType($widget::class)) {
+                continue;
+            }
+
+            $name = $widget instanceof MissingComponentInterface
+                ? StringHelper::basename($widget->expectedType)
+                : $widget::displayName();
+
+            $hiddenTypes[$viewHandle][$name] = $name;
+        }
+
+        return array_map(fn(array $names) => array_values($names), $hiddenTypes);
     }
 
     public static function getPresetOptions(): array

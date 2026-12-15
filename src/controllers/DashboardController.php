@@ -97,6 +97,7 @@ class DashboardController extends Controller
             'newWidget' => $newWidget,
             'sources' => $sources,
             'unavailableSources' => Options::getUnavailableSourceOptions(),
+            'hiddenWidgetTypes' => Options::getHiddenWidgetTypes(array_column($viewOptions, 'value')),
             'presets' => $presets,
             'periodOptions' => $periodOptions,
             'viewOptions' => $viewOptions,

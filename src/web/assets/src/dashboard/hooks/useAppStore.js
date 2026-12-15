@@ -10,6 +10,7 @@ const useAppStore = create((set) => {
         presets: [],
         sources: [],
         unavailableSources: [],
+        hiddenWidgetTypes: {},
         viewOptions: [],
         newWidget: {},
         periodOptions: [],
@@ -39,6 +40,10 @@ const useAppStore = create((set) => {
 
         setUnavailableSources: (unavailableSources) => {
             return set({ unavailableSources });
+        },
+
+        setHiddenWidgetTypes: (hiddenWidgetTypes) => {
+            return set({ hiddenWidgetTypes });
         },
 
         setViewOptions: (viewOptions) => {
