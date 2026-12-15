@@ -37,6 +37,7 @@
 - Fixed `enabledPeriods` config groups past the fifth being merged together in the dashboard date-range menu.
 - Fixed the dashboard and preset editor failing to load when the Enabled Widget Types setting includes a widget type that is no longer installed.
 - Fixed the dashboard setup checklist asking to connect a source that was already connected but not enabled. It now says the source needs turning on.
+- Fixed the dashboard setup checklist not showing after Metrix was uninstalled and reinstalled.
 - Fixed saving a source whose provider is no longer installed turning it into a Cloudflare source and losing its settings. The source’s edit page now says the provider can’t be found.
 - Fixed metrics and dimensions picked in the preset editor not being saved correctly, which could title widgets “Widget” or label them with a different metric once the preset was applied.
 - Fixed preset widgets losing their source when project config was rebuilt or the preset was saved on an environment where that source doesn’t exist.

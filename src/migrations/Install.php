@@ -3,9 +3,11 @@ namespace verbb\metrix\migrations;
 
 use verbb\metrix\Metrix;
 use verbb\metrix\models\View;
+use verbb\metrix\services\Widgets;
 
 use Craft;
 use craft\db\Migration;
+use craft\db\Table;
 
 use verbb\auth\Auth;
 
@@ -35,6 +37,10 @@ class Install extends Migration
         $this->dropProjectConfig();
         $this->dropForeignKeys();
         $this->dropTables();
+
+        // The sequence lives in Craft's own table, so it would outlast the plugin and hide the setup checklist after
+        // a reinstall.
+        $this->delete(Table::SEQUENCES, ['name' => Widgets::WIDGETS_ADDED_SEQUENCE]);
 
         return true;
     }
