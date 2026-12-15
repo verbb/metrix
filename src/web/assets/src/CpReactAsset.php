@@ -99,6 +99,7 @@ class CpReactAsset extends AssetBundle
                 'Unable to load preset.' => 'Unable to load preset.',
                 'Widget Settings' => 'Widget Settings',
                 'Your widgets will show here. Each step ticks itself off when Metrix sees it done.' => 'Your widgets will show here. Each step ticks itself off when Metrix sees it done.',
+                '{name} (disabled)' => '{name} (disabled)',
                 '{attribute} is required.' => '{attribute} is required.',
                 '{attribute} must be at least {value} characters long.' => '{attribute} must be at least {value} characters long.',
                 '{attribute} must be no more than {value} characters long.' => '{attribute} must be no more than {value} characters long.',

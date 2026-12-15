@@ -4,7 +4,7 @@ import useAppStore from '@dashboard/hooks/useAppStore';
 import useWidgetSettingsStore from '@dashboard/hooks/useWidgetSettingsStore';
 
 import { applyWidgetFieldEffects } from '@utils/widgetFieldEffects';
-import { withSavedSourceOption } from '@utils/widgetSettingsSchema';
+import { getSavedSelectOptions, withSavedSelectOptions } from '@utils/widgetSettingsSchema';
 
 /**
  * Shared widget settings form state for dashboard and preset editors.
@@ -22,7 +22,9 @@ export function useWidgetSettingsForm({
     const unavailableSources = useAppStore((state) => state.unavailableSources);
 
     const initialWidget = isNew ? newWidget : widget.data;
-    const savedSource = isNew ? null : widget.data?.source;
+    // The widget as it was when the form opened. Its values stay selectable even if the user picks others. A new
+    // widget keeps only its default period, so it still follows the dashboard date range when that period is disabled.
+    const [savedValues] = useState(() => (isNew ? { period: newWidget?.period, periodLabel: newWidget?.periodLabel } : widget.data));
 
     const [localData, setLocalData] = useState(initialWidget);
     const [currentSchema, setCurrentSchema] = useState([]);
@@ -31,8 +33,8 @@ export function useWidgetSettingsForm({
 
     useEffect(() => {
         const schema = getSettingsByType(localData.type, localData.source);
-        setCurrentSchema(withSavedSourceOption(schema, savedSource, unavailableSources));
-    }, [localData.type, localData.source, getSettingsByType, savedSource, unavailableSources]);
+        setCurrentSchema(withSavedSelectOptions(schema, savedValues, getSavedSelectOptions(savedValues, unavailableSources)));
+    }, [localData.type, localData.source, getSettingsByType, savedValues, unavailableSources]);
 
     const handleValuesChange = useCallback((values, formApi) => {
         const previousValues = previousValuesRef.current ?? values;

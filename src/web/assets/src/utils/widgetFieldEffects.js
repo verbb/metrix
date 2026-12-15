@@ -70,7 +70,8 @@ export const applyWidgetFieldEffects = (
             }
 
             if (fieldName === 'period') {
-                updated.periodLabel = option?.label || '';
+                // A saved period that's been disabled carries its own name, without the "(disabled)" its option shows.
+                updated.periodLabel = option?.periodLabel || option?.label || '';
             }
         });
     }

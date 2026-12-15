@@ -86,28 +86,64 @@ export const buildWidgetSettingsDefaultValues = (rawFields = [], data = {}) => {
 };
 
 /**
- * Keep a widget's saved source selectable when it's no longer a configured source (disabled, missing settings
- * or provider). The select would otherwise swap in the first source, which clears the metric and dimension.
+ * Keep a widget's saved values selectable when a select no longer offers them, such as a disabled source or
+ * period, or a row limit set through the API or a preset. Plugin Kit's select would otherwise swap in its first
+ * option, so saving an unrelated change would also change the value (and a source swap clears metric and dimension).
+ * `savedOptions` supplies a labelled option per field name, otherwise the value is shown as it is.
  */
-export const withSavedSourceOption = (rawFields = [], savedSource = null, unavailableSources = []) => {
-    if (!savedSource) {
+export const withSavedSelectOptions = (rawFields = [], savedValues = null, savedOptions = {}) => {
+    if (!savedValues) {
         return rawFields;
     }
 
     return rawFields.map((field) => {
-        if (field?.name !== 'source' || field.type !== 'select' || !Array.isArray(field.options)) {
+        if (field?.type !== 'select' || !field.name || !Array.isArray(field.options)) {
             return field;
         }
 
-        if (field.options.some((option) => String(option.value) === String(savedSource))) {
+        // Chart types are filtered by what the selected source supports, so a type it can't show has to stay out.
+        if (field.capabilityFilter) {
             return field;
         }
 
-        const option = (unavailableSources || []).find((entry) => entry.value === savedSource)
-            ?? { label: savedSource, value: savedSource };
+        const savedValue = savedValues[field.name];
+
+        if (savedValue === undefined || savedValue === null || savedValue === '') {
+            return field;
+        }
+
+        if (field.options.some((option) => String(option.value) === String(savedValue))) {
+            return field;
+        }
+
+        const option = savedOptions[field.name] ?? { label: String(savedValue), value: String(savedValue) };
 
         return { ...field, options: [...field.options, option] };
     });
+};
+
+/**
+ * Labels for saved values a select no longer offers. Sources come labelled from the server. A saved period
+ * that's missing from the list has been disabled under Settings → Widgets.
+ */
+export const getSavedSelectOptions = (savedValues, unavailableSources) => {
+    const options = {};
+
+    const source = (unavailableSources || []).find((entry) => entry.value === savedValues?.source);
+
+    if (source) {
+        options.source = source;
+    }
+
+    if (savedValues?.period && savedValues.periodLabel) {
+        options.period = {
+            label: Craft.t('metrix', '{name} (disabled)', { name: savedValues.periodLabel }),
+            value: savedValues.period,
+            periodLabel: savedValues.periodLabel,
+        };
+    }
+
+    return options;
 };
 
 export const getWidgetSettingsSchemaKey = (rawFields = []) => {

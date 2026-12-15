@@ -42,6 +42,8 @@
 - Fixed the dashboard redrawing every widget’s chart whenever any widget loaded or a Realtime widget refreshed, which slowed down views with many widgets.
 - Fixed the dashboard header controls overlapping on phone-width screens, which stopped New widget and Layout settings from being tapped, and the Layout settings panel running off the screen.
 - Fixed widgets not being reorderable by drag on touch screens in the dashboard Layout settings panel and the preset editor.
+- Fixed a widget’s date range or row limit changing, and the widget no longer following the dashboard date range, when its settings were saved and the current value wasn’t in the list.
+- Fixed new widgets not following the dashboard date range when Last 30 Days is turned off.
 - Fixed the Default Widget Period setting showing only while Inherit Dashboard Period was on, and new widgets that inherit the dashboard period using Today instead of Last 30 Days after the Widgets settings were saved.
 - Fixed widget settings switching to another source and clearing the metric and dimension when the widget’s source is disabled or unavailable.
 - Fixed `enabledPeriods` config groups past the fifth being merged together in the dashboard date-range menu.
