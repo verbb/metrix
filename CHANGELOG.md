@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.4.0 - 2026-12-19
 
 ### Changed
 - Plausible and Fathom Table and Pie widgets now only request the rows they show, instead of every row for the period.
