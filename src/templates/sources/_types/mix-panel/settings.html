@@ -14,7 +14,7 @@
         required: true,
         suggestEnvVars: true,
         value: source.username,
-        warning: macros.configWarning('username', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.username", 'metrix'),
         errors: source.getErrors('username'),
     }) }}
 
@@ -25,7 +25,7 @@
         required: true,
         suggestEnvVars: true,
         value: source.password,
-        warning: macros.configWarning('password', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.password", 'metrix'),
         errors: source.getErrors('password'),
     }) }}
 {% endif %}
@@ -37,6 +37,6 @@
     required: true,
     suggestEnvVars: true,
     value: source.projectId,
-    warning: macros.configWarning('projectId', 'metrix'),
+    warning: macros.configWarning("sources.#{source.handle}.projectId", 'metrix'),
     errors: source.getErrors('projectId'),
 }) }}

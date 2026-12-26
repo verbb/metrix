@@ -13,7 +13,7 @@
         required: true,
         suggestEnvVars: true,
         value: source.clientId,
-        warning: macros.configWarning('clientId', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.clientId", 'metrix'),
         errors: source.getErrors('clientId'),
     }) }}
 
@@ -24,7 +24,7 @@
         required: true,
         suggestEnvVars: true,
         value: source.clientSecret,
-        warning: macros.configWarning('clientSecret', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.clientSecret", 'metrix'),
         errors: source.getErrors('clientSecret'),
     }) }}
 {% endif %}
@@ -36,6 +36,6 @@
     required: true,
     suggestEnvVars: true,
     value: source.domainId,
-    warning: macros.configWarning('domainId', 'metrix'),
+    warning: macros.configWarning("sources.#{source.handle}.domainId", 'metrix'),
     errors: source.getErrors('domainId'),
 }) }}

@@ -13,7 +13,7 @@
         required: true,
         suggestEnvVars: true,
         value: source.siteUrl,
-        warning: macros.configWarning('siteUrl', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.siteUrl", 'metrix'),
         errors: source.getErrors('siteUrl'),
     }) }}
 
@@ -24,7 +24,7 @@
         required: true,
         suggestEnvVars: true,
         value: source.apiKey,
-        warning: macros.configWarning('apiKey', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.apiKey", 'metrix'),
         errors: source.getErrors('apiKey'),
     }) }}
 {% endif %}

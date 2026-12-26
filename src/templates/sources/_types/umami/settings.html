@@ -12,7 +12,7 @@
     required: true,
     suggestEnvVars: true,
     value: source.websiteId,
-    warning: macros.configWarning('websiteId', 'metrix'),
+    warning: macros.configWarning("sources.#{source.handle}.websiteId", 'metrix'),
     errors: source.getErrors('websiteId'),
 }) }}
 
@@ -24,7 +24,7 @@
         required: true,
         suggestEnvVars: true,
         value: source.baseUrl,
-        warning: macros.configWarning('baseUrl', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.baseUrl", 'metrix'),
         errors: source.getErrors('baseUrl'),
     }) }}
 
@@ -34,7 +34,7 @@
         name: 'apiKey',
         suggestEnvVars: true,
         value: source.apiKey,
-        warning: macros.configWarning('apiKey', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.apiKey", 'metrix'),
         errors: source.getErrors('apiKey'),
     }) }}
 
@@ -44,7 +44,7 @@
         name: 'username',
         suggestEnvVars: true,
         value: source.username,
-        warning: macros.configWarning('username', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.username", 'metrix'),
         errors: source.getErrors('username'),
     }) }}
 
@@ -54,7 +54,7 @@
         name: 'password',
         suggestEnvVars: true,
         value: source.password,
-        warning: macros.configWarning('password', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.password", 'metrix'),
         errors: source.getErrors('password'),
     }) }}
 {% endif %}

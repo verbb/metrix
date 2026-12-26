@@ -12,7 +12,7 @@
     required: true,
     suggestEnvVars: true,
     value: source.hostname,
-    warning: macros.configWarning('hostname', 'metrix'),
+    warning: macros.configWarning("sources.#{source.handle}.hostname", 'metrix'),
     errors: source.getErrors('hostname'),
 }) }}
 
@@ -23,7 +23,7 @@
         name: 'apiKey',
         suggestEnvVars: true,
         value: source.apiKey,
-        warning: macros.configWarning('apiKey', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.apiKey", 'metrix'),
         errors: source.getErrors('apiKey'),
     }) }}
 {% endif %}
@@ -34,6 +34,6 @@
     name: 'timezone',
     suggestEnvVars: true,
     value: source.timezone,
-    warning: macros.configWarning('timezone', 'metrix'),
+    warning: macros.configWarning("sources.#{source.handle}.timezone", 'metrix'),
     errors: source.getErrors('timezone'),
 }) }}

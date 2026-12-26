@@ -13,7 +13,7 @@
         required: true,
         suggestEnvVars: true,
         value: source.apiKey,
-        warning: macros.configWarning('apiKey', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.apiKey", 'metrix'),
         errors: source.getErrors('apiKey'),
     }) }}
 {% endif %}
@@ -25,7 +25,7 @@
     required: true,
     suggestEnvVars: true,
     value: source.siteId,
-    warning: macros.configWarning('siteId', 'metrix'),
+    warning: macros.configWarning("sources.#{source.handle}.siteId", 'metrix'),
     errors: source.getErrors('siteId'),
 }) }}
 
@@ -37,7 +37,7 @@
         required: true,
         suggestEnvVars: true,
         value: source.baseUrl,
-        warning: macros.configWarning('baseUrl', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.baseUrl", 'metrix'),
         errors: source.getErrors('baseUrl'),
     }) }}
 {% endif %}

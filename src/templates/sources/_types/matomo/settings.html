@@ -13,7 +13,7 @@
         required: true,
         suggestEnvVars: true,
         value: source.apiUrl,
-        warning: macros.configWarning('apiUrl', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.apiUrl", 'metrix'),
         errors: source.getErrors('apiUrl'),
     }) }}
 
@@ -24,7 +24,7 @@
         required: true,
         suggestEnvVars: true,
         value: source.apiToken,
-        warning: macros.configWarning('apiToken', 'metrix'),
+        warning: macros.configWarning("sources.#{source.handle}.apiToken", 'metrix'),
         errors: source.getErrors('apiToken'),
     }) }}
 {% endif %}

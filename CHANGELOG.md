@@ -43,6 +43,7 @@
 - Fixed self-hosted Plausible, GoatCounter, Matomo and Umami sources showing as connected with no traffic when their URL redirects. They now show an error with the address to use.
 - Fixed refreshing a source’s site or zone list failing when its API key is set in `config/metrix.php`.
 - Fixed refreshing a source’s site, zone, account or property list showing “A server error occurred.” instead of the provider’s reason.
+- Fixed source settings not showing a warning when they’re overridden in `config/metrix.php`.
 
 ## 2.4.0 - 2026-12-19
 
