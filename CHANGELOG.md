@@ -59,6 +59,7 @@
 - Fixed a PHP error when connecting a Matomo source that has no API URL.
 - Fixed source settings not showing a warning when they’re overridden in `config/metrix.php`.
 - Fixed new sources saying their credentials are already configured, and not saying why they can’t be enabled, for users who can’t manage source credentials.
+- Fixed the login screen appearing after connecting a source when `sameSiteCookieValue` is set to `Strict`, except on sites that use `headlessMode` or an empty `cpTrigger`.
 - Fixed open dashboards showing the wrong title or crashing when a widget is edited elsewhere.
 - Fixed dashboard widgets showing old figures under new settings when resized after being edited elsewhere, or after a new date range failed to load.
 - Fixed the dashboard crashing when a widget’s chart type is changed while its data is still loading, and for an empty view with a handle such as `map`.
