@@ -284,7 +284,8 @@ class GoatCounter extends CredentialsSource
                 }
 
                 if ($label !== null) {
-                    $data[$label] = $row['count'] ?? 0;
+                    // A referrer and a tagged link can share a name. GoatCounter reports them apart by scheme.
+                    $data[$label][$row['ref_scheme'] ?? ''] = $row['count'] ?? 0;
                 }
 
                 if ($pages && isset($row['path_id'])) {
@@ -295,7 +296,7 @@ class GoatCounter extends CredentialsSource
             $offset += count($rows);
         } while ($rows && ($response['more'] ?? false) && $offset < $limit);
 
-        return $data;
+        return array_map('array_sum', $data);
     }
 
     private function _getDateQuery(WidgetDataInterface $widgetData): array

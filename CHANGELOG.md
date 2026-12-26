@@ -16,6 +16,7 @@
 - Fixed Matomo widgets showing no data in a View scoped to a hostname or Craft site on an international domain, such as `münchen.example`.
 - Fixed GoatCounter Line and Bar widgets grouped by month showing zero for every month with self-hosted GoatCounter 2.7.0.
 - Fixed GoatCounter Table and Pie widgets by Screen Size showing a single row with no label instead of a row for each size.
+- Fixed GoatCounter Referrer tables and pies showing only the smaller figure when a tagged link has the same name as a referrer.
 - Fixed Cloudflare Counter, Line and Bar widgets failing for Last 12 Months and Year to Date when the previous period is older than Cloudflare keeps. They now show the current period without a comparison.
 - Fixed Mixpanel sources only offering a project’s 255 most common events as metrics.
 - Fixed Mixpanel widgets losing their name and showing as “Widget” when their event hasn’t happened in the last 31 days.

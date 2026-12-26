@@ -107,6 +107,20 @@ it('paginates GoatCounter dimension reports beyond 100 rows', function(string $d
     expect($dimension === 'pages' ? $query['exclude_paths'] : $query['offset'])->toBe($dimension === 'pages' ? implode(',', range(1, 100)) : '100');
 })->with([['pages', 'hits', 'path'], ['toprefs', 'stats', 'name']]);
 
+it('adds GoatCounter referrers and tagged links with the same name', function() {
+    $source = new GoatCounter(['siteUrl' => 'https://fixture.invalid', 'apiKey' => 'fixture']);
+    $history = [];
+    ProviderHttp::mock($source, [['stats' => [
+        ['name' => 'Google', 'count' => 900, 'ref_scheme' => 'g'],
+        ['name' => 'partner.example', 'count' => 310, 'ref_scheme' => 'h'],
+        ['name' => 'Google', 'count' => 40, 'ref_scheme' => 'c'],
+        ['name' => 'google', 'count' => 5, 'ref_scheme' => 'c'],
+    ]]], $history);
+    $data = $source->fetchData(new WidgetData(['widget' => new Table(), 'period' => Last7Days::class, 'metric' => 'visitors', 'dimension' => 'toprefs', 'limit' => 5]));
+
+    expect($data)->toBe(['Google' => 940, 'partner.example' => 310, 'google' => 5]);
+});
+
 it('retries a GoatCounter rate limit once and preserves the query', function() {
     $source = new GoatCounter(['siteUrl' => 'https://fixture.invalid', 'apiKey' => 'fixture']);
     $history = [];
