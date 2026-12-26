@@ -13,10 +13,13 @@ const DashboardWidget = memo(({ widget }) => {
         return null;
     }
 
+    // The server sends the width as a string, but the width picker sets a number until its save returns.
+    const width = Number(widget.data.width);
+
     const wrapperClassName = cn(
         'col-span-1',
-        widget.data.width === '2' ? 'lg:col-span-2' : '',
-        widget.data.width === '3' ? 'lg:col-span-3' : '',
+        width === 2 ? 'lg:col-span-2' : '',
+        width === 3 ? 'lg:col-span-3' : '',
     );
 
     return (
