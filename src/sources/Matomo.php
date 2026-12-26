@@ -525,23 +525,8 @@ class Matomo extends CredentialsSource
                     continue;
                 }
 
-                // The same name from two reports, such as a campaign named after a website. Add the counts
-                // and weight the rates by visits.
-                $existing = $rows[$label];
-                $existingVisits = $this->_numericValue($existing['nb_visits'] ?? null, 'nb_visits');
-                $rowVisits = $this->_numericValue($row['nb_visits'] ?? null, 'nb_visits');
-
-                foreach (['avg_time_on_site', 'bounce_rate'] as $rate) {
-                    if ($existingVisits + $rowVisits > 0 && is_numeric($existing[$rate] ?? null) && is_numeric($row[$rate] ?? null)) {
-                        $rows[$label][$rate] = ($existing[$rate] * $existingVisits + $row[$rate] * $rowVisits) / ($existingVisits + $rowVisits);
-                    }
-                }
-
-                foreach (['nb_visits', 'nb_uniq_visitors', 'nb_pageviews'] as $count) {
-                    if (is_numeric($row[$count] ?? null)) {
-                        $rows[$label][$count] = $this->_numericValue($existing[$count] ?? null, $count) + $row[$count];
-                    }
-                }
+                // The same name from two reports, such as a campaign named after a website.
+                $rows[$label] = $this->_mergeRows($rows[$label], $row);
             }
         }
 
@@ -549,6 +534,30 @@ class Matomo extends CredentialsSource
         uasort($rows, fn($a, $b) => $this->_numericValue($b[$metric] ?? null, $metric) <=> $this->_numericValue($a[$metric] ?? null, $metric));
 
         return array_slice(array_values($rows), 0, $limit);
+    }
+
+    /**
+     * Combines two rows with the same name by adding the counts and weighting the rates by visits.
+     */
+    private function _mergeRows(array $existing, array $row): array
+    {
+        $merged = $existing;
+        $existingVisits = $this->_numericValue($existing['nb_visits'] ?? null, 'nb_visits');
+        $rowVisits = $this->_numericValue($row['nb_visits'] ?? null, 'nb_visits');
+
+        foreach (['avg_time_on_site', 'bounce_rate'] as $rate) {
+            if ($existingVisits + $rowVisits > 0 && is_numeric($existing[$rate] ?? null) && is_numeric($row[$rate] ?? null)) {
+                $merged[$rate] = ($existing[$rate] * $existingVisits + $row[$rate] * $rowVisits) / ($existingVisits + $rowVisits);
+            }
+        }
+
+        foreach (['nb_visits', 'nb_uniq_visitors', 'nb_pageviews'] as $count) {
+            if (is_numeric($row[$count] ?? null)) {
+                $merged[$count] = $this->_numericValue($existing[$count] ?? null, $count) + $row[$count];
+            }
+        }
+
+        return $merged;
     }
 
     private function _fetchDimensionData(WidgetDataInterface $widgetData): array
@@ -595,6 +604,7 @@ class Matomo extends CredentialsSource
         }
 
         $data = [];
+        $rows = [];
         $hasMetric = false;
 
         foreach ($response as $row) {
@@ -608,6 +618,12 @@ class Matomo extends CredentialsSource
                 continue;
             }
 
+            // Matomo groups cities by region code, so a region whose code changed lists the same city twice.
+            if (isset($rows[$label])) {
+                $row = $this->_mergeRows($rows[$label], $row);
+            }
+
+            $rows[$label] = $row;
             $value = $row[$metric] ?? null;
             $hasMetric = $hasMetric || array_key_exists($metric, $row);
 

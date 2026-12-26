@@ -14,6 +14,7 @@
 - Fixed Matomo Unique Visitors counters failing for Today, Yesterday, Last Week and Last Month.
 - Fixed Matomo Line and Bar widgets grouped by month counting days outside the period, such as the rest of the month in Year to Date’s comparison line.
 - Fixed Matomo widgets showing no data in a View scoped to a hostname or Craft site on an international domain, such as `münchen.example`.
+- Fixed Matomo City tables and pies showing only the smaller figure when Matomo lists the same city twice.
 - Fixed GoatCounter Line and Bar widgets grouped by month showing zero for every month with self-hosted GoatCounter 2.7.0.
 - Fixed GoatCounter Table and Pie widgets by Screen Size showing a single row with no label instead of a row for each size.
 - Fixed GoatCounter Referrer tables and pies showing only the smaller figure when a tagged link has the same name as a referrer.

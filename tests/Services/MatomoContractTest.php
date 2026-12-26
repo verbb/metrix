@@ -108,6 +108,23 @@ it('weights Matomo referrer rates by visits when two type reports share a name',
         ->toBe(['Google' => 40.0, 'example.com' => 40.0]);
 });
 
+it('merges Matomo city rows with the same name', function(string $metric, array $expected) {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    ProviderHttp::mock($source, [[
+        ['label' => 'Mumbai, Mahārāshtra, India', 'nb_visits' => 60, 'bounce_rate' => 0.5, 'region' => 'MH'],
+        ['label' => 'Hyderabad, Telangāna, India', 'nb_visits' => 50, 'bounce_rate' => 0.4, 'region' => 'TG'],
+        ['label' => 'Hyderabad, Telangāna, India', 'nb_visits' => 30, 'bounce_rate' => 0.8, 'region' => 'TS'],
+        ['label' => 'Hyderabad, Sindh, Pakistan', 'nb_visits' => 10, 'bounce_rate' => 0.2, 'region' => 'SD'],
+    ]], $history);
+    $data = $source->fetchData(new WidgetData(['widget' => new Table(), 'period' => Last7Days::class, 'metric' => $metric, 'dimension' => 'city']));
+
+    expect($data)->toBe($expected)->and($history)->toHaveCount(1);
+})->with([
+    'visits' => ['nb_visits', ['Mumbai, Mahārāshtra, India' => 60, 'Hyderabad, Telangāna, India' => 80, 'Hyderabad, Sindh, Pakistan' => 10]],
+    'bounce rate' => ['bounce_rate', ['Mumbai, Mahārāshtra, India' => 50.0, 'Hyderabad, Telangāna, India' => 55.0, 'Hyderabad, Sindh, Pakistan' => 20.0]],
+]);
+
 it('fails Matomo referrer breakdowns when any referrer report fails', function(array $responses) {
     $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
     $history = [];
