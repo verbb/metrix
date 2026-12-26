@@ -6,6 +6,7 @@ use Tests\Support\ProviderHttp;
 use verbb\metrix\base\WidgetData;
 use verbb\metrix\periods\Last7Days;
 use verbb\metrix\sources\MixPanel;
+use verbb\metrix\widgets\Counter;
 use verbb\metrix\widgets\Line;
 
 it('loads Mixpanel event names from the documented string list', function() {
@@ -29,6 +30,27 @@ it('reads Mixpanel series counts by date rather than array position', function()
     $data = $source->fetchData(new WidgetData(['widget' => new Line(), 'period' => Last7Days::class, 'metric' => 'Purchase']));
 
     expect($data)->toBe(['2026-09-14' => 12, '2026-09-15' => 0, '2026-09-16' => 7]);
+});
+
+it('labels a widget by its Mixpanel event when the event is no longer listed', function() {
+    $source = new MixPanel(['projectId' => bin2hex(random_bytes(8))]);
+    $history = [];
+    ProviderHttp::mock($source, [['Signed up', 'Purchase']], $history);
+    $widget = new Counter(['metric' => 'Black Friday signup']);
+    $widget->setSource($source);
+
+    expect($widget->getMetricLabel())->toBe('Black Friday signup')
+        ->and($widget->getDisplayTitle())->toBe('Black Friday signup');
+});
+
+it('does not use an unmatched Common metric as a Mixpanel label', function() {
+    $source = new MixPanel(['projectId' => bin2hex(random_bytes(8))]);
+    $history = [];
+    ProviderHttp::mock($source, [['Signed up']], $history);
+    $widget = new Counter(['metric' => '__canonical__:visitors']);
+    $widget->setSource($source);
+
+    expect($widget->getMetricLabel())->toBeNull();
 });
 
 it('tests Mixpanel service account access to the selected project', function() {

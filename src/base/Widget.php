@@ -256,7 +256,8 @@ abstract class Widget extends SavableComponent implements WidgetInterface
             if ($this->metric) {
                 try {
                     // Saved widgets can hold a value the provider has since renamed, which its requests still accept.
-                    return $this->_getValueForLabel($source->fetchAvailableMetrics(), $source->resolveLegacyMetric($this->metric));
+                    return $this->_getValueForLabel($source->fetchAvailableMetrics(), $source->resolveLegacyMetric($this->metric))
+                        ?? $source->getUnlistedMetricLabel($this->metric);
                 } catch (Throwable $e) {
                     // Label lookup must not take down the dashboard when OAuth/API is dead.
                     if (Source::isOAuthReconnectFailure($e)) {

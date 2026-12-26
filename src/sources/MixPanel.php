@@ -4,6 +4,7 @@ namespace verbb\metrix\sources;
 use verbb\metrix\base\CredentialsSource;
 use verbb\metrix\base\Period;
 use verbb\metrix\base\WidgetDataInterface;
+use verbb\metrix\helpers\Canonical;
 
 use Craft;
 use craft\helpers\App;
@@ -93,6 +94,12 @@ class MixPanel extends CredentialsSource
             'label' => $metric,
             'value' => $metric
         ], $data ?? []);
+    }
+
+    // Mixpanel only lists events from the last 31 days, but an older event still has data and its value is its name.
+    public function getUnlistedMetricLabel(string $value): ?string
+    {
+        return Canonical::isCanonicalValue($value) ? null : $value;
     }
 
     public function fetchData(WidgetDataInterface $widgetData): array

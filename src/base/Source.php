@@ -407,6 +407,15 @@ abstract class Source extends SavableComponent implements SourceInterface
     }
 
     /**
+     * Returns the label for a saved metric that isn't in the provider's list. Most values are internal keys, so they
+     * have none.
+     */
+    public function getUnlistedMetricLabel(string $value): ?string
+    {
+        return null;
+    }
+
+    /**
      * Returns the current value for a dimension this provider used to offer under another value, so widgets saved with
      * the old value still find their label.
      */
