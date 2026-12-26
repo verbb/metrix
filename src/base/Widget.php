@@ -417,11 +417,23 @@ abstract class Widget extends SavableComponent implements WidgetInterface
             ]));
         }
 
+        $metric = $this->getResolvedMetric();
+        $canonicalMetric = $this->metric ? Canonical::canonicalKeyFromValue($this->metric) : $this->canonicalMetric;
+
+        // The same goes for a Common metric, which some sources would answer with another metric's number. Widgets
+        // without a metric field can still hold one from the type they were before, which doesn't matter there.
+        if ($metric === null && $canonicalMetric && in_array('metric', array_column(static::getSettingsSchema(), 'name'), true)) {
+            throw new Exception(Craft::t('metrix', '{metric} isn’t available for the “{source}” source. Edit the widget to choose another metric.', [
+                'metric' => Canonical::getMetricLabel($canonicalMetric) ?? $canonicalMetric,
+                'source' => $source->name,
+            ]));
+        }
+
         $dataType = new $dataTypeClass([
             'widget' => $this,
             'source' => $source,
             'period' => $period,
-            'metric' => $this->getResolvedMetric(),
+            'metric' => $metric,
             'dimension' => $dimension,
             'limit' => $this->getRowLimit(),
             // View-owned analytics scope (path/hostname/Craft site) — resolved server-side.

@@ -118,6 +118,7 @@ return [
   'The “{source}” source is disabled. Enable it in Sources to load this widget’s data.' => 'The “{source}” source is disabled. Enable it in Sources to load this widget’s data.',
   'This view’s widgets are hidden' => 'This view’s widgets are hidden',
   '{dimension} isn’t available for the “{source}” source. Edit the widget to choose another dimension.' => '{dimension} isn’t available for the “{source}” source. Edit the widget to choose another dimension.',
+  '{metric} isn’t available for the “{source}” source. Edit the widget to choose another metric.' => '{metric} isn’t available for the “{source}” source. Edit the widget to choose another metric.',
   'The “{source}” source can’t load data because its provider isn’t available. Check that the plugin or module that provides it is installed.' => 'The “{source}” source can’t load data because its provider isn’t available. Check that the plugin or module that provides it is installed.',
   'Failed to update widget. Please try again.' => 'Failed to update widget. Please try again.',
   'Fathom' => 'Fathom',
