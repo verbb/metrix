@@ -253,8 +253,9 @@ class AnalyticsScope extends Model
 
     /**
      * Map a Craft site base URL to hostname and/or path filters.
-     * Different host from primary → hostname, plus the site's path when it has one. Same host →
-     * path prefix, unless the site is at the root of a host no other site uses while other sites use other hosts.
+     * Different host from primary → hostname, plus the site's path when it has one. When the primary has no URLs, a
+     * different host from another site counts instead. Same host → path prefix, unless the site is at the root of a host
+     * no other site uses while other sites use other hosts.
      *
      * @return array{hostname: ?string, pathPrefix: ?string}
      */
@@ -277,7 +278,12 @@ class AnalyticsScope extends Model
 
         // Distinct domain/subdomain → filter by hostname (covers multi-domain Craft). Keep the site's
         // path too, so sites under `/de/` and `/fr/` on the same other domain stay apart.
-        if ($siteHost && $primaryHost && strcasecmp($siteHost, $primaryHost) !== 0) {
+        // A primary site without URLs has no domain to share, so compare with the other sites instead.
+        $isOtherHost = $primary->hasUrls
+            ? $siteHost && $primaryHost && strcasecmp($siteHost, $primaryHost) !== 0
+            : $siteHost && $this->_hasSiteOnOtherHost($site, $siteHost);
+
+        if ($isOtherHost) {
             return [
                 'hostname' => $siteHost,
                 'pathPrefix' => $sitePath,
@@ -322,6 +328,33 @@ class AnalyticsScope extends Model
             }
 
             $hasSiteOnOtherHost = true;
+        }
+
+        return $hasSiteOnOtherHost;
+    }
+
+    /**
+     * Whether another site with URLs is on a different host. An unresolved host counts as unknown, not different, since
+     * it may be this one.
+     */
+    private function _hasSiteOnOtherHost(Site $site, string $host): bool
+    {
+        $hasSiteOnOtherHost = false;
+
+        foreach (Craft::$app->getSites()->getAllSites(true) as $otherSite) {
+            if ($otherSite->id === $site->id || !$otherSite->hasUrls) {
+                continue;
+            }
+
+            $otherHost = parse_url((string)$otherSite->getBaseUrl(), PHP_URL_HOST);
+
+            if (!is_string($otherHost)) {
+                return false;
+            }
+
+            if (strcasecmp($otherHost, $host) !== 0) {
+                $hasSiteOnOtherHost = true;
+            }
         }
 
         return $hasSiteOnOtherHost;

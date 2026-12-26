@@ -11,6 +11,7 @@
 - Fixed two moderate-severity vulnerabilities that could be exploited by users with permission to manage sources.
 - Fixed a low-severity vulnerability that could be exploited by users with permission to manage source credentials.
 - Fixed a low-severity information disclosure vulnerability that could be exploited by users with permission to manage source credentials.
+- Fixed Views scoped to a Craft site including other domains’ traffic when the primary site has no URL. Figures on these Views may drop.
 - Fixed Umami Line and Bar widgets showing figures on the wrong day or hour with Umami 3.4.0 and later when Craft’s time zone isn’t UTC, such as today always showing zero for time zones behind UTC.
 - Fixed Umami Line and Bar widgets for Visits or Sessions charting unique visitors instead. They now show a message that Umami can’t chart visits over time, so choose Unique Visitors to keep the same line.
 - Fixed Umami Table and Pie widgets showing 0 on every row for bounce rate, bounces or average visit duration by page, entry page or referrer with Umami 3.3.1 and later, which doesn’t report them. They now explain which metrics Umami reports for that dimension.
