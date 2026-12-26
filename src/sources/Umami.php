@@ -198,7 +198,7 @@ class Umami extends CredentialsSource
         try {
             [$startAt, $endAt] = $this->_getTimestampRange(null);
 
-            $this->request('GET', 'api/websites/' . $this->getWebsiteId() . '/stats', [
+            $stats = $this->request('GET', 'api/websites/' . $this->getWebsiteId() . '/stats', [
                 'query' => [
                     'startAt' => $startAt,
                     'endAt' => $endAt,
@@ -208,6 +208,11 @@ class Umami extends CredentialsSource
             self::apiError($this, $e);
 
             return false;
+        }
+
+        // Umami lets an admin read stats for any ID, so one that doesn't exist looks like a website with no traffic.
+        if (is_array($stats) && empty($stats['pageviews']) && empty($stats['visitors']) && empty($stats['visits']) && $this->_isMissingWebsite()) {
+            throw new Exception(Craft::t('metrix', 'Umami doesn’t have a website with this Website ID. Check the ID and connect again.'));
         }
 
         return true;
@@ -430,6 +435,26 @@ class Umami extends CredentialsSource
         ]);
 
         return $token;
+    }
+
+    /**
+     * Whether Umami has nothing with the source's Website ID. Umami also keeps stats for its Links and Pixels under
+     * their own IDs, so those count too. Umami answers `null` for an ID it doesn't know. An error doesn't prove
+     * anything, because an account that can read the stats might not be allowed to look up all three.
+     */
+    private function _isMissingWebsite(): bool
+    {
+        foreach (['websites', 'links', 'pixels'] as $type) {
+            try {
+                if ($this->request('GET', 'api/' . $type . '/' . $this->getWebsiteId()) !== null) {
+                    return false;
+                }
+            } catch (Throwable) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function _getTimestampRange(?WidgetDataInterface $widgetData): array

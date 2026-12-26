@@ -13,6 +13,7 @@
 - Fixed a low-severity information disclosure vulnerability that could be exploited by users with permission to manage source credentials.
 - Fixed Umami Line and Bar widgets for Visits or Sessions charting unique visitors instead. They now show a message that Umami can’t chart visits over time, so choose Unique Visitors to keep the same line.
 - Fixed Umami Line and Bar widgets showing a whole day’s or month’s figure on a single point when a custom period is too long for Umami to chart by hour or by day. They now show a message to choose a shorter period or a longer interval.
+- Fixed Umami sources connecting with a Website ID that doesn’t exist when using an Umami admin account, and their widgets then showing zero. **Connect** now says Umami doesn’t have a website with that ID.
 - Fixed Matomo Unique Visitors counters failing for Today, Yesterday, Last Week and Last Month.
 - Fixed Matomo Line and Bar widgets grouped by month counting days outside the period, such as the rest of the month in Year to Date’s comparison line.
 - Fixed Matomo widgets showing no data in a View scoped to a hostname or Craft site on an international domain, such as `münchen.example`.
