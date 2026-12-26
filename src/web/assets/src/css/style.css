@@ -261,7 +261,9 @@
 }
 
 /* Layout settings popover — legacy 400×600 scroll panel (flush pk-popover caps at 360px by default).
-   The min-width also caps at the viewport, or it would override the panel's max-width on phones and run off screen. */
+   The min-width also caps at the viewport, or it would override the panel's max-width on phones and run off screen.
+   The height caps at the window less the popover's 8px gap on each side. The popover follows the page as it scrolls, so
+   rows below the window's edge could never be brought up. `dvh` leaves out a phone browser's toolbars. */
 .metrix-layout-settings-popover {
     --pk-popover-flush-min-width: min(25rem, calc(100vw - 1rem));
     --pk-popover-flush-max-width: 25rem;
@@ -277,7 +279,7 @@
 .metrix-layout-settings-panel {
     box-sizing: border-box;
     width: 100%;
-    max-height: 600px;
+    max-height: min(600px, calc(100dvh - 1rem));
     padding: 1rem;
     overflow-x: hidden;
     overflow-y: auto;
