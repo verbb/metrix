@@ -60,15 +60,26 @@ if (typeof Craft.Metrix === typeof undefined) {
 
         const setSelect = function(values) {
             const currentValue = $select.val();
+            const options = Object.values(values ?? {});
+
+            // `null` means no list was shown yet. Once there was one, a choice the provider no longer lists has to be
+            // made again, or the browser submits the first option.
+            const needsChoice = currentValue !== null
+                && !options.some((option) => String(option.value) === currentValue);
+
             $select.empty();
 
-            $.each(values, (key, option) => {
+            if (needsChoice) {
+                $select.append(new Option($btn.data('empty-label'), ''));
+            }
+
+            $.each(options, (key, option) => {
                 $select.append(new Option(String(option.label), String(option.value)));
             });
 
             // Set any original value back
             if (currentValue) {
-                $select.val(currentValue);
+                $select.val(needsChoice ? '' : currentValue);
             }
         };
 
