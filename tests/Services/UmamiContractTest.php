@@ -87,4 +87,12 @@ it('refuses Umami charts for metrics without a time series instead of plotting p
     expect(fn() => $source->fetchData(new WidgetData(['widget' => new Line(), 'period' => Last7Days::class, 'metric' => $metric])))
         ->toThrow(Exception::class, 'Umami can’t chart this metric over time.');
     expect($history)->toBe([]);
-})->with(['bounce_rate', 'avg_duration', 'bounces']);
+})->with(['bounce_rate', 'avg_duration', 'bounces', 'visits']);
+
+it('charts Umami unique visitors from the sessions series', function() {
+    $source = new Umami(['apiKey' => 'fixture']);
+    $history = [];
+    ProviderHttp::mock($source, [['pageviews' => [['x' => '2026-09-14 00:00:00', 'y' => 300]], 'sessions' => [['x' => '2026-09-14 00:00:00', 'y' => 80]]]], $history);
+
+    expect($source->fetchData(new WidgetData(['widget' => new Line(), 'period' => Last7Days::class, 'metric' => 'visitors'])))->toBe(['2026-09-14' => 80]);
+});

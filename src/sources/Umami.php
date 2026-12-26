@@ -301,11 +301,12 @@ class Umami extends CredentialsSource
 
     private function _fetchPlotData(WidgetDataInterface $widgetData): array
     {
-        // Umami's `pageviews` endpoint only returns page view and session series. Other metrics
-        // have no time series, so fail clearly rather than charting page views under their label.
+        // Umami's `pageviews` endpoint only returns page view and session series, and its sessions are
+        // unique visitors, not visits. Other metrics have no time series, so fail clearly rather than
+        // charting a different metric under their label.
         $seriesKey = match ($widgetData->metric) {
             'pageviews' => 'pageviews',
-            'visitors', 'visits' => 'sessions',
+            'visitors' => 'sessions',
             default => throw new Exception(Craft::t('metrix', 'Umami can’t chart this metric over time. Use a Counter or Table widget for it instead.')),
         };
 
