@@ -17,10 +17,17 @@ export function WidgetSettings({
     newWidget,
 }) {
     const active = useRef(true);
+    const setSettingsOpen = useWidgetStore((state) => state.setSettingsOpen);
+
     useEffect(() => {
         active.current = true;
-        return () => { active.current = false; };
-    }, []);
+        setSettingsOpen(widget.__id, true);
+
+        return () => {
+            active.current = false;
+            setSettingsOpen(widget.__id, false);
+        };
+    }, [widget.__id, setSettingsOpen]);
 
     const currentView = useAppStore((state) => state.currentView);
 

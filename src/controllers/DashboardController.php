@@ -8,6 +8,7 @@ use verbb\metrix\exceptions\ProviderLookupException;
 use verbb\metrix\exceptions\WidgetDataLockException;
 use verbb\metrix\helpers\DashboardPermissions;
 use verbb\metrix\helpers\DashboardSetup;
+use verbb\metrix\helpers\DashboardWidget;
 use verbb\metrix\helpers\Options;
 use verbb\metrix\helpers\Plugin;
 
@@ -250,6 +251,16 @@ class DashboardController extends Controller
             return $this->asFailure($e->getMessage());
         }
 
+        // The dashboard sends the key of the settings it's showing. A different key means the widget was edited somewhere
+        // else, so its figures no longer belong to the title and chart type on that page.
+        $settingsKey = $this->request->getParam('settingsKey');
+        $isEdited = $settingsKey && $widget instanceof Widget && $settingsKey !== DashboardWidget::getSettingsKey($widget);
+
+        // A page only gets the settings of widgets whose type is enabled, so it can't show this one until that changes.
+        if ($isEdited && !Metrix::$plugin->getWidgets()->isAllowedWidgetType($widget::class)) {
+            return $this->asFailure(Craft::t('metrix', 'Unable to find widget {id}.', ['id' => $id]));
+        }
+
         $refreshCache = $this->_getRefreshFromRequest();
 
         if ($refreshCache) {
@@ -263,10 +274,13 @@ class DashboardController extends Controller
         $this->_closeSession();
 
         try {
-            return $this->asJson($widget->getWidgetData(
-                $this->_getGlobalPeriodFromRequest(),
-                $refreshCache,
-            ));
+            $data = $widget->getWidgetData($this->_getGlobalPeriodFromRequest(), $refreshCache);
+
+            if ($isEdited) {
+                $data['_widget'] = DashboardWidget::getData($widget);
+            }
+
+            return $this->asJson($data);
         } catch (Throwable $e) {
             if ($source = $widget->getSource()) {
                 if (Source::isOAuthReconnectFailure($e)) {
@@ -452,7 +466,7 @@ class DashboardController extends Controller
             return $this->asFailure(Craft::t('metrix', 'Unable to save widget {errors}.', ['errors' => Json::encode($widget->getErrors())]));
         }
 
-        return $this->asJson($widget->getFrontEndData());
+        return $this->asJson(DashboardWidget::getData($widget));
     }
 
     public function actionSaveWidgetOrder(): Response
@@ -527,7 +541,7 @@ class DashboardController extends Controller
             return $this->asFailure(Craft::t('metrix', 'Failed to duplicate widget.'));
         }
 
-        return $this->asJson($duplicatedWidget->getFrontEndData());
+        return $this->asJson(DashboardWidget::getData($duplicatedWidget));
     }
 
 

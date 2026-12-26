@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
     addWidget: vi.fn(),
     updateWidgetState: vi.fn(),
     updateWidget: vi.fn(),
+    setSettingsOpen: vi.fn(),
     setLoading: vi.fn(),
     setFormErrors: vi.fn(),
 }));
@@ -86,6 +87,14 @@ it.each(['another view', 'reloaded same view'])('ignores a delayed creation afte
     resolve({ data: { id: 42, type: 'Line', view: 'news' } });
     await pending;
     expect(mocks.addWidget).not.toHaveBeenCalled();
+});
+
+it('tells the store while the dialog is open', () => {
+    WidgetSettings({ widget: { __id: 'w', data: { id: 1 } } });
+    expect(mocks.setSettingsOpen).toHaveBeenLastCalledWith('w', true);
+
+    mocks.cleanup();
+    expect(mocks.setSettingsOpen).toHaveBeenLastCalledWith('w', false);
 });
 
 it('does not close a newly opened dialog when a dismissed save completes', async() => {

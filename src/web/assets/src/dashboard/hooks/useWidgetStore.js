@@ -6,7 +6,7 @@ import { isEqual, omit } from 'lodash-es';
 import { api, getWidgetFetchFaceMessage, isRetryableWidgetFetchError } from '@utils';
 import { getWidgetDataParams } from '@utils/dashboardPeriod';
 import { zustandHmrFix } from '@utils/store';
-import { getWidgetComponent } from '@utils/widgets';
+import { getWidgetComponent, preloadWidget } from '@utils/widgets';
 import useAppStore from '@dashboard/hooks/useAppStore';
 
 const REALTIME_TYPE = 'verbb\\metrix\\widgets\\Realtime';
@@ -84,15 +84,18 @@ const useWidgetStore = create((set, get) => {
             }
 
             const requestId = ++queue.requestId;
-            queue.fetchData ||= fetchData;
+            // An error hides figures that can be for an earlier date range. Clearing it would show them, so load them again.
+            queue.fetchData ||= fetchData || Boolean(current.error);
             const isCurrentSave = () => queue.requestId === requestId
                 && get().widgets.some((item) => item.__id === current.__id);
 
             get().updateWidgetState(current, {
                 data: { ...current.data, ...updates },
-                loading: queue.fetchData,
+                // A change that doesn't need new data, such as the width, leaves a load that's already running alone.
+                loading: queue.fetchData || Boolean(current.loading),
+                waitForData: queue.fetchData || Boolean(current.waitForData),
                 error: null,
-                ...(queue.fetchData && { waitForData: true, requestId: null }),
+                ...(queue.fetchData && { requestId: null }),
             });
 
             const showSavedData = (state) => {
@@ -123,7 +126,7 @@ const useWidgetStore = create((set, get) => {
                         return;
                     }
 
-                    showSavedData({ loading: false, waitForData: false });
+                    showSavedData();
 
                     if (queue.fetchData) {
                         get().fetchWidgetData(current.__id);
@@ -236,6 +239,8 @@ const useWidgetStore = create((set, get) => {
                     && get().widgets.find((current) => current.__id === id)?.requestId === requestId;
             };
 
+            const isRepeat = Boolean((refresh || widget.data?.type === REALTIME_TYPE) && widget.chartData && !widget.loading && !widget.error);
+
             // A Realtime widget trying again after a failure keeps its error on screen until it gets an answer, so the
             // message doesn't flash away behind a spinner on every attempt.
             get().updateWidgetState(widget, retry
@@ -253,8 +258,38 @@ const useWidgetStore = create((set, get) => {
                     return;
                 }
 
+                // The server adds the widget's settings when they were edited somewhere else since this page got them.
+                // Take them with the figures, which are for the new settings. The width doesn't affect the figures, so
+                // keep the one on screen.
+                const settings = response.data?._widget;
+
+                // A new chart type would close the settings dialog and lose what's typed in it, so leave the widget alone
+                // until the dialog closes. A poll or a refresh can go back to the figures it was replacing. After any other
+                // request they're for other settings, so the widget keeps loading.
+                if (settings && get().widgets.find((current) => current.__id === id).settingsOpen) {
+                    get().updateWidgetState(widget, {
+                        heldSettingsKey: widget.data.settingsKey,
+                        ...(isRepeat && { loading: false, waitForData: false, failedPolls: 0 }),
+                    });
+
+                    return;
+                }
+
+                const width = get().widgets.find((current) => current.__id === id).data.width;
+                const editedWidget = settings ? preloadWidget({ ...settings, width }) : null;
+
+                // The request left out the dashboard's date range if the old settings didn't follow it. Ask again when
+                // the new ones do. That request sends the range, so this can't repeat.
+                if (editedWidget && !payload.globalPeriod && getWidgetDataParams(editedWidget).globalPeriod) {
+                    get().updateWidgetState(widget, { ...editedWidget, chartData: null });
+                    await get().fetchWidgetData(id);
+
+                    return;
+                }
+
                 // Update with fetched data
                 get().updateWidgetState(widget, {
+                    ...editedWidget,
                     chartData: response.data, // Store fetched chart data
                     loading: false,
                     waitForData: false,
@@ -297,6 +332,22 @@ const useWidgetStore = create((set, get) => {
                         retryable,
                     },
                 });
+            }
+        },
+
+        /** Tells the store when a widget's settings dialog opens and closes, and catches up on an edit held back meanwhile. */
+        setSettingsOpen: (id, settingsOpen) => {
+            const widget = get().widgets.find((current) => current.__id === id);
+
+            if (!widget) {
+                return;
+            }
+
+            get().updateWidgetState(widget, { settingsOpen, heldSettingsKey: null });
+
+            // Saving the dialog gives the widget a new key, and it then loads its figures itself.
+            if (!settingsOpen && widget.heldSettingsKey && widget.heldSettingsKey === widget.data.settingsKey) {
+                get().fetchWidgetData(id);
             }
         },
 

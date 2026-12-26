@@ -16,6 +16,7 @@ export function widgetInheritsDashboardPeriod(widget) {
 /**
  * Build widget-data request params.
  * Dashboard `globalPeriod` is sent only when the widget inherits the view date range.
+ * `settingsKey` lets the server tell when the widget has been edited since this page got its settings.
  */
 export function getWidgetDataParams(widget, { refresh = false } = {}) {
     const { globalPeriod } = useAppStore.getState();
@@ -23,6 +24,10 @@ export function getWidgetDataParams(widget, { refresh = false } = {}) {
 
     if (refresh) {
         params.refresh = true;
+    }
+
+    if (widget.data.settingsKey) {
+        params.settingsKey = widget.data.settingsKey;
     }
 
     if (globalPeriod && widgetInheritsDashboardPeriod(widget)) {

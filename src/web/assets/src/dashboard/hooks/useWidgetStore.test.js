@@ -340,6 +340,46 @@ describe('useWidgetStore duplicate lifecycle', () => {
         expect(useWidgetStore.getState().widgets[0].error.message).toBe('Unable to fetch widget data.');
         expect(Craft.cp.displayNotice).not.toHaveBeenCalled();
     });
+
+    it('loads the new date range again when the width changes after it failed', async() => {
+        const old = { rows: [[42]] };
+        useWidgetStore.setState({ widgets: [{ __id: 'first', data: { id: 10, width: '1' }, chartData: old }] });
+        getMock.mockRejectedValueOnce(new Error('provider down')).mockResolvedValueOnce({ data: { rows: [[7]] } });
+        postMock.mockResolvedValue({ data: { id: 10, width: '2' } });
+        const { fetchAllWidgetData, updateWidget } = useWidgetStore.getState();
+        await fetchAllWidgetData();
+        expect(useWidgetStore.getState().widgets[0]).toMatchObject({ chartData: old, error: { message: 'Unable to fetch widget data.' } });
+
+        // The old figures are only drawn when nothing is loading and there's no error.
+        const shown = [];
+        const unsubscribe = useWidgetStore.subscribe(({ widgets: [widget] }) => {
+            if (!widget.loading && !widget.error) {
+                shown.push(widget.chartData.rows);
+            }
+        });
+        await updateWidget(useWidgetStore.getState().widgets[0], { width: 2 }, false);
+        await vi.waitFor(() => expect(useWidgetStore.getState().widgets[0].loading).toBe(false));
+        unsubscribe();
+
+        expect(shown).toEqual([[[7]]]);
+        expect(getMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('leaves a running load alone when the width changes', async() => {
+        useWidgetStore.setState({ widgets: [{ __id: 'first', data: { id: 10, width: '1' }, chartData: { rows: [[42]] } }] });
+        let answer;
+        getMock.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));
+        postMock.mockResolvedValue({ data: { id: 10, width: '2' } });
+        const pending = useWidgetStore.getState().fetchAllWidgetData();
+
+        await useWidgetStore.getState().updateWidget(useWidgetStore.getState().widgets[0], { width: 2 }, false);
+        expect(useWidgetStore.getState().widgets[0]).toMatchObject({ data: { width: '2' }, loading: true, waitForData: true });
+
+        answer({ data: { rows: [[7]] } });
+        await pending;
+        expect(useWidgetStore.getState().widgets[0]).toMatchObject({ chartData: { rows: [[7]] }, loading: false, waitForData: false });
+        expect(getMock).toHaveBeenCalledOnce();
+    });
 });
 
 describe('useWidgetStore realtime retries', () => {
@@ -420,5 +460,143 @@ describe('useWidgetStore realtime retries', () => {
         expect(widget.error).toBeNull();
         expect(widget.failedPolls).toBe(0);
         expect(widget.chartData).toEqual({ rows: [[7]] });
+    });
+});
+
+describe('useWidgetStore widgets edited somewhere else', () => {
+    const type = (name) => `verbb\\metrix\\widgets\\${name}`;
+    const loaded = { id: 5, type: type('Realtime'), displayTitle: 'Active users', inheritPeriod: true, width: '2', settingsKey: 'old' };
+    const current = () => useWidgetStore.getState().widgets[0];
+
+    beforeEach(() => {
+        getMock.mockReset();
+        postMock.mockReset();
+        useAppStore.setState({ globalPeriod: null });
+        useWidgetStore.setState({ widgets: [{ __id: 'w', component: 'Old', data: loaded, chartData: { rows: [[5]] } }], fetchGeneration: 0 });
+        globalThis.Craft = {
+            t: (_category, message) => message,
+            Metrix: { Config: { getRegisteredWidget: () => null } },
+        };
+    });
+
+    it('sends the key of the settings on screen, and keeps them when they are still current', async() => {
+        const { component } = current();
+        getMock.mockResolvedValueOnce({ data: { rows: [[7]] } });
+
+        await useWidgetStore.getState().fetchWidgetData('w');
+
+        expect(getMock).toHaveBeenCalledExactlyOnceWith('widget-data', { id: 5, settingsKey: 'old' });
+        expect(current().data).toBe(loaded);
+        expect(current().component).toBe(component);
+        expect(current().chartData).toEqual({ rows: [[7]] });
+    });
+
+    it('takes the new settings together with their figures, but keeps the width', async() => {
+        const edited = { ...loaded, type: type('Line'), displayTitle: 'Page views', width: '1', settingsKey: 'new' };
+        const rows = [['2026-11-26', 120]];
+        getMock.mockResolvedValue({ data: { rows, _widget: edited } });
+        const seen = [];
+        const unsubscribe = useWidgetStore.subscribe(({ widgets: [widget] }) => seen.push([widget.data.type, widget.chartData.rows]));
+
+        await useWidgetStore.getState().fetchWidgetData('w');
+        unsubscribe();
+
+        expect(getMock).toHaveBeenCalledOnce();
+        expect(current().data).toEqual({ ...edited, width: '2' });
+        expect(current().component.meta.name).toBe('Line');
+        // The new type never appears with the old rows, which can crash a chart.
+        expect(seen).toEqual([[type('Realtime'), [[5]]], [type('Line'), rows]]);
+
+        // The next request sends the new key, so the server has nothing more to add.
+        getMock.mockResolvedValueOnce({ data: { rows } });
+        await useWidgetStore.getState().fetchWidgetData('w');
+        expect(getMock).toHaveBeenLastCalledWith('widget-data', { id: 5, settingsKey: 'new' });
+    });
+
+    it('asks once more for the dashboard date range when the new settings follow it', async() => {
+        const edited = { ...loaded, type: type('Counter'), inheritPeriod: true, settingsKey: 'new' };
+        useAppStore.setState({ globalPeriod: 'Today' });
+        useWidgetStore.setState({ widgets: [{ __id: 'w', data: { ...loaded, type: type('Counter'), period: 'Last30Days', inheritPeriod: false } }] });
+        // Even if every answer said the widget was edited, the second is the last.
+        getMock.mockResolvedValueOnce({ data: { rows: [[4321]], _widget: edited } }).mockResolvedValue({ data: { rows: [[12]], _widget: edited } });
+
+        await useWidgetStore.getState().fetchWidgetData('w');
+
+        expect(getMock.mock.calls.map(([, params]) => params)).toEqual([
+            { id: 5, settingsKey: 'old' },
+            { id: 5, settingsKey: 'new', globalPeriod: 'Today' },
+        ]);
+        expect(current().chartData.rows).toEqual([[12]]);
+        expect(current().loading).toBe(false);
+    });
+
+    describe('while the settings dialog is open', () => {
+        const edited = { ...loaded, type: type('Line'), displayTitle: 'Page views', settingsKey: 'new' };
+        const answer = { data: { rows: [['2026-11-26', 120]], _widget: edited } };
+        const setSettingsOpen = (isOpen) => useWidgetStore.getState().setSettingsOpen('w', isOpen);
+        const open = (widget) => {
+            useWidgetStore.setState({ widgets: [{ __id: 'w', chartData: { rows: [[5]] }, ...widget }] });
+            setSettingsOpen(true);
+        };
+
+        it.each([
+            ['a Realtime poll', 'Realtime', {}],
+            ['a refresh', 'Table', { refresh: true }],
+        ])('keeps the old settings and figures after %s, and loads both once it closes', async(_label, name, options) => {
+            const data = { ...loaded, type: type(name) };
+            open({ data });
+            getMock.mockResolvedValue(answer);
+            postMock.mockResolvedValue(answer);
+
+            // The widget can go on polling, and the dialog stays open each time.
+            for (let i = 0; i < 2; i++) {
+                await useWidgetStore.getState().fetchWidgetData('w', options);
+                expect(current()).toMatchObject({ data, chartData: { rows: [[5]] }, loading: false, waitForData: false });
+            }
+
+            getMock.mockClear();
+            setSettingsOpen(false);
+            await vi.waitFor(() => expect(current().loading).toBe(false));
+
+            expect(getMock).toHaveBeenCalledExactlyOnceWith('widget-data', { id: 5, settingsKey: 'old' });
+            expect(current().data).toEqual(edited);
+            expect(current().chartData.rows).toEqual([['2026-11-26', 120]]);
+        });
+
+        it('stays loading when the figures it has are for another date range', async() => {
+            open({ data: { ...loaded, type: type('Table') } });
+            getMock.mockResolvedValue(answer);
+
+            await useWidgetStore.getState().fetchWidgetData('w');
+            // Waiting, so the chart doesn't ask again and again while the dialog is open.
+            expect(current()).toMatchObject({ data: { settingsKey: 'old' }, loading: true, waitForData: true });
+
+            setSettingsOpen(false);
+            await vi.waitFor(() => expect(current().loading).toBe(false));
+            expect(getMock).toHaveBeenCalledTimes(2);
+            expect(current().data).toEqual(edited);
+        });
+
+        it('leaves loading to the chart after the dialog is saved', async() => {
+            open({ data: loaded });
+            getMock.mockResolvedValue(answer);
+            await useWidgetStore.getState().fetchWidgetData('w');
+            getMock.mockClear();
+
+            useWidgetStore.getState().updateWidgetState(current(), { data: { ...loaded, settingsKey: 'saved' }, chartData: null });
+            setSettingsOpen(false);
+
+            expect(getMock).not.toHaveBeenCalled();
+        });
+
+        it('sends nothing when it closes and the widget was not edited', async() => {
+            open({ data: loaded });
+            getMock.mockResolvedValue({ data: { rows: [[7]] } });
+            await useWidgetStore.getState().fetchWidgetData('w');
+            setSettingsOpen(false);
+
+            expect(getMock).toHaveBeenCalledOnce();
+            expect(current().chartData).toEqual({ rows: [[7]] });
+        });
     });
 });

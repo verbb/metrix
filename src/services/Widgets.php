@@ -4,6 +4,7 @@ namespace verbb\metrix\services;
 use verbb\metrix\Metrix;
 use verbb\metrix\base\WidgetInterface;
 use verbb\metrix\events\WidgetEvent;
+use verbb\metrix\helpers\DashboardWidget;
 use verbb\metrix\records\Widget as WidgetRecord;
 use verbb\metrix\widgets as widgetTypes;
 
@@ -136,7 +137,7 @@ class Widgets extends Component
 
         foreach ($this->getAllEnabledWidgets() as $widget) {
             if ($widget->getView()?->handle === $viewHandle) {
-                $widgets[] = $widget->getFrontEndData();
+                $widgets[] = DashboardWidget::getData($widget);
 
                 if ($widget::getAssetBundle()) {
                     Craft::$app->getView()->registerAssetBundle($widget::getAssetBundle());
