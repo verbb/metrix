@@ -215,10 +215,17 @@ class Matomo extends CredentialsSource
             return $this->_client;
         }
 
+        $apiUrl = $this->getApiUrl();
+
+        // The URL is only required once the source is enabled, and its environment variable can be missing.
+        if (!$apiUrl) {
+            throw new Exception(Craft::t('metrix', 'Matomo’s API URL is empty. Enter it in the source’s settings, or set the environment variable it uses.'));
+        }
+
         return $this->_client = Craft::createGuzzleClient(array_merge([
-            'base_uri' => rtrim($this->getApiUrl(), '/') . '/',
+            'base_uri' => rtrim($apiUrl, '/') . '/',
             'headers' => ['Authorization' => 'Bearer ' . $this->getApiToken()],
-        ], ProviderUrl::requestOptions($this->getApiUrl())));
+        ], ProviderUrl::requestOptions($apiUrl)));
     }
 
     public function request(string $method, string $url, array $options = []): mixed

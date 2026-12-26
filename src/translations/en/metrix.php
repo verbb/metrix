@@ -141,6 +141,7 @@ return [
   'Last Year' => 'Last Year',
   'Matomo' => 'Matomo',
   'Hourly charts aren’t available for Matomo. Choose a longer period, or use a Counter widget for this period.' => 'Hourly charts aren’t available for Matomo. Choose a longer period, or use a Counter widget for this period.',
+  'Matomo’s API URL is empty. Enter it in the source’s settings, or set the environment variable it uses.' => 'Matomo’s API URL is empty. Enter it in the source’s settings, or set the environment variable it uses.',
   'Metric' => 'Metric',
   'Metrix' => 'Metrix',
   'Missing Source' => 'Missing Source',
