@@ -12,6 +12,8 @@ use Craft;
 use craft\base\Model;
 use craft\helpers\ArrayHelper;
 use craft\helpers\DateTimeHelper;
+use craft\helpers\Html;
+use craft\helpers\StringHelper;
 
 use yii\base\InvalidConfigException;
 
@@ -52,6 +54,27 @@ class Settings extends Model
         return Options::getWidgetTypeOptions();
     }
 
+    /**
+     * The widget types for the Enabled Widget Types setting, including enabled ones that aren't registered right now.
+     * Without them, saving the page for another reason would turn those types off.
+     */
+    public function getEnabledWidgetTypeSettingsOptions(): array
+    {
+        $enabledTypes = is_array($this->enabledWidgetTypes) ? $this->enabledWidgetTypes : [];
+
+        return $this->_addUnavailableOptions($this->getWidgetTypeOptions(), $enabledTypes, 'enabledWidgetTypes');
+    }
+
+    public function getDefaultWidgetTypeSettingsOptions(): array
+    {
+        return $this->_addUnavailableOptions($this->getWidgetTypeOptions(), [$this->defaultWidgetConfig['type'] ?? null], 'defaultWidgetConfig');
+    }
+
+    public function getDefaultWidgetPeriodSettingsOptions(): array
+    {
+        return $this->_addUnavailableOptions($this->getWidgetPeriodOptions(), [$this->defaultWidgetConfig['period'] ?? null], 'defaultWidgetConfig');
+    }
+
     public function getEnabledWidgetTypes(): array
     {
         if ($this->enabledWidgetTypes === '*') {
@@ -82,7 +105,11 @@ class Settings extends Model
         return Options::getWidthOptions();
     }
 
-    public function getPeriodSettingsRows(): array
+    /**
+     * The rows for the Enabled Periods setting. `$includeUnavailable` adds the enabled periods that aren't registered
+     * right now, which only the settings page can use, as their classes may not exist.
+     */
+    public function getPeriodSettingsRows(bool $includeUnavailable = false): array
     {
         $rows = [];
 
@@ -162,6 +189,39 @@ class Settings extends Model
                         'enabled' => true,
                     ];
                 }
+            }
+        }
+
+        // Keep a row for each saved period that's enabled but not registered, and for the dividers saved with them.
+        // Otherwise saving the page for another reason would turn the period off.
+        if ($includeUnavailable && !$this->enabledPeriods && !$this->_isSetInConfigFile('periodSettings')) {
+            $rowIds = array_column($rows, 'id');
+            $unavailableRows = [];
+            $hasUnavailablePeriod = false;
+
+            foreach ($periodSettings as $row) {
+                $id = $row['id'] ?? null;
+
+                if (!is_string($id) || empty($row['enabled']) || in_array($id, $rowIds, true)) {
+                    continue;
+                }
+
+                $isDivider = str_starts_with($id, 'divider');
+                $hasUnavailablePeriod = $hasUnavailablePeriod || !$isDivider;
+
+                $unavailableRows[] = [
+                    'id' => $id,
+                    'type' => $isDivider ? [
+                        'value' => '',
+                        'class' => 'is-divider',
+                    ] : Html::encode($this->_getUnavailableLabel($id)),
+                    'enabled' => true,
+                ];
+            }
+
+            // A divider has no name, so it would be an unexplained blank row without a period to go with it.
+            if ($hasUnavailablePeriod) {
+                array_push($rows, ...$unavailableRows);
             }
         }
 
@@ -308,5 +368,37 @@ class Settings extends Model
         }, 'skipOnEmpty' => false, 'when' => fn() => $this->enableCache];
 
         return $rules;
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _addUnavailableOptions(array $options, array $savedValues, string $setting): array
+    {
+        // The config file's values are left to the config file, so only keep what's stored.
+        if ($this->_isSetInConfigFile($setting)) {
+            return $options;
+        }
+
+        $availableValues = array_column($options, 'value');
+
+        foreach ($savedValues as $value) {
+            if (is_string($value) && $value !== '' && !in_array($value, $availableValues, true)) {
+                $options[] = ['label' => $this->_getUnavailableLabel($value), 'value' => $value];
+            }
+        }
+
+        return $options;
+    }
+
+    private function _getUnavailableLabel(string $class): string
+    {
+        return Craft::t('metrix', '{name} (unavailable)', ['name' => StringHelper::basename($class)]);
+    }
+
+    private function _isSetInConfigFile(string $setting): bool
+    {
+        return array_key_exists($setting, Craft::$app->getConfig()->getConfigFromFile('metrix'));
     }
 }
