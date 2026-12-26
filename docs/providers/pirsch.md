@@ -9,7 +9,7 @@ Follow these steps to configure Pirsch for Metrix.
 3. In Metrix, create a Source and choose **Pirsch**.
 4. Paste the **Client ID** and **Client Secret**.
 5. Enter (or select) your **Domain ID**.
-6. Save and Connect.
+6. Turn **Enabled** on, save, and Connect.
 
 ## Line and Bar Widgets
 

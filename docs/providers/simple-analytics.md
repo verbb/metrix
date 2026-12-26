@@ -9,7 +9,7 @@ Follow these steps to configure Simple Analytics for Metrix.
 3. Enter your site **Hostname** (e.g. `example.com`).
 4. For private websites, paste an **API Key**. Public websites can leave it blank.
 5. Check that **Timezone** matches Craft’s time zone. New sources start with Craft’s time zone filled in.
-6. Save and Connect.
+6. Turn **Enabled** on, save, and Connect.
 
 ## Time Zone
 

@@ -12,6 +12,6 @@ Connect a Plausible site to show its traffic in Metrix. On Plausible Cloud, the 
 4. In **Metrix → Sources**, create a Plausible source and paste the key into **API Key**.
 5. Enter the site's domain as **Site ID**, matching its Plausible settings, such as `example.com`.
 6. If you host Plausible yourself, set **Base URL** to your instance and confirm it provides the Stats API needed by Metrix.
-7. Save the Source, then use **Connect** if prompted.
+7. Turn **Enabled** on and save the Source, then use **Connect** if prompted.
 
 Create a counter using that Source and compare its pageviews with Plausible over the same dates. If access is rejected, check the Cloud plan and the key's team before replacing credentials. A valid key for the wrong team cannot read the intended site.

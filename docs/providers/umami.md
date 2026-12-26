@@ -12,4 +12,4 @@ Follow these steps to configure Umami for Metrix.
 4. Authenticate with either:
    - an **API Key** (Umami Cloud, or a bearer token on self-hosted), or
    - **Username** and **Password** for self-hosted login (leave API Key blank).
-5. Save and use **Connect** if prompted, then pick the Source on your widgets.
+5. Turn **Enabled** on and save. Use **Connect** if prompted, then pick the Source on your widgets.
