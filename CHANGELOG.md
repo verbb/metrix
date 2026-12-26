@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a high-severity vulnerability that could be exploited by users with permission to manage sources.
+
 ## 2.4.0 - 2026-12-19
 
 ### Changed

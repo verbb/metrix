@@ -74,6 +74,34 @@ it('keys persisted source setting fingerprints with the Craft security key', fun
     );
 
     expect($source->getCacheKey())
-        ->toBe($keyedFingerprint)
+        ->toMatch('/^[0-9a-f]{64}$/')
+        ->not->toBe($keyedFingerprint)
         ->not->toBe($plainFingerprint);
+    expect(Craft::$app->getSecurity()->validateData($source->getCacheKey() . $payload))->toBeFalse();
+});
+
+it('keeps source state cached by earlier versions until the settings change', function() {
+    $source = new sources\Plausible(['name' => 'Cached source', 'handle' => 'cachedSource', 'apiKey' => 'fixture', 'siteId' => 'example.test']);
+    $settings = $source->getSettings();
+    array_walk_recursive($settings, static function(&$value) {
+        if (is_string($value)) {
+            $value = App::parseEnv($value);
+        }
+    });
+    $source->cache = [
+        '_settingsKey' => hash_hmac('sha256', Json::encode([sources\Plausible::class, $settings]), Craft::$app->getConfig()->getGeneral()->securityKey),
+        'connection' => sources\Plausible::CONNECT_SUCCESS,
+    ];
+    $changed = clone $source;
+    $changed->siteId = 'other.example.test';
+
+    expect($source->isConnected())->toBeTrue()
+        ->and($source->cache['_settingsKey'])->toBe($source->getCacheKey())
+        ->and($changed->isConnected())->toBeFalse();
+});
+
+it('leaves internal state out of source responses', function() {
+    $source = new sources\Plausible(['name' => 'Response source', 'handle' => 'responseSource', 'cache' => ['_settingsKey' => 'fixture']]);
+
+    expect($source->toArray())->toHaveKey('handle')->not->toHaveKey('cache');
 });

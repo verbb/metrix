@@ -312,20 +312,20 @@ abstract class Source extends SavableComponent implements SourceInterface
         return [];
     }
 
+    public function fields(): array
+    {
+        $fields = parent::fields();
+
+        // Internal state, which can hold provider tokens.
+        unset($fields['cache']);
+
+        return $fields;
+    }
+
     public function getCacheKey(): string
     {
-        $settings = $this->getSettings();
-        array_walk_recursive($settings, static function(&$value) {
-            if (is_string($value)) {
-                $value = App::parseEnv($value);
-            }
-        });
-
-        return hash_hmac(
-            'sha256',
-            Json::encode([static::class, $settings]),
-            (string)Craft::$app->getConfig()->getGeneral()->securityKey,
-        );
+        // Use a key that Craft doesn't accept for its own signed request params.
+        return $this->_settingsFingerprint(hash('sha256', "metrix-source\0" . Craft::$app->getConfig()->getGeneral()->securityKey));
     }
 
     public function getCapabilities(): array
@@ -490,8 +490,31 @@ abstract class Source extends SavableComponent implements SourceInterface
         // Configuration and environment values can change without saving the source.
         $settingsKey = $this->getCacheKey();
 
-        if (($this->cache['_settingsKey'] ?? null) !== $settingsKey) {
-            $this->cache = ['_settingsKey' => $settingsKey];
+        $cachedKey = $this->cache['_settingsKey'] ?? null;
+
+        if ($cachedKey === $settingsKey) {
+            return;
         }
+
+        // Sources cached in 2.4.0 and earlier used Craft's own key. Keep their connection status and tokens.
+        if ($cachedKey === $this->_settingsFingerprint((string)Craft::$app->getConfig()->getGeneral()->securityKey)) {
+            $this->cache['_settingsKey'] = $settingsKey;
+
+            return;
+        }
+
+        $this->cache = ['_settingsKey' => $settingsKey];
+    }
+
+    private function _settingsFingerprint(string $key): string
+    {
+        $settings = $this->getSettings();
+        array_walk_recursive($settings, static function(&$value) {
+            if (is_string($value)) {
+                $value = App::parseEnv($value);
+            }
+        });
+
+        return hash_hmac('sha256', Json::encode([static::class, $settings]), $key);
     }
 }
