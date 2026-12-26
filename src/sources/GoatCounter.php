@@ -87,7 +87,7 @@ class GoatCounter extends CredentialsSource
         ];
 
         return array_map(fn($key, $label) => [
-            'label' => $label,
+            'label' => Craft::t('metrix', $label),
             'value' => $key,
         ], array_keys($metrics), $metrics);
     }
@@ -106,7 +106,7 @@ class GoatCounter extends CredentialsSource
         ];
 
         return array_map(fn($key, $label) => [
-            'label' => $label,
+            'label' => Craft::t('metrix', $label),
             'value' => $key,
         ], array_keys($dimensions), $dimensions);
     }
