@@ -177,8 +177,8 @@ class Widgets extends Component
         $widgetRecord = $this->_getWidgetRecordById($widget->id);
         $widgetRecord->sourceId = $widget->sourceId;
         $widgetRecord->viewId = $widget->viewId;
-        $widgetRecord->type = get_class($widget);
-        $widgetRecord->settings = $widget->settings;
+        $widgetRecord->type = $this->_storedType($widget);
+        $widgetRecord->settings = $this->_storedSettings($widget);
 
         if ($isNewWidget) {
             $maxSortOrder = (new Query())
@@ -284,6 +284,33 @@ class Widgets extends Component
         }
 
         return $this->_widgets;
+    }
+
+    /**
+     * A widget whose class is missing is stored under the class it expects, so it loads as that widget again once the
+     * class is available.
+     */
+    private function _storedType(WidgetInterface $widget): string
+    {
+        if ($widget instanceof widgetTypes\MissingWidget && !empty($widget->expectedType)) {
+            return $widget->expectedType;
+        }
+
+        return get_class($widget);
+    }
+
+    private function _storedSettings(WidgetInterface $widget): ?array
+    {
+        if (!$widget instanceof widgetTypes\MissingWidget) {
+            return $widget->settings;
+        }
+
+        // On a missing widget, `$settings` only holds the settings its own class defines. Every widget's settings, such as
+        // its width and title, are kept separately.
+        $settings = $widget->getSettings();
+        unset($settings['expectedType'], $settings['errorMessage'], $settings['settings']);
+
+        return array_merge($widget->settings ?? [], $settings);
     }
 
     private function _createWidgetQuery(): Query

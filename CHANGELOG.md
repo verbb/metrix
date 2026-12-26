@@ -13,6 +13,7 @@
 - Fixed a low-severity information disclosure vulnerability that could be exploited by users with permission to manage source credentials.
 - Fixed presets being removed from other environments after upgrading from Craft 4, or after rebuilding project config on Metrix 2.0.9 or earlier. Updating now puts those presets back in project config, and deploying it restores them.
 - Fixed saving the Widgets settings page turning off custom widget types and periods whose plugin or module isn’t available, which kept their widgets hidden after it came back.
+- Fixed custom widgets being lost for good if they were saved while the module or plugin that adds them wasn’t available.
 - Fixed Views scoped to a Craft site including other domains’ traffic when the primary site has no URL. Figures on these Views may drop.
 - Fixed Umami Line and Bar widgets showing figures on the wrong day or hour with Umami 3.4.0 and later when Craft’s time zone isn’t UTC, such as today always showing zero for time zones behind UTC.
 - Fixed Umami Line and Bar widgets for Visits or Sessions charting unique visitors instead. They now show a message that Umami can’t chart visits over time, so choose Unique Visitors to keep the same line.
