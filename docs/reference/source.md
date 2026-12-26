@@ -163,7 +163,7 @@ Returns a real-time payload when the provider supports it. Implementing this met
 
 **Returns:** `bool`
 
-Returns whether a test request to the provider succeeds with the source’s saved credentials.
+Returns whether a test request to the provider succeeds with the source’s saved credentials. Only sources that extend `CredentialsSource` have this method, so calling it on an OAuth source such as Google Analytics throws an error. Use `isConnected()` there instead.
 :::
 
 ::: reference
