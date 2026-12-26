@@ -10,6 +10,8 @@ use craft\base\Model;
 
 use yii\caching\TagDependency;
 
+use DateTime;
+use DateTimeInterface;
 use Exception;
 use Throwable;
 
@@ -28,6 +30,9 @@ class WidgetData extends Model implements WidgetDataInterface
 
     protected bool $refreshCache = false;
     protected ?float $requestStartedAt = null;
+
+    private ?int $_fetchedAt = null;
+    private ?int $_fetchedRangeEnd = null;
 
 
     // Public Methods
@@ -133,6 +138,8 @@ class WidgetData extends Model implements WidgetDataInterface
             }
         }
 
+        $this->_fetchedAt = $fetchedAt;
+
         // Always apply `formatData` to the cached raw data
         $formatted = $this->formatData(is_array($rawData) ? $rawData : []);
 
@@ -221,6 +228,11 @@ class WidgetData extends Model implements WidgetDataInterface
      */
     public function remember(string $suffix, callable $callback, ?int $duration = null): mixed
     {
+        // Keep the end of the range this data was fetched for, as it can be earlier than the range's end now.
+        // An open-ended range runs up to the fetch.
+        $rangeEnd = $this->period ? $this->getPeriodRangeEnd($this->period::getCurrentDateRange()) : null;
+        $rangeEnd = $rangeEnd?->getTimestamp() ?? time();
+
         // Related queries must honour the same cache policy as the main payload, including
         // widgets that define not to be cachable.
         if ($duration === null) {
@@ -229,7 +241,12 @@ class WidgetData extends Model implements WidgetDataInterface
         }
 
         if ($duration <= 1) {
-            return $callback();
+            $data = $callback();
+
+            // Set this after the callback, which can call this method for data of its own.
+            $this->_fetchedRangeEnd = $rangeEnd;
+
+            return $data;
         }
 
         $cache = Craft::$app->getCache();
@@ -243,6 +260,8 @@ class WidgetData extends Model implements WidgetDataInterface
             [$cachedData, , $generatedAt] = $this->_unwrapCacheEnvelope($cached);
 
             if (!$this->refreshCache || $generatedAt >= $requestStartedAt) {
+                $this->_fetchedRangeEnd = $cached['rangeEnd'] ?? $rangeEnd;
+
                 return $cachedData;
             }
         }
@@ -259,6 +278,8 @@ class WidgetData extends Model implements WidgetDataInterface
                 [$cachedData, , $generatedAt] = $this->_unwrapCacheEnvelope($cached);
 
                 if (!$hasLock || !$this->refreshCache || $generatedAt >= $requestStartedAt) {
+                    $this->_fetchedRangeEnd = $cached['rangeEnd'] ?? $rangeEnd;
+
                     return $cachedData;
                 }
             }
@@ -275,10 +296,13 @@ class WidgetData extends Model implements WidgetDataInterface
                     'raw' => $data,
                     'fetchedAt' => time(),
                     'generatedAt' => microtime(true),
+                    'rangeEnd' => $rangeEnd,
                 ],
                 $duration,
                 $this->getCacheDependency(),
             );
+
+            $this->_fetchedRangeEnd = $rangeEnd;
 
             return $data;
         } finally {
@@ -291,6 +315,37 @@ class WidgetData extends Model implements WidgetDataInterface
 
     // Protected Methods
     // =========================================================================
+
+    /**
+     * When the main payload was fetched, which is earlier than now for cached data.
+     */
+    protected function getDataFetchedAt(): DateTime
+    {
+        return (new DateTime())->setTimestamp($this->_fetchedAt ?? time());
+    }
+
+    /**
+     * The end of the range that the last `remember()` payload was fetched for, or null if there wasn't one.
+     */
+    protected function getDataRangeEnd(): ?DateTime
+    {
+        return $this->_fetchedRangeEnd === null ? null : (new DateTime())->setTimestamp($this->_fetchedRangeEnd);
+    }
+
+    /**
+     * The end of a period's range, or null if it's open-ended. An end of exactly midnight is a plain date
+     * from a custom period, so it means the whole day.
+     */
+    protected function getPeriodRangeEnd(array $range): ?DateTimeInterface
+    {
+        $end = $range['end'] ?? null;
+
+        if ($end?->format('H:i:s.u') === '00:00:00.000000') {
+            return (clone $end)->setTime(23, 59, 59);
+        }
+
+        return $end;
+    }
 
     protected function getMetricFormat(string $default): string
     {

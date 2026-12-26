@@ -18,15 +18,26 @@ class PlotData extends WidgetData
         $rows = [];
         $comparisonRows = [];
 
-        $now = new DateTime();
+        // Buckets that started after the data was fetched have no value, even if they've started by now.
+        $fetchedAt = $this->getDataFetchedAt();
 
         // Generate all possible dimensions for the current period
         foreach ($this->period::generatePlotDimensions($this, $rawData) as $dimension) {
-            $defaultValue = new DateTime($dimension) < $now ? 0 : null;
+            $value = $rawData[$dimension] ?? 0;
+
+            // Some providers send 0 for buckets that haven't started, which have no value yet. Anything else
+            // stays, as a provider in a time zone ahead of Craft's can already have figures for them.
+            if (new DateTime($dimension) >= $fetchedAt && is_numeric($value) && (float)$value === 0.0) {
+                $value = null;
+            }
+
+            if ($this->_hasNoFigure($rawData, $dimension)) {
+                $value = null;
+            }
 
             $rows[] = [
                 $dimension,
-                $this->_hasNoFigure($rawData, $dimension) ? null : ($rawData[$dimension] ?? $defaultValue),
+                $value,
             ];
         }
 
@@ -55,7 +66,7 @@ class PlotData extends WidgetData
             ],
         ];
 
-        $previousRawData = $this->period::previousDisplayName() ? $this->_fetchPreviousPeriodData() : null;
+        [$previousRawData, $previousFetchedEnd] = $this->period::previousDisplayName() ? $this->_fetchPreviousPeriodData() : [null, null];
 
         if ($previousRawData !== null) {
             $previousPeriodRange = $this->period::getPreviousDateRange();
@@ -64,13 +75,8 @@ class PlotData extends WidgetData
                 fn() => $this->period::generatePlotDimensions($this, $previousRawData),
             );
 
-            // An open-ended previous range runs up to now.
-            $previousPeriodEnd = $previousPeriodRange['end'] ?? $now;
-
-            // An end of exactly midnight is a plain date from a custom period, so it means the whole day.
-            if ($previousPeriodEnd->format('H:i:s.u') === '00:00:00.000000') {
-                $previousPeriodEnd = (clone $previousPeriodEnd)->setTime(23, 59, 59);
-            }
+            // Use the range's end when it was fetched, which can be at another time than the current period.
+            $previousPeriodEnd = $previousFetchedEnd ?? $this->getPeriodRangeEnd($previousPeriodRange) ?? $fetchedAt;
 
             // Align by bucket index — previous period uses different date keys than the current x-axis.
             foreach ($rows as $index => $row) {
@@ -129,20 +135,22 @@ class PlotData extends WidgetData
     }
 
     /**
-     * Cached previous-period fetch — mirrors CounterData but returns the raw keyed map.
+     * Cached previous-period fetch — mirrors CounterData but returns the raw keyed map, and the end of the range it covers.
      */
-    private function _fetchPreviousPeriodData(): ?array
+    private function _fetchPreviousPeriodData(): array
     {
         $previousPeriodRange = $this->period::getPreviousDateRange();
         // Retain the view scope and cache policy when comparing the same audience.
         $previousWidgetData = clone $this;
 
-        return $this->period::withDateRange(
+        $previousRawData = $this->period::withDateRange(
             $previousPeriodRange,
             fn() => $previousWidgetData->remember(
                 'previous',
                 fn() => $this->fetchPreviousData($previousWidgetData),
             ),
         );
+
+        return [$previousRawData, $previousWidgetData->getDataRangeEnd()];
     }
 }

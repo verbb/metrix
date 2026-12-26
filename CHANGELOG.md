@@ -22,6 +22,7 @@
 - Fixed the previous-period line on Google Analytics Line widgets for Today breaking into separate pieces after the current hour.
 - Fixed Mixpanel sources only offering a project’s 255 most common events as metrics.
 - Fixed Mixpanel widgets losing their name and showing as “Widget” when their event hasn’t happened in the last 31 days.
+- Fixed Line and Bar widgets for Today showing zero for hours that haven’t happened yet with GoatCounter sources, and for the hours since their data was last fetched when it came from the cache.
 - Fixed Counter widgets showing a rise as a fall, and a fall as a rise, when the previous period’s total was negative, such as Google Analytics revenue after refunds. The Counter now shows “-” instead, and MCP returns `null` for the change.
 - Fixed custom widgets that return `false` from `supportsCache()` still caching the previous period, which made their change from the previous period drift.
 

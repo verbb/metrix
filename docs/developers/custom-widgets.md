@@ -89,11 +89,11 @@ class HeatmapData extends PlotData
     protected function formatData(array $rawData): array
     {
         $rows = [];
-        $now = new DateTime();
+        $fetchedAt = $this->getDataFetchedAt();
 
         // Generate all possible dimensions for the current period
         foreach ($this->period::generatePlotDimensions($this, $rawData) as $dimension) {
-            $defaultValue = new DateTime($dimension) < $now ? 0 : null;
+            $defaultValue = new DateTime($dimension) < $fetchedAt ? 0 : null;
 
             $rows[] = [
                 'dimension' => $dimension,
