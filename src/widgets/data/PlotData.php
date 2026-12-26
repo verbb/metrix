@@ -67,16 +67,21 @@ class PlotData extends WidgetData
             // An open-ended previous range runs up to now.
             $previousPeriodEnd = $previousPeriodRange['end'] ?? $now;
 
+            // An end of exactly midnight is a plain date from a custom period, so it means the whole day.
+            if ($previousPeriodEnd->format('H:i:s.u') === '00:00:00.000000') {
+                $previousPeriodEnd = (clone $previousPeriodEnd)->setTime(23, 59, 59);
+            }
+
             // Align by bucket index — previous period uses different date keys than the current x-axis.
             foreach ($rows as $index => $row) {
                 $previousDimension = $previousDimensions[$index] ?? null;
                 $comparisonValue = null;
 
-                // To-date periods only fetch the previous period up to the same point in time, so
+                // To-date periods only compare with the previous period up to the same point in time, so
                 // buckets after that (or with no matching previous bucket) have no value, not zero.
-                if ($previousDimension !== null) {
-                    $defaultValue = new DateTime($previousDimension) <= $previousPeriodEnd ? 0 : null;
-                    $comparisonValue = $previousRawData[$previousDimension] ?? $defaultValue;
+                // Providers that only take whole dates still return them, but without the empty ones.
+                if ($previousDimension !== null && new DateTime($previousDimension) <= $previousPeriodEnd) {
+                    $comparisonValue = $previousRawData[$previousDimension] ?? 0;
                 }
 
                 if ($previousDimension !== null && $this->_hasNoFigure($previousRawData, $previousDimension)) {
