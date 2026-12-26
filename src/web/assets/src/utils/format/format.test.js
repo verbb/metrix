@@ -47,4 +47,23 @@ describe('dashboard value formatting', () => {
         expect(moneyShortFormat(null)).toBe('-');
         expect(moneyLongFormat(undefined)).toBe('-');
     });
+
+    it.each([
+        [5.333333333333333, '5.333'],
+        [1.0869565217391304, '1.087'],
+        [24.99 + 6.2 + 5.55, '36.74'],
+        [-5.333333333333333, '-5.333'],
+        [0.0123456789, '0.0123'],
+        [0.0004, '0.0004'],
+        [999.9999, '1k'],
+    ])('shortens the long decimals of %s', (value, expected) => {
+        expect(numberShortFormat(value)).toBe(expected);
+    });
+
+    it.each([
+        [0, '0'], [7, '7'], [999, '999'], [4.5, '4.5'], [19.99, '19.99'], [-12, '-12'],
+        [1_000, '1k'], [1_999.999, '1.9k'], [99_999.5, '99.9k'], [100_500.7, '100k'], [2_500_000.25, '2.5M'],
+    ])('leaves whole numbers, short decimals and values from 1,000 up as they were (%s)', (value, expected) => {
+        expect(numberShortFormat(value)).toBe(expected);
+    });
 });

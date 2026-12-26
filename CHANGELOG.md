@@ -42,6 +42,7 @@
 - Fixed widgets showing another metric’s number, zero or an error when their Common metric isn’t supported by the source, such as after changing a source’s provider. They now say the metric isn’t available.
 - Fixed Line and Bar widgets for Today showing zero for hours that haven’t happened yet with GoatCounter sources, and for the hours since their data was last fetched when it came from the cache.
 - Fixed Counter widgets showing a rise as a fall, and a fall as a rise, when the previous period’s total was negative, such as Google Analytics revenue after refunds. The Counter now shows “-” instead, and MCP returns `null` for the change.
+- Fixed Table and Pie widgets showing long decimals, such as “36.739999999999995”, for revenue and averages, and every digit of values of a trillion or more, which also showed on chart axes.
 - Fixed metric and dimension names not using a site’s translations for Fathom, GoatCounter, Matomo, Pirsch, Plausible, Simple Analytics and Umami.
 - Fixed preset widgets that were changed from a Table or Pie to a Counter, Line or Bar before 2.4.0 still showing the old dimension in their title.
 - Fixed custom widgets that return `false` from `supportsCache()` still caching the previous period, which made their change from the previous period drift.

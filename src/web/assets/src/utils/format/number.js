@@ -10,6 +10,12 @@ const HUNDRED_TRILLION = 100000000000000;
 const numberFormat = Intl.NumberFormat('en-US');
 
 export function numberShortFormat(num) {
+    // Averages, and amounts added together here, can carry up to 16 decimals. Keep three, as the long format does, or
+    // three digits below 1 so that a small rate isn't shown as 0.
+    if (typeof num === 'number' && num < THOUSAND) {
+        num = Math.abs(num) < 1 ? Number(num.toPrecision(3)) : Math.round(num * 1000) / 1000;
+    }
+
     if (num >= THOUSAND && num < MILLION) {
         const thousands = num / THOUSAND;
 
