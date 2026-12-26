@@ -316,7 +316,13 @@ class Presets extends Component
         foreach ($presetIds as $presetOrder => $presetId) {
             if (!empty($uidsByIds[$presetId])) {
                 $presetUid = $uidsByIds[$presetId];
-                $projectConfig->set(self::CONFIG_PRESETS_KEY . '.' . $presetUid . '.sortOrder', $presetOrder + 1, "Reorder presets");
+
+                if ($this->_isInProjectConfig($presetUid)) {
+                    $projectConfig->set(self::CONFIG_PRESETS_KEY . '.' . $presetUid . '.sortOrder', $presetOrder + 1, "Reorder presets");
+                } else {
+                    Db::update('{{%metrix_presets}}', ['sortOrder' => $presetOrder + 1], ['uid' => $presetUid]);
+                    $this->_presets = null;
+                }
             }
         }
 
@@ -347,7 +353,17 @@ class Presets extends Component
             return false;
         }
 
-        Craft::$app->getProjectConfig()->remove(self::CONFIG_PRESETS_KEY . '.' . $preset->uid, "Delete the “{$preset->handle}” preset");
+        $configPath = self::CONFIG_PRESETS_KEY . '.' . $preset->uid;
+
+        if ($this->_isInProjectConfig($preset->uid)) {
+            Craft::$app->getProjectConfig()->remove($configPath, "Delete the “{$preset->handle}” preset");
+        } else {
+            // Craft fires no event for removing something project config doesn't have, so delete the row directly.
+            $this->handleDeletedPreset(new ConfigEvent([
+                'path' => $configPath,
+                'tokenMatches' => [$preset->uid],
+            ]));
+        }
 
         return true;
     }
@@ -405,6 +421,14 @@ class Presets extends Component
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * Installs from before 2.4.0 can have presets in the database that project config never had.
+     */
+    private function _isInProjectConfig(string $presetUid): bool
+    {
+        return Craft::$app->getProjectConfig()->get(self::CONFIG_PRESETS_KEY . '.' . $presetUid) !== null;
+    }
 
     private function _releaseDeletedIdentity(PresetRecord $record): void
     {
