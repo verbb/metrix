@@ -43,11 +43,14 @@ export const DashboardEmptyState = ({
     const canManageSources = useAppStore((state) => state.canManageSources);
     const currentView = useAppStore((state) => state.currentView);
     const hiddenWidgetTypes = useAppStore((state) => state.hiddenWidgetTypes);
+    const unavailableSources = useAppStore((state) => state.unavailableSources);
 
     if (type === 'noSources') {
         return (
             <StatePanel heading={Craft.t('metrix', 'No sources available')}>
-                {Craft.t('metrix', 'Add and connect a source to see its data here.')}
+                {unavailableSources?.length
+                    ? Craft.t('metrix', 'Every source is turned off or not fully set up, so there’s no data to show.')
+                    : Craft.t('metrix', 'Add and connect a source to see its data here.')}
 
                 {canManageSources ? (
                     <Button slot="actions" variant="primary" href={cpUrl('metrix/sources')}>

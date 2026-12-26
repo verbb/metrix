@@ -84,6 +84,7 @@ class CpReactAsset extends AssetBundle
                 'Start from a preset dashboard or add widgets one at a time.' => 'Start from a preset dashboard or add widgets one at a time.',
                 'This source needs to be reconnected. Open Sources, edit the source, and connect again.' => 'This source needs to be reconnected. Open Sources, edit the source, and connect again.',
                 'This view’s widgets are hidden' => 'This view’s widgets are hidden',
+                'Every source is turned off or not fully set up, so there’s no data to show.' => 'Every source is turned off or not fully set up, so there’s no data to show.',
                 'Every widget in this view has a type that’s turned off in Metrix settings or no longer installed ({types}). They’ll show again once their type is available.' => 'Every widget in this view has a type that’s turned off in Metrix settings or no longer installed ({types}). They’ll show again once their type is available.',
                 'Failed to load options. Please try again.' => 'Failed to load options. Please try again.',
                 'Failed to load preset widgets.' => 'Failed to load preset widgets.',

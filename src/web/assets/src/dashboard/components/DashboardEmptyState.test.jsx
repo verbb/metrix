@@ -24,6 +24,7 @@ beforeEach(() => {
     globalThis.React = React;
     globalThis.Craft = {
         t: (_category, message, params = {}) => message.replace(/\{(\w+)\}/g, (match, key) => params[key] ?? match),
+        getCpUrl: (path) => `/admin/${path}`,
     };
     state.current = { canManageViewLayouts: true, currentView: 'traffic', hiddenWidgetTypes: {} };
 });
@@ -31,6 +32,37 @@ beforeEach(() => {
 const renderEmptyView = () => {
     return renderToStaticMarkup(<DashboardEmptyState type="noWidgets" onPresetSelect={() => {}} onNewWidget={() => {}} />);
 };
+
+const renderNoSources = () => {
+    return renderToStaticMarkup(<DashboardEmptyState type="noSources" />);
+};
+
+it('says to add a source when there are none', () => {
+    state.current = { canManageSources: true, unavailableSources: [] };
+    const html = renderNoSources();
+
+    expect(html).toContain('No sources available');
+    expect(html).toContain('Add and connect a source to see its data here.');
+    expect(html).not.toContain('turned off');
+});
+
+it('says every source is unavailable, whether or not someone can manage sources', () => {
+    const unavailableSources = [{ label: 'Shop', value: 'shop', reason: 'disabled' }];
+
+    state.current = { canManageSources: true, unavailableSources };
+    const manager = renderNoSources();
+    state.current = { canManageSources: false, unavailableSources };
+    const viewer = renderNoSources();
+
+    for (const html of [manager, viewer]) {
+        expect(html).toContain('No sources available');
+        expect(html).toContain('Every source is turned off or not fully set up');
+        expect(html).not.toContain('Add and connect a source');
+    }
+
+    expect(manager).toContain('<button');
+    expect(viewer).not.toContain('<button');
+});
 
 it('offers presets for a view with no widgets', () => {
     state.current.hiddenWidgetTypes = { other: ['Realtime'] };

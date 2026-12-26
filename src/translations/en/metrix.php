@@ -109,6 +109,7 @@ return [
   'Entry Page' => 'Entry Page',
   'Error' => 'Error',
   'Events' => 'Events',
+  'Every source is turned off or not fully set up, so there’s no data to show.' => 'Every source is turned off or not fully set up, so there’s no data to show.',
   'Every widget in this view has a type that’s turned off in Metrix settings or no longer installed ({types}). They’ll show again once their type is available.' => 'Every widget in this view has a type that’s turned off in Metrix settings or no longer installed ({types}). They’ll show again once their type is available.',
   'Exit Page' => 'Exit Page',
   'Failed to delete widget. Please try again.' => 'Failed to delete widget. Please try again.',
