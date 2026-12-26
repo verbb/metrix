@@ -61,6 +61,7 @@
 - Fixed new sources saying their credentials are already configured, and not saying why they can’t be enabled, for users who can’t manage source credentials.
 - Fixed the date range picker in a widget’s header being blank when the widget’s period has been turned off in **Enabled Periods**.
 - Fixed Table widgets with long names running over the widget below and covering their page buttons on small screens.
+- Fixed the last rows of Layout settings, and the Save and Cancel buttons in the widget settings dialog, being out of reach in a short browser window.
 - Fixed Counter widgets showing the plus or minus sign of a change at the wrong end for users with a right-to-left control panel language.
 - Fixed saving a preset erasing a widget’s custom period when the module or plugin that adds the period isn’t available.
 - Fixed deleting or reordering a preset that isn’t in project config. Deleting one reported success without removing it, and reordering failed with an error.

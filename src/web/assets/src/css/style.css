@@ -357,14 +357,16 @@
     box-sizing: border-box;
 }
 
-/* Widget settings dialog — match legacy Radix max-w-3xl + scrollable body */
+/* Widget settings dialog — match legacy Radix max-w-3xl + scrollable body.
+   The body's minimum gives way in a short window, or the dialog cuts off its footer and the buttons in it. The 10rem
+   leaves room for the dialog's margins, header and footer. */
 .metrix-widget-settings-dialog::part(panel) {
     --pk-dialog-max-width: 48rem;
     width: min(100%, var(--pk-dialog-max-width));
 }
 
 .metrix-widget-settings-dialog::part(body) {
-    min-height: 250px;
+    min-height: min(250px, calc(100vh - 10rem));
     max-height: 65vh;
 }
 
