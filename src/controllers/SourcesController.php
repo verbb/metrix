@@ -296,7 +296,8 @@ class SourcesController extends Controller
 
         // A refresh may overlay only provider settings; base model state and
         // config-owned values are not transient request inputs.
-        $source->setAttributes(array_intersect_key($sourceData, $allowedAttributes), false);
+        $providerData = array_intersect_key($sourceData, $allowedAttributes);
+        $source->setAttributes(array_diff_key($providerData, $this->_hiddenConfigCredentials($source, $providerData)), false);
 
         if (!Craft::$app->getUser()->checkPermission(Metrix::MANAGE_SOURCE_CREDENTIALS_PERMISSION)) {
             $source = SourceSecurity::prepareDelegatedSource($source, $originalSource);
@@ -370,6 +371,28 @@ class SourcesController extends Controller
         }
 
         return SourceSecurity::validateDelegatedChange($source, $original);
+    }
+
+    /**
+     * Returns the credentials posted blank only because the form hides the value written in `config/metrix.php`. A
+     * refresh with a different endpoint returns none, so a hidden credential is never sent to an address that isn't saved.
+     */
+    private function _hiddenConfigCredentials(SourceInterface $source, array $sourceData): array
+    {
+        if (!$source instanceof CredentialSourceInterface) {
+            return [];
+        }
+
+        foreach ($source instanceof CredentialsSource ? $source->getEndpointAttributes() : [] as $attribute) {
+            if (array_key_exists($attribute, $sourceData) && ($sourceData[$attribute] ?? '') !== ($source->$attribute ?? '')) {
+                return [];
+            }
+        }
+
+        $overrides = Metrix::$plugin->getSources()->getSourceOverrides($source->handle);
+        $credentials = array_intersect_key($sourceData, $overrides, array_flip($source->getCredentialAttributes()));
+
+        return array_filter($credentials, fn($value) => $value === null || $value === '' || $value === []);
     }
 
     /**
