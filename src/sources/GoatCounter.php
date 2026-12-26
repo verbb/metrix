@@ -235,11 +235,13 @@ class GoatCounter extends CredentialsSource
                     foreach ($row['hourly'] ?? [] as $hour => $value) {
                         $data[$date->format('Y-m-d') . sprintf(' %02d:00:00', $hour)] = $value;
                     }
+
                     break;
                 case Period::INTERVAL_MONTH:
                     if (isset($row['monthly'])) {
                         $data[$date->format('Y-m-01')] = $row['monthly'];
                     }
+
                     break;
                 default:
                     $data[$date->format('Y-m-d')] = $row['daily'] ?? 0;
@@ -273,6 +275,11 @@ class GoatCounter extends CredentialsSource
 
             foreach ($rows as $row) {
                 $label = $row[$pages ? 'path' : 'name'] ?? null;
+
+                // GoatCounter 2.6.0 and later send each screen size with an ID and an empty name.
+                if ($label === '' && $widgetData->dimension === 'sizes') {
+                    $label = $row['id'] ?? '';
+                }
 
                 if ($label !== null) {
                     $data[$label] = $row['count'] ?? 0;

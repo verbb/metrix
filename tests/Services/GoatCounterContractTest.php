@@ -44,6 +44,20 @@ it('retains empty and zero GoatCounter dimension labels', function() {
     expect($data)->toBe(['' => 20, 0 => 10])->and((int)$query['limit'])->toBe(5);
 });
 
+it('labels GoatCounter screen sizes by ID when they have no name', function() {
+    $source = new GoatCounter(['siteUrl' => 'https://fixture.invalid', 'apiKey' => 'fixture']);
+    $history = [];
+    ProviderHttp::mock($source, [['stats' => [
+        ['id' => 'phone', 'name' => '', 'count' => 120],
+        ['id' => 'desktop', 'name' => 'Computer monitors', 'count' => 300],
+        ['id' => 'unknown', 'name' => '', 'count' => 0],
+    ]]], $history);
+    $data = $source->fetchData(new WidgetData(['widget' => new Table(), 'period' => Last7Days::class, 'metric' => 'visitors', 'dimension' => 'sizes', 'limit' => 5]));
+
+    // GoatCounter before 2.6.0 names each size, so a name still wins.
+    expect($data)->toBe(['phone' => 120, 'Computer monitors' => 300, 'unknown' => 0]);
+});
+
 it('sends the GoatCounter JSON content type', function() {
     $source = new GoatCounter(['siteUrl' => 'https://fixture.invalid', 'apiKey' => 'fixture']);
 
