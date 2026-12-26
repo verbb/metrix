@@ -238,8 +238,10 @@ class GoatCounter extends CredentialsSource
 
                     break;
                 case Period::INTERVAL_MONTH:
-                    if (isset($row['monthly'])) {
-                        $data[$date->format('Y-m-01')] = $row['monthly'];
+                    // GoatCounter 2.7.0 and earlier have no monthly totals, so add up the days.
+                    if ($daily = $row['daily'] ?? 0) {
+                        $month = $date->format('Y-m-01');
+                        $data[$month] = ($data[$month] ?? 0) + $daily;
                     }
 
                     break;

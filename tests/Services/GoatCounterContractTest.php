@@ -34,6 +34,20 @@ it('uses GoatCounter monthly totals once per month', function() {
     expect($data)->toBe(['2026-08-01' => 13, '2026-09-01' => 1]);
 });
 
+it('adds up GoatCounter days when there are no monthly totals', function() {
+    $source = new GoatCounter(['siteUrl' => 'https://fixture.invalid', 'apiKey' => 'fixture']);
+    $history = [];
+    ProviderHttp::mock($source, [['stats' => [
+        ['day' => '2026-07-31', 'daily' => 0],
+        ['day' => '2026-08-01', 'daily' => 4],
+        ['day' => '2026-08-02', 'daily' => 9],
+        ['day' => '2026-09-01', 'daily' => 1],
+    ]]], $history);
+    $data = $source->fetchData(new WidgetData(['widget' => new Line(), 'period' => Last12Months::class, 'metric' => 'visitors']));
+
+    expect($data)->toBe(['2026-08-01' => 13, '2026-09-01' => 1]);
+});
+
 it('retains empty and zero GoatCounter dimension labels', function() {
     $source = new GoatCounter(['siteUrl' => 'https://fixture.invalid', 'apiKey' => 'fixture']);
     $history = [];

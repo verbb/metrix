@@ -13,6 +13,7 @@
 - Fixed a low-severity information disclosure vulnerability that could be exploited by users with permission to manage source credentials.
 - Fixed Matomo Unique Visitors counters failing for Today, Yesterday, Last Week and Last Month.
 - Fixed Matomo Line and Bar widgets grouped by month counting days outside the period, such as the rest of the month in Year to Date’s comparison line.
+- Fixed GoatCounter Line and Bar widgets grouped by month showing zero for every month with self-hosted GoatCounter 2.7.0.
 - Fixed GoatCounter Table and Pie widgets by Screen Size showing a single row with no label instead of a row for each size.
 - Fixed Cloudflare Counter, Line and Bar widgets failing for Last 12 Months and Year to Date when the previous period is older than Cloudflare keeps. They now show the current period without a comparison.
 - Fixed Mixpanel sources only offering a project’s 255 most common events as metrics.
