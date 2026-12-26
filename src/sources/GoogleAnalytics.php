@@ -216,6 +216,11 @@ class GoogleAnalytics extends OAuthSource
             foreach ($results as $result) {
                 $metric = $result['metricValues'][0]['value'] ?? null;
 
+                // GA returns every value as a string, but charts and MCP clients expect numbers.
+                if (is_numeric($metric)) {
+                    $metric += 0;
+                }
+
                 // GA returns full-precision fractions, so round to two decimals like the other sources' rates.
                 if ($widgetData->metric === 'bounceRate' && is_numeric($metric)) {
                     $metric = round((float)$metric * 100, 2);

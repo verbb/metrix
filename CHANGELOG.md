@@ -20,6 +20,7 @@
 - Fixed GoatCounter Referrer tables and pies showing only the smaller figure when a tagged link has the same name as a referrer.
 - Fixed Cloudflare Counter, Line and Bar widgets failing for Last 12 Months and Year to Date when the previous period is older than Cloudflare keeps. They now show the current period without a comparison.
 - Fixed the previous-period line on Google Analytics Line widgets for Today breaking into separate pieces after the current hour.
+- Fixed Google Analytics chart values being returned as text instead of numbers by `metrix_query` with `"series": true`.
 - Fixed Mixpanel sources only offering a project’s 255 most common events as metrics.
 - Fixed Mixpanel widgets losing their name and showing as “Widget” when their event hasn’t happened in the last 31 days.
 - Fixed Line and Bar widgets for Today showing zero for hours that haven’t happened yet with GoatCounter sources, and for the hours since their data was last fetched when it came from the cache.

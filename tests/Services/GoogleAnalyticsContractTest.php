@@ -7,6 +7,7 @@ use verbb\metrix\models\AnalyticsScope;
 use verbb\metrix\periods\Last7Days;
 use verbb\metrix\sources\GoogleAnalytics;
 use verbb\metrix\widgets\Counter;
+use verbb\metrix\widgets\Line;
 use verbb\metrix\widgets\Table;
 
 beforeEach(function() {
@@ -35,7 +36,17 @@ it('requests the highest Google Analytics dimension values before limiting rows'
     $data = $this->google->fetchData(new WidgetData(['widget' => new Table(), 'metric' => 'activeUsers', 'dimension' => 'pagePath', 'period' => Last7Days::class, 'limit' => 5]));
 
     expect($this->google->requests[0]['orderBys'] ?? [])->toBe([['metric' => ['metricName' => 'activeUsers'], 'desc' => true]])
-        ->and($data)->toBe([0 => '12']);
+        ->and($data)->toBe([0 => 12]);
+});
+
+it('returns Google Analytics chart values as numbers', function() {
+    $this->google->response = ['rows' => [
+        ['dimensionValues' => [['value' => '20260913']], 'metricValues' => [['value' => '12']]],
+        ['dimensionValues' => [['value' => '20260914']], 'metricValues' => [['value' => '49.95']]],
+    ]];
+    $data = $this->google->fetchData(new WidgetData(['widget' => new Line(), 'metric' => 'purchaseRevenue', 'period' => Last7Days::class]));
+
+    expect($data)->toBe(['2026-09-13' => 12, '2026-09-14' => 49.95]);
 });
 
 it('explains unsupported scoped Google realtime queries before making a request', function() {
