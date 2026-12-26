@@ -1,10 +1,12 @@
 import { create } from 'zustand';
 import { nanoid } from 'nanoid';
 import { arrayMove } from '@dnd-kit/sortable';
+import { isEqual, omit } from 'lodash-es';
 
 import { api, getWidgetFetchFaceMessage, isRetryableWidgetFetchError } from '@utils';
 import { getWidgetDataParams } from '@utils/dashboardPeriod';
 import { zustandHmrFix } from '@utils/store';
+import { getWidgetComponent } from '@utils/widgets';
 import useAppStore from '@dashboard/hooks/useAppStore';
 
 const REALTIME_TYPE = 'verbb\\metrix\\widgets\\Realtime';
@@ -93,22 +95,35 @@ const useWidgetStore = create((set, get) => {
                 ...(queue.fetchData && { waitForData: true, requestId: null }),
             });
 
+            const showSavedData = (state) => {
+                const shown = get().widgets.find((item) => item.__id === current.__id);
+                const typeChanged = shown.data.type !== queue.savedData.type;
+
+                get().updateWidgetState(current, {
+                    data: queue.savedData,
+                    // Drawing one chart type from another's rows can throw, which replaces the whole dashboard.
+                    ...(typeChanged && { component: getWidgetComponent(queue.savedData.type), chartData: null }),
+                    ...state,
+                });
+            };
+
             // Serialise writes as well as responses so the latest choice survives reload.
             // Keep confirmed data separately from optimistic edits for failure recovery.
             const pending = queue.promise.then(async() => {
                 try {
                     const response = await api.post('save-widget', { id: current.data.id, widget: updates });
-                    queue.savedData = { ...queue.savedData, ...response.data };
+                    const previousData = queue.savedData;
+                    queue.savedData = { ...previousData, ...response.data };
+
+                    // The answer is the whole widget, so it includes anything edited somewhere else since this page got
+                    // it. The figures on screen aren't for those settings, so load them again. Only the width is safe.
+                    queue.fetchData ||= !isEqual(omit(previousData, 'width'), omit(queue.savedData, 'width'));
 
                     if (!isCurrentSave()) {
                         return;
                     }
 
-                    get().updateWidgetState(current, {
-                        data: queue.savedData,
-                        loading: false,
-                        waitForData: false,
-                    });
+                    showSavedData({ loading: false, waitForData: false });
 
                     if (queue.fetchData) {
                         get().fetchWidgetData(current.__id);
@@ -119,8 +134,7 @@ const useWidgetStore = create((set, get) => {
                     }
 
                     console.error('Error updating widget:', error);
-                    get().updateWidgetState(current, {
-                        data: queue.savedData,
+                    showSavedData({
                         loading: false,
                         waitForData: false,
                         error: {
@@ -175,6 +189,7 @@ const useWidgetStore = create((set, get) => {
                 data: { ...originalWidget.data, id: null }, // Reset server ID
                 loading: true,
                 waitForData: true, // Prevent fetching until saved
+                chartData: null, // The saved widget can have another chart type, if it was changed somewhere else
             };
 
             set((state) => { return { widgets: [...state.widgets, newWidget] }; });

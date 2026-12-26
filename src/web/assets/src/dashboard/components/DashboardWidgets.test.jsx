@@ -14,9 +14,7 @@ vi.mock('@dashboard/components/widgets/WidgetHeader', () => ({ WidgetHeader: () 
 vi.mock('@dashboard/components/widgets/WidgetLoading', () => ({ WidgetLoading: () => null }));
 vi.mock('@dashboard/components/widgets/WidgetError', () => ({ WidgetError: () => null }));
 vi.mock('@dashboard/components/widgets/WidgetEmpty', () => ({ WidgetEmpty: () => null }));
-vi.mock('@utils/widgets', async() => {
-    const { Widget } = await import('@dashboard/components/widgets/Widget');
-
+vi.mock('@utils/widgets', () => {
     // Stands in for a chart widget: renderContent is where a chart rebuilds its data and redraws.
     const CountingWidget = (props) => {
         const renderContent = () => {
@@ -33,6 +31,7 @@ vi.mock('@utils/widgets', async() => {
 import { createRoot } from 'react-dom/client';
 
 import { DashboardWidgets } from './DashboardWidgets.jsx';
+import { Widget } from '@dashboard/components/widgets/Widget';
 import useAppStore from '@dashboard/hooks/useAppStore';
 import useWidgetStore from '@dashboard/hooks/useWidgetStore';
 

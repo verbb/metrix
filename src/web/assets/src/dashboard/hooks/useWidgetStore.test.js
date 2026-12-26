@@ -55,6 +55,23 @@ describe('useWidgetStore duplicate lifecycle', () => {
         expect(duplicate.waitForData).toBe(false);
     });
 
+    it('does not put the original figures on a duplicate, which can have another chart type', async() => {
+        const original = { __id: 'original', data: { id: 10, type: 'Realtime' }, chartData: { rows: [[5]] } };
+        useWidgetStore.setState({ widgets: [original] });
+        // The type was changed somewhere else since this page got the widget.
+        postMock.mockResolvedValue({ data: { id: 11, type: 'Line' } });
+        getMock.mockResolvedValue({ data: { rows: [['2026-11-26', 120]] } });
+        const seen = [];
+        const unsubscribe = useWidgetStore.subscribe(({ widgets: [, duplicate] }) => seen.push([duplicate.data.type, duplicate.chartData]));
+
+        await useWidgetStore.getState().duplicateWidget(original);
+        unsubscribe();
+
+        expect(seen.at(0)).toEqual(['Realtime', null]);
+        expect(seen.filter(([type, chartData]) => type === 'Line' && chartData).at(-1)[1]).toEqual({ rows: [['2026-11-26', 120]] });
+        expect(seen.some(([, chartData]) => chartData === original.chartData)).toBe(false);
+    });
+
     it.each([false, true])('removes a failed duplicate placeholder without disturbing another view (%s)', async(navigate) => {
         const original = { __id: 'original', data: { id: 10 } };
         useWidgetStore.setState({ widgets: [original] });
@@ -152,6 +169,62 @@ describe('useWidgetStore duplicate lifecycle', () => {
         expect(current.data).toMatchObject({ width: 3, period: 'new' });
         expect(current.chartData).toEqual({ total: 42 });
         expect(current.waitForData).toBe(false);
+    });
+
+    it.each([
+        ['metric', { metric: 'visitors' }, { rows: [['/', 4321]] }],
+        ['chart type', { type: 'verbb\\metrix\\widgets\\Counter' }, null],
+    ])('loads the figures again when a width save returns a %s changed somewhere else', async(_label, change, chartDataWhileLoading) => {
+        Craft.Metrix = { Config: { getRegisteredWidget: () => null } };
+        const data = { id: 10, type: 'verbb\\metrix\\widgets\\Table', metric: 'pageviews', width: '1' };
+        const original = { __id: 'original', data, chartData: { rows: [['/', 4321]] } };
+        useWidgetStore.setState({ widgets: [original] });
+        postMock.mockResolvedValue({ data: { ...data, ...change, width: '2' } });
+        let answer;
+        getMock.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));
+
+        await useWidgetStore.getState().updateWidget(original, { width: 2 }, false);
+
+        let current = useWidgetStore.getState().widgets[0];
+        expect(current.data).toEqual({ ...data, ...change, width: '2' });
+        expect(current.loading).toBe(true);
+        expect(current.chartData).toEqual(chartDataWhileLoading);
+
+        answer({ data: { rows: [[12]] } });
+        await vi.waitFor(() => expect(useWidgetStore.getState().widgets[0].loading).toBe(false));
+        current = useWidgetStore.getState().widgets[0];
+        expect(current.chartData).toEqual({ rows: [[12]] });
+        expect(getMock).toHaveBeenCalledOnce();
+    });
+
+    it('clears the figures of another chart type when a later width save fails', async() => {
+        Craft.Metrix = { Config: { getRegisteredWidget: () => null } };
+        const data = { id: 10, type: 'verbb\\metrix\\widgets\\Realtime', width: '1' };
+        const original = { __id: 'original', data, chartData: { rows: [[5]] } };
+        useWidgetStore.setState({ widgets: [original] });
+        // The first save returns the type chosen somewhere else, and the second takes over before it's shown.
+        postMock.mockResolvedValueOnce({ data: { ...data, type: 'verbb\\metrix\\widgets\\Line', width: '2' } }).mockRejectedValueOnce(new Error('offline'));
+        const { updateWidget } = useWidgetStore.getState();
+
+        await Promise.all([2, 3].map((width) => updateWidget(original, { width }, false)));
+
+        const current = useWidgetStore.getState().widgets[0];
+        expect(current.data).toMatchObject({ type: 'verbb\\metrix\\widgets\\Line', width: '2' });
+        expect(current.component.meta.name).toBe('Line');
+        expect(current.chartData).toBeNull();
+        expect(current.error.message).toBe('Failed to update widget. Please try again.');
+    });
+
+    it('sends no data request when a width save only changes the width', async() => {
+        const data = { id: 10, type: 'Table', metric: 'pageviews', width: '1' };
+        const original = { __id: 'original', data, chartData: { rows: [['/', 4321]] } };
+        useWidgetStore.setState({ widgets: [original] });
+        postMock.mockResolvedValue({ data: { ...data, width: '2' } });
+
+        await useWidgetStore.getState().updateWidget(original, { width: 2 }, false);
+
+        expect(useWidgetStore.getState().widgets[0].chartData).toBe(original.chartData);
+        expect(getMock).not.toHaveBeenCalled();
     });
 
     it('restores widget order when persistence fails', async() => {
