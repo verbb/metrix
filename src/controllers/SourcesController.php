@@ -14,6 +14,7 @@ use craft\helpers\ArrayHelper;
 use craft\helpers\Json;
 use craft\web\Controller;
 
+use yii\db\Exception as DbException;
 use yii\web\BadRequestHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
@@ -307,7 +308,22 @@ class SourcesController extends Controller
             ]);
         }
 
-        return $this->asJson($source->getSourceSettings($setting, false));
+        try {
+            return $this->asJson($source->getSourceSettings($setting, false));
+        } catch (DbException $e) {
+            // The options are saved as well. That failing isn't something the provider said, so leave it to Craft.
+            throw $e;
+        } catch (Exception $e) {
+            // The message can hold the provider's whole answer, so only people who can use Connect are shown it here.
+            if (!Craft::$app->getUser()->checkPermission(Metrix::MANAGE_SOURCE_CREDENTIALS_PERMISSION)) {
+                throw $e;
+            }
+
+            // Craft hides the message of an exception it handles itself unless Dev Mode is on.
+            return $this->asJson([
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     public function actionCheckConnection(): Response
