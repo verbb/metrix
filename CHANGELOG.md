@@ -59,6 +59,7 @@
 - Fixed a PHP error when connecting a Matomo source that has no API URL.
 - Fixed source settings not showing a warning when they’re overridden in `config/metrix.php`.
 - Fixed new sources saying their credentials are already configured, and not saying why they can’t be enabled, for users who can’t manage source credentials.
+- Fixed the dashboard crashing when a widget’s chart type is changed while its data is still loading, and for an empty view with a handle such as `map`.
 - Fixed an error showing over an empty dashboard when double-clicking a preset.
 - Fixed the date range picker in a widget’s header being blank when the widget’s period has been turned off in **Enabled Periods**.
 - Fixed Table widgets with long names running over the widget below and covering their page buttons on small screens.

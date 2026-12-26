@@ -5,6 +5,7 @@ import { AddWidgetsMenu } from '@dashboard/components/AddWidgetsMenu';
 import useAppStore from '@dashboard/hooks/useAppStore';
 
 import { getErrorMessage } from '@utils';
+import { getOwn } from '@utils/getOwn';
 
 const cpUrl = (path) => {
     return typeof Craft.getCpUrl === 'function' ? Craft.getCpUrl(path) : Craft.getUrl(path);
@@ -76,7 +77,7 @@ export const DashboardEmptyState = ({
     // Widgets whose type is turned off or no longer installed are hidden, but they're still in the view and come back
     // once the type is available. Presets can only be applied to a view with no widgets, so explain the empty view
     // instead of offering them.
-    const hiddenTypes = hiddenWidgetTypes?.[currentView] ?? [];
+    const hiddenTypes = getOwn(hiddenWidgetTypes, currentView) ?? [];
 
     if (hiddenTypes.length) {
         return (

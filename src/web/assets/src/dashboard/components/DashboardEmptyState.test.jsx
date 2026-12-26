@@ -60,3 +60,10 @@ it('explains hidden widgets to someone who can’t change the view, with no acti
     expect(html).not.toContain('<button');
     expect(html).not.toContain('Add widgets menu');
 });
+
+// PHP sends an empty list when no view has a hidden widget, and `constructor` is on every object.
+it.each([['map', []], ['filter', []], ['constructor', { other: ['Realtime'] }]])('offers presets for an empty view with the handle %s', (handle, hiddenWidgetTypes) => {
+    state.current = { ...state.current, currentView: handle, hiddenWidgetTypes };
+
+    expect(renderEmptyView()).toContain('No widgets yet');
+});

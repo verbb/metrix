@@ -2,13 +2,15 @@
  * Side effects when widget settings fields change (source/type clears, label sync).
  */
 
+import { getOwn } from './getOwn.js';
+
 const getFieldOptions = (fieldName, field, values, { metrics, dimensions }) => {
     if (fieldName === 'metric') {
-        return metrics[values.source] || field?.defaultOptions || field?.options || [];
+        return getOwn(metrics, values.source) || field?.defaultOptions || field?.options || [];
     }
 
     if (fieldName === 'dimension') {
-        return dimensions[values.source] || field?.defaultOptions || field?.options || [];
+        return getOwn(dimensions, values.source) || field?.defaultOptions || field?.options || [];
     }
 
     return field?.defaultOptions || field?.options || [];

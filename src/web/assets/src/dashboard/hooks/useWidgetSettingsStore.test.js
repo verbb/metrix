@@ -1,6 +1,8 @@
 import { expect, it, vi } from 'vitest';
 
-vi.mock('@utils', () => ({ api: { get: vi.fn() } }));
+const get = vi.hoisted(() => vi.fn());
+
+vi.mock('@utils', () => ({ api: { get } }));
 
 import useAppStore from './useAppStore';
 import useWidgetSettingsStore from './useWidgetSettingsStore';
@@ -43,4 +45,13 @@ it('keeps every chart type for a missing source, whose capabilities are unknown'
 
     expect(values('gone')).toContain(REALTIME);
     expect(values('umami')).not.toContain(REALTIME);
+});
+
+it.each(['fetchMetrics', 'fetchDimensions'])('%s loads the options of a source called constructor once', async(method) => {
+    const options = [{ label: 'Visitors', value: 'visitors' }];
+    get.mockReset().mockResolvedValue({ data: options });
+
+    expect(await useWidgetSettingsStore.getState()[method]('constructor')).toEqual(options);
+    expect(await useWidgetSettingsStore.getState()[method]('constructor')).toEqual(options);
+    expect(get).toHaveBeenCalledOnce();
 });

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { api } from '@utils';
 
+import { getOwn } from '@utils/getOwn';
 import { zustandHmrFix } from '@utils/store';
 import useAppStore from '@dashboard/hooks/useAppStore';
 
@@ -108,7 +109,7 @@ const useWidgetSettingsStore = create((set, get) => {
 
         // Fetch metrics for a given source
         fetchMetrics: async(source) => {
-            if (get().metricsLoaded[source]) {
+            if (getOwn(get().metricsLoaded, source)) {
                 return get().metrics[source] || [];
             }
 
@@ -126,7 +127,7 @@ const useWidgetSettingsStore = create((set, get) => {
 
         // Fetch dimensions for a given source
         fetchDimensions: async(source) => {
-            if (get().dimensionsLoaded[source]) {
+            if (getOwn(get().dimensionsLoaded, source)) {
                 return get().dimensions[source] || [];
             }
 
