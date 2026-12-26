@@ -1,4 +1,6 @@
-import { useState, useCallback } from 'react';
+import {
+    useState, useCallback, useEffect, useRef,
+} from 'react';
 
 import { WIDGET_ICONS } from '@icons/widgetIcons';
 
@@ -14,8 +16,49 @@ import { getValueDirection } from '@utils/direction';
 
 const BASE_MAX_ITEMS = WIDGET_HEIGHT - 5;
 
+/**
+ * The rows of one page. The widget's height is fixed, so names that wrap can need more room than there is. The rows then
+ * scroll, which keeps the page buttons in the widget. They only get a tab stop while they scroll, for the arrow keys, and
+ * the table's label so a screen reader can name it.
+ */
+const TableRows = ({ label, children }) => {
+    const containerRef = useRef(null);
+    const contentRef = useRef(null);
+    const [isScrollable, setIsScrollable] = useState(false);
+
+    useEffect(() => {
+        const measure = () => {
+            const { scrollHeight, clientHeight } = containerRef.current;
+            setIsScrollable(scrollHeight > clientHeight);
+        };
+
+        measure();
+
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+        observer?.observe(containerRef.current);
+        observer?.observe(contentRef.current);
+
+        return () => observer?.disconnect();
+    }, []);
+
+    return (
+        <div
+            ref={containerRef}
+            role="rowgroup"
+            aria-label={isScrollable ? label : undefined}
+            tabIndex={isScrollable ? 0 : undefined}
+            className="flex-1 min-h-0 overflow-y-auto"
+        >
+            <div ref={contentRef} className="flex-grow flex flex-col gap-1 overflow-hidden">
+                {children}
+            </div>
+        </div>
+    );
+};
+
 export const TableWidget = (props) => {
     const { widget } = props;
+    const tableLabel = widget.data?.displayTitle || widget.data?.metricLabel || Craft.t('metrix', 'Analytics report');
 
     const [currentPage, setCurrentPage] = useState(0);
     const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
@@ -140,8 +183,8 @@ export const TableWidget = (props) => {
             <div className="h-full flex flex-col">
                 <div
                     role="table"
-                    aria-label={widget.data?.displayTitle || widget.data?.metricLabel || Craft.t('metrix', 'Analytics report')}
-                    className="flex flex-1 flex-col"
+                    aria-label={tableLabel}
+                    className="flex flex-1 flex-col min-h-0"
                 >
                     <div role="rowgroup" className="my-2">
                         <div role="row" className="pt-3 w-full font-medium text-xs tracking-wide text-gray-550 flex items-center">
@@ -164,11 +207,10 @@ export const TableWidget = (props) => {
                         </div>
                     </div>
 
-                    <div role="rowgroup" className="flex-1 h-full">
-                        <div className="flex-grow flex flex-col gap-1 overflow-hidden">
-                            {getPaginatedRows().map(renderRow)}
-                        </div>
-                    </div>
+                    {/* The key starts a new page or sort order at its first row. */}
+                    <TableRows key={`${safePage}-${sortConfig.key}-${sortConfig.direction}`} label={tableLabel}>
+                        {getPaginatedRows().map(renderRow)}
+                    </TableRows>
                 </div>
 
                 {hasPagination && (
