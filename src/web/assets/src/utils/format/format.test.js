@@ -17,6 +17,15 @@ describe('dashboard value formatting', () => {
         expect(numberLongFormat(1_234_567)).toBe('1,234,567');
     });
 
+    it('abbreviates trillions like the steps below them', () => {
+        expect(numberShortFormat(999_000_000_000)).toBe('999B');
+        expect(numberShortFormat(1_000_000_000_000)).toBe('1T');
+        expect(numberShortFormat(1_234_567_890_123)).toBe('1.2T');
+        expect(numberShortFormat(123_456_789_012_345)).toBe('123T');
+        expect(numberShortFormat(1_234_000_000_000_000)).toBe('1234T');
+        expect(moneyShortFormat(1_234_567_890_123)).toBe('1.2T');
+    });
+
     it('formats numeric money values in abbreviated form, including zero', () => {
         expect(moneyShortFormat(1_250)).toBe('1.2k');
         expect(moneyShortFormat(0)).toBe('0');
