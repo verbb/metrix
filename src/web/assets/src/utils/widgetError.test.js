@@ -41,4 +41,18 @@ describe('widget fetch errors', () => {
 
         expect(getWidgetFetchFaceMessage({ response: { status: 400, data: { message } } }, { retrying: true })).toBe(message);
     });
+
+    it.each([
+        ['translated', 'Diese Quelle muss neu verbunden werden.'],
+        ['reworded', 'The connection to Google has expired. Ask the web team to connect it again.'],
+    ])('keeps a %s reconnect message the server has marked', (_label, message) => {
+        const error = { response: { status: 400, data: { message, reconnect: true } } };
+
+        expect(getWidgetFetchFaceMessage(error)).toBe(message);
+        expect(getWidgetFetchFaceMessage(error, { retrying: true })).toBe(message);
+    });
+
+    it('keeps other provider errors behind Details', () => {
+        expect(getWidgetFetchFaceMessage({ response: { status: 400, data: { message: 'Zugriff verweigert' } } })).toBe('Failed to fetch widget data. Please try again.');
+    });
 });

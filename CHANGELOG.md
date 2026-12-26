@@ -26,6 +26,7 @@
 - Fixed Pirsch Line and Bar widgets for average visit duration showing every hour as zero for Today and Yesterday. They now show a message that Pirsch doesn’t report it by hour.
 - Fixed Pirsch Line and Bar widgets showing zeros for the second day of a custom hourly period that covers more than one date, such as the last 24 hours. These charts can cover up to seven days.
 - Fixed Cloudflare Counter, Line and Bar widgets failing for Last 12 Months and Year to Date when the previous period is older than Cloudflare keeps. They now show the current period without a comparison.
+- Fixed Google Analytics widgets only asking to reconnect on the first load after a connection expired, and not asking at all when the message is translated.
 - Fixed Google Analytics widgets failing with custom periods that have no date range, such as one that extends All Time.
 - Fixed the previous-period line on Google Analytics Line widgets for Today breaking into separate pieces after the current hour.
 - Fixed Google Analytics chart values being returned as text instead of numbers by `metrix_query` with `"series": true`.

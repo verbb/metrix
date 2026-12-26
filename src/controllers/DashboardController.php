@@ -276,8 +276,10 @@ class DashboardController extends Controller
 
             // A provider that can't be reached, or that answers with a rate limit or its own server error, usually
             // recovers without anyone changing a setting. Say so, and Realtime widgets keep polling instead of stopping.
+            // A lost connection is marked too, because its message is translated and the dashboard can't tell from the text.
             return $this->asFailure(Source::formatDashboardExceptionMessage($e), array_filter([
                 'retryable' => $this->_isTemporaryProviderFailure($e),
+                'reconnect' => Source::isOAuthReconnectFailure($e),
             ]));
         }
     }

@@ -73,7 +73,12 @@ export function getWidgetFetchFaceMessage(error, { retrying = false } = {}) {
         || getErrorMessage(error)?.text
         || '';
 
-    if (typeof serverMessage === 'string' && serverMessage.includes('needs to be reconnected')) {
+    // The server translates its reconnect message, so it marks the response instead of leaving the text to be matched. A
+    // custom source can still send the English message without the mark.
+    const reconnect = error?.response?.data?.reconnect === true
+        || (typeof serverMessage === 'string' && serverMessage.includes('needs to be reconnected'));
+
+    if (reconnect && serverMessage) {
         return serverMessage;
     }
 
