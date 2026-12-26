@@ -7,7 +7,9 @@ use craft\helpers\Json;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\RequestOptions;
+use Psr\Http\Message\ResponseInterface;
 
+use Exception;
 use Throwable;
 
 abstract class CredentialsSource extends Source implements CredentialSourceInterface
@@ -115,9 +117,34 @@ abstract class CredentialsSource extends Source implements CredentialSourceInter
             $options[RequestOptions::PROXY] = null;
             $response = $client->request($method, $url, $options);
 
+            // Guzzle only throws from 400 up. A redirect can have no body, which would otherwise pass for a working
+            // connection with no traffic.
+            if ($response->getStatusCode() >= 300 && $response->getStatusCode() < 400) {
+                throw new Exception($this->_redirectMessage($response));
+            }
+
             return Json::decode($response->getBody()->getContents(), true);
         } catch (Throwable $e) {
             throw $e;
         }
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _redirectMessage(ResponseInterface $response): string
+    {
+        // The address is enough to fix the source's URL. The query could repeat a credential from the request.
+        $location = self::redactUri((string)preg_replace('/[?#].*$/s', '', $response->getHeaderLine('Location')));
+
+        $message = $location === ''
+            ? Craft::t('metrix', 'The provider redirected this request, and Metrix doesn’t follow redirects.')
+            : Craft::t('metrix', 'The provider redirected this request to {url}, and Metrix doesn’t follow redirects.', ['url' => $location]);
+
+        // Most providers have a fixed address, so there's no URL to check in their settings.
+        return $this->getEndpointAttributes()
+            ? $message . ' ' . Craft::t('metrix', 'Check the URL in the source’s settings.')
+            : $message;
     }
 }
