@@ -12,6 +12,7 @@
 - Fixed a low-severity vulnerability that could be exploited by users with permission to manage source credentials.
 - Fixed a low-severity information disclosure vulnerability that could be exploited by users with permission to manage source credentials.
 - Fixed Matomo Unique Visitors counters failing for Today, Yesterday, Last Week and Last Month.
+- Fixed Cloudflare Counter, Line and Bar widgets failing for Last 12 Months and Year to Date when the previous period is older than Cloudflare keeps. They now show the current period without a comparison.
 
 ## 2.4.0 - 2026-12-19
 

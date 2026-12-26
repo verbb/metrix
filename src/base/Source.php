@@ -372,6 +372,14 @@ abstract class Source extends SavableComponent implements SourceInterface
     }
 
     /**
+     * Whether the provider refused a request because it no longer keeps data that old.
+     */
+    public function isRetentionFailure(Throwable $exception): bool
+    {
+        return false;
+    }
+
+    /**
      * @inheritdoc
      */
     public function applyAnalyticsScope(array &$request, AnalyticsScope $scope): void

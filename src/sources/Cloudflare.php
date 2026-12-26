@@ -16,6 +16,7 @@ use Exception;
 use Throwable;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\RequestException;
 
 class Cloudflare extends CredentialsSource
 {
@@ -234,12 +235,33 @@ class Cloudflare extends CredentialsSource
         return $data;
     }
 
+    // Cloudflare refuses the whole query when any of its range is too old, as an HTTP 400 or a GraphQL error. Any other
+    // error in the same answer still has to show, so every one must be that refusal.
+    public function isRetentionFailure(Throwable $exception): bool
+    {
+        $errors = [];
+
+        for ($e = $exception; $e && !$errors; $e = $e->getPrevious()) {
+            $answer = $e instanceof RequestException ? (string)$e->getResponse()?->getBody() : $e->getMessage();
+            $answer = Json::decodeIfJson($answer);
+            $errors = is_array($answer) ? (array)($answer['errors'] ?? []) : [];
+        }
+
+        foreach ($errors as $error) {
+            if (!str_contains((string)($error['message'] ?? ''), 'cannot request data older than')) {
+                return false;
+            }
+        }
+
+        return $errors !== [];
+    }
+
     public function request(string $method, string $url, array $options = []): mixed
     {
         $response = parent::request($method, $url, $options);
 
         if (!empty($response['errors']) || ($response['success'] ?? true) === false) {
-            throw new Exception(Craft::t('metrix', 'Cloudflare could not provide the requested data. Check your token permissions and selected date range.'));
+            throw new Exception(Craft::t('metrix', 'Cloudflare could not provide the requested data. Check your token permissions and selected date range.'), 0, new Exception(Json::encode(['errors' => $response['errors'] ?? []])));
         }
 
         return $response;

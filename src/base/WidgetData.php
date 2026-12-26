@@ -11,6 +11,7 @@ use craft\base\Model;
 use yii\caching\TagDependency;
 
 use Exception;
+use Throwable;
 
 class WidgetData extends Model implements WidgetDataInterface
 {
@@ -299,6 +300,22 @@ class WidgetData extends Model implements WidgetDataInterface
         }
 
         return $default;
+    }
+
+    /**
+     * Returns null when the provider no longer keeps the previous period, so the widget can still show the current one.
+     */
+    protected function fetchPreviousData(WidgetDataInterface $previousWidgetData): ?array
+    {
+        try {
+            return $this->source->fetchData($previousWidgetData);
+        } catch (Throwable $e) {
+            if ($this->source instanceof Source && $this->source->isRetentionFailure($e)) {
+                return null;
+            }
+
+            throw $e;
+        }
     }
 
     protected function formatData(array $rawData): array

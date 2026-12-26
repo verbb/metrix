@@ -52,10 +52,14 @@ class CounterData extends WidgetData
 
             $previousData = $previousWidgetData->remember(
                 'previous',
-                fn() => $this->source->fetchData($previousWidgetData),
+                fn() => $this->fetchPreviousData($previousWidgetData),
             );
         } finally {
             $this->period::$currentDateRange = $originalRange;
+        }
+
+        if ($previousData === null) {
+            return null;
         }
 
         $previousValue = array_sum($previousData);

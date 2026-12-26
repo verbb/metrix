@@ -54,8 +54,9 @@ class PlotData extends WidgetData
             ],
         ];
 
-        if ($this->period::previousDisplayName()) {
-            $previousRawData = $this->_fetchPreviousPeriodData();
+        $previousRawData = $this->period::previousDisplayName() ? $this->_fetchPreviousPeriodData() : null;
+
+        if ($previousRawData !== null) {
             $previousPeriodRange = $this->period::getPreviousDateRange();
             $previousDimensions = $this->period::withDateRange(
                 $previousPeriodRange,
@@ -107,7 +108,7 @@ class PlotData extends WidgetData
     /**
      * Cached previous-period fetch — mirrors CounterData but returns the raw keyed map.
      */
-    private function _fetchPreviousPeriodData(): array
+    private function _fetchPreviousPeriodData(): ?array
     {
         $previousPeriodRange = $this->period::getPreviousDateRange();
         // Retain the view scope and cache policy when comparing the same audience.
@@ -117,7 +118,7 @@ class PlotData extends WidgetData
             $previousPeriodRange,
             fn() => $previousWidgetData->remember(
                 'previous',
-                fn() => $this->source->fetchData($previousWidgetData),
+                fn() => $this->fetchPreviousData($previousWidgetData),
             ),
         );
     }
