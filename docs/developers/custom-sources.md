@@ -16,6 +16,7 @@ use Craft;
 use verbb\metrix\base\OAuthSource;
 use verbb\metrix\base\Period;
 use verbb\metrix\base\WidgetDataInterface;
+use verbb\metrix\helpers\SourceSecurity;
 
 use verbb\auth\providers\Generic as GenericProvider;
 
@@ -71,9 +72,7 @@ class MySourceProvider extends OAuthSource
 
     public function getSettingsHtml(): ?string
     {
-        return Craft::$app->getView()->renderTemplate('my-module/my-source/settings', [
-            'source' => $this,
-        ]);
+        return Craft::$app->getView()->renderTemplate('my-module/my-source/settings', SourceSecurity::settingsTemplateVariables($this));
     }
 
     public function supportsPartialDayRanges(): bool
@@ -152,6 +151,43 @@ Replace the URLs and scopes in `getOAuthProviderConfig()` with those from your p
 
 Create `modules/sitemodule/templates/my-source/settings.twig` for the Source-specific settings returned by `getSettingsHtml()`, and register `modules/sitemodule/templates` as the control panel template root for `my-module`. Craft's [template root documentation](https://craftcms.com/docs/5.x/extend/template-roots.html) explains how.
 
+`SourceSecurity::settingsTemplateVariables()` gives the template a `source` variable with your Source's settings. It leaves out credentials the user isn't allowed to see, and any that are written in `config/metrix.php`.
+
+Metrix doesn't add any fields to this template for you. An OAuth Source can't be turned on without a Client ID and Client Secret, so the template needs fields named `clientId` and `clientSecret`. Show the Redirect URI as well, because you need it when you register your app with the provider. This `settings.twig` has all three:
+
+```twig
+{% import '_includes/forms' as forms %}
+
+{{ forms.textField({
+    readonly: true,
+    label: 'Redirect URI',
+    instructions: 'Use this URI when setting up your app.',
+    value: source.getRedirectUri(),
+}) }}
+
+{% if currentUser.can('metrix-sources:credentials') %}
+    {{ forms.autosuggestField({
+        label: 'Client ID',
+        name: 'clientId',
+        required: true,
+        suggestEnvVars: true,
+        value: source.clientId,
+        errors: source.getErrors('clientId'),
+    }) }}
+
+    {{ forms.autosuggestField({
+        label: 'Client Secret',
+        name: 'clientSecret',
+        required: true,
+        suggestEnvVars: true,
+        value: source.clientSecret,
+        errors: source.getErrors('clientSecret'),
+    }) }}
+{% endif %}
+```
+
+The permission check hides both credentials from anyone without [**Manage source credentials and connections**](../feature-tour/permissions.md). Add a field for each setting of your own below them, using the setting's property name as the field's `name`. After you save the Source with both values, use **Connect** to authorise it with the provider.
+
 Metrix OAuth source providers use [Auth](https://github.com/verbb/auth), which is built on [league/oauth2-client](https://github.com/thephpleague/oauth2-client). `getOAuthProviderClass()` must return an Auth provider. If Auth includes one for your service, return that class instead of the generic provider. You can also return your own league/oauth2-client provider class, as long as it uses `verbb\auth\base\ProviderTrait`.
 
 ### Credentials Sources
@@ -163,6 +199,7 @@ use Craft;
 use verbb\metrix\base\CredentialsSource;
 use verbb\metrix\base\Period;
 use verbb\metrix\base\WidgetDataInterface;
+use verbb\metrix\helpers\SourceSecurity;
 
 use craft\helpers\App;
 
@@ -203,9 +240,7 @@ class MySourceProvider extends CredentialsSource
 
     public function getSettingsHtml(): ?string
     {
-        return Craft::$app->getView()->renderTemplate('my-module/my-source/settings', [
-            'source' => $this,
-        ]);
+        return Craft::$app->getView()->renderTemplate('my-module/my-source/settings', SourceSecurity::settingsTemplateVariables($this));
     }
 
     public function supportsPartialDayRanges(): bool
