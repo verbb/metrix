@@ -19,6 +19,8 @@ use verbb\metrix\base\WidgetDataInterface;
 
 use verbb\auth\providers\Generic as GenericProvider;
 
+use DateTime;
+
 class MySourceProvider extends OAuthSource
 {
     // Static Methods
@@ -74,6 +76,12 @@ class MySourceProvider extends OAuthSource
         ]);
     }
 
+    public function supportsPartialDayRanges(): bool
+    {
+        // `fetchData()` only sends whole dates, so a Today counter can't compare with yesterday up to the same time.
+        return false;
+    }
+
     public function fetchAvailableMetrics(): array
     {
         return [
@@ -94,7 +102,11 @@ class MySourceProvider extends OAuthSource
 
     public function fetchData(WidgetDataInterface $widgetData): array
     {
-        $dateRange = $widgetData->period::getCurrentDateRange();
+        // All Time has no dates, so start before the provider's earliest data.
+        $dateRange = $widgetData->period::getCurrentDateRange() ?: [
+            'start' => new DateTime('1970-01-01'),
+            'end' => new DateTime(),
+        ];
 
         $response = $this->request('POST', 'data', [
             'json' => [
@@ -154,6 +166,7 @@ use verbb\metrix\base\WidgetDataInterface;
 
 use craft\helpers\App;
 
+use DateTime;
 use Throwable;
 
 use GuzzleHttp\Client;
@@ -195,6 +208,12 @@ class MySourceProvider extends CredentialsSource
         ]);
     }
 
+    public function supportsPartialDayRanges(): bool
+    {
+        // `fetchData()` only sends whole dates, so a Today counter can't compare with yesterday up to the same time.
+        return false;
+    }
+
     public function fetchAvailableMetrics(): array
     {
         return [
@@ -215,7 +234,11 @@ class MySourceProvider extends CredentialsSource
 
     public function fetchData(WidgetDataInterface $widgetData): array
     {
-        $dateRange = $widgetData->period::getCurrentDateRange();
+        // All Time has no dates, so start before the provider's earliest data.
+        $dateRange = $widgetData->period::getCurrentDateRange() ?: [
+            'start' => new DateTime('1970-01-01'),
+            'end' => new DateTime(),
+        ];
 
         $response = $this->request('POST', 'data', [
             'json' => [
@@ -345,6 +368,8 @@ Returns whether the saved credentials work. Make a lightweight request to the pr
 **Arguments:** `WidgetDataInterface $widgetData`
 
 Returns the values for a widget. `$widgetData` holds the widget’s `metric`, `dimension` and `period`. For a dated chart, return values keyed by the bucket keys the period generates.
+
+The period’s `getCurrentDateRange()` returns the `start` and `end` dates to ask for. It returns an empty array for **All Time**, so choose a start date your provider accepts, as the examples above do.
 :::
 
 ::: reference
