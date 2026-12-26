@@ -57,6 +57,7 @@
 - Fixed a PHP error when connecting a Matomo source that has no API URL.
 - Fixed source settings not showing a warning when they’re overridden in `config/metrix.php`.
 - Fixed new sources saying their credentials are already configured, and not saying why they can’t be enabled, for users who can’t manage source credentials.
+- Fixed Counter widgets showing the plus or minus sign of a change at the wrong end for users with a right-to-left control panel language.
 - Fixed saving a preset erasing a widget’s custom period when the module or plugin that adds the period isn’t available.
 - Fixed deleting or reordering a preset that isn’t in project config. Deleting one reported success without removing it, and reordering failed with an error.
 - Fixed new widgets starting as a Bar chart with no width, and the Widgets settings page failing to open in dev mode, when `defaultWidgetConfig` is empty or only partly set in `config/metrix.php`.

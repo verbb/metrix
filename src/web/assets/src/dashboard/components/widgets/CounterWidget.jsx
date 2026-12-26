@@ -32,16 +32,20 @@ export const CounterWidget = (props) => {
 
                 {prevChartCol && (
                     <div className="text-gray-550 text-base">
-                        <span className={cn(
-                            'font-medium',
-                            prevChartData > 0 && 'text-green-500',
-                            prevChartData < 0 && 'text-red-500',
-                            prevChartData === 0 && 'text-gray-500',
-                        )}>
+                        {/* A leading sign has no direction of its own, so in an RTL panel it would move to the other end. */}
+                        <span
+                            dir="ltr"
+                            className={cn(
+                                'font-medium',
+                                prevChartData > 0 && 'text-green-500',
+                                prevChartData < 0 && 'text-red-500',
+                                prevChartData === 0 && 'text-gray-500',
+                            )}
+                        >
                             {format(prevChartData, preChartColFormat)}
                         </span>
 
-                        <span className="ml-1">{prevChartCol.label}</span>
+                        <span className="ms-1">{prevChartCol.label}</span>
                     </div>
                 )}
             </div>
