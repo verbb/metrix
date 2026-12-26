@@ -46,6 +46,8 @@ export const Dashboard = () => {
     const [errorPresets, setErrorPresets] = useState(null);
     const [isNewWidgetOpen, setIsNewWidgetOpen] = useState(false);
     const viewRequestId = useRef(0);
+    // A ref as well as the state above, because two quick clicks can both run before the state is rendered.
+    const applyingPreset = useRef(false);
 
     // Load currentView from query string on initial mount
     useEffect(() => {
@@ -62,6 +64,11 @@ export const Dashboard = () => {
     }, [viewOptions, setCurrentView]);
 
     const handleLoadPresets = async(preset) => {
+        if (applyingPreset.current) {
+            return;
+        }
+
+        applyingPreset.current = true;
         const requestId = ++viewRequestId.current;
         setLoadingPresets(true);
         setErrorPresets(null);
@@ -89,6 +96,7 @@ export const Dashboard = () => {
             });
         } finally {
             if (requestId === viewRequestId.current) {
+                applyingPreset.current = false;
                 setLoadingPresets(false);
             }
         }
@@ -103,6 +111,7 @@ export const Dashboard = () => {
         const requestId = ++viewRequestId.current;
         setCurrentView(view);
         setGlobalPeriod(null);
+        applyingPreset.current = false;
         setLoadingPresets(false);
         setErrorPresets(null);
 
