@@ -184,7 +184,8 @@ abstract class Source extends SavableComponent implements SourceInterface
     }
 
     /**
-     * Drop a dead OAuth token when Auth did not already (older Auth, or 401 without invalid_grant on refresh).
+     * Drop a dead OAuth token when Auth did not already, such as when a custom source finds out itself. Keep one that
+     * was connected after the request that failed.
      */
     private static function _disconnectOAuthAfterAuthFailure($source): void
     {
@@ -192,8 +193,9 @@ abstract class Source extends SavableComponent implements SourceInterface
             return;
         }
 
-        // Auth 2.0.45+ already deletes on invalid_grant; this is a no-op then.
-        if ($source->getToken()) {
+        $token = $source->getToken();
+
+        if ($token && !$source->isTokenFromNewConnection($token)) {
             Auth::getInstance()->getTokens()->deleteTokenByOwnerReference('metrix', (string)$source->id);
         }
 

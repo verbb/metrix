@@ -393,7 +393,10 @@ class GoogleAnalytics extends OAuthSource
                 }
             }, 24 * 3600) ?? [];
         } catch (Throwable $e) {
-            $this->_metadataFailures[$cacheKey] = ['exception' => $e, 'time' => time()];
+            // A source without a token sends no request, so check again each time in case it has been connected since.
+            if (!self::isOAuthReconnectFailure($e)) {
+                $this->_metadataFailures[$cacheKey] = ['exception' => $e, 'time' => time()];
+            }
 
             throw $e;
         }
