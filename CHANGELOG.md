@@ -71,6 +71,7 @@
 - Fixed Counter widgets showing the plus or minus sign of a change at the wrong end for users with a right-to-left control panel language.
 - Fixed some dashboard and preset editor text, such as “Refresh” and “Date range”, staying in English when a project translates it.
 - Fixed the preset editor opening an empty dialog for a widget whose type is turned off.
+- Fixed the preset editor not saying that a preset couldn’t be saved when saving from the Widgets tab.
 - Fixed saving a preset erasing a widget’s custom period when the module or plugin that adds the period isn’t available.
 - Fixed deleting or reordering a preset that isn’t in project config. Deleting one reported success without removing it, and reordering failed with an error.
 - Fixed new widgets starting as a Bar chart with no width, and the Widgets settings page failing to open in dev mode, when `defaultWidgetConfig` is empty or only partly set in `config/metrix.php`.

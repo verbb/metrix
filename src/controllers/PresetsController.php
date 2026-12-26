@@ -118,10 +118,8 @@ class PresetsController extends Controller
         $preset->setWidgets($widgets);
 
         if (!$presetsService->savePreset($preset)) {
-            // Validation errors are shown on the fields; avoid a redundant flash toast.
-            if (!$preset->hasErrors()) {
-                $this->setFailFlash(Craft::t('metrix', 'Couldn’t save preset.'));
-            }
+            // The field errors are on the Preset tab, so they can't be seen after saving from the Widgets tab.
+            $this->setFailFlash(Craft::t('metrix', 'Couldn’t save preset.'));
 
             // Send the preset back to the template
             Craft::$app->getUrlManager()->setRouteParams([

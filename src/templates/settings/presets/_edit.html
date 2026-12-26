@@ -33,7 +33,7 @@
 ] | filter %}
 
 {% set tabs = {
-    preset: { label: 'Preset' | t('metrix'), url: '#preset' },
+    preset: { label: 'Preset' | t('metrix'), url: '#preset', class: preset.hasErrors() ? 'error' },
     widgets: { label: 'Widgets' | t('metrix'), url: '#widgets' },
 } %}
 
