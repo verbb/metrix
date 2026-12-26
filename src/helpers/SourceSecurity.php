@@ -28,6 +28,7 @@ class SourceSecurity
                 ? self::_sourceWithoutResolvedConfigurationCredentials($source)
                 : self::redactedSource($source),
             'canManageSourceCredentials' => $canManageSourceCredentials,
+            'hasSavedCredentials' => self::hasSavedCredentials($source),
         ];
     }
 
@@ -40,6 +41,46 @@ class SourceSecurity
         return [
             'source' => self::_sourceWithoutResolvedConfigurationCredentials($source)->toArray(),
         ];
+    }
+
+    /**
+     * Whether any credentials are saved for a source, or set for it in `config/metrix.php`. The source can be a redacted
+     * copy, so this reads the saved one. It only says that credentials exist, never which ones or what they are.
+     */
+    public static function hasSavedCredentials(SourceInterface $source): bool
+    {
+        $savedSource = $source->id ? Metrix::$plugin->getSources()->getSourceById($source->id) : null;
+
+        if (!$savedSource instanceof CredentialSourceInterface || get_class($savedSource) !== get_class($source)) {
+            return false;
+        }
+
+        $settings = $savedSource->getSettings();
+
+        foreach ($savedSource->getCredentialAttributes() as $attribute) {
+            if (!self::_isEmptySubmission($settings[$attribute] ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether validation refused to enable a source because a protected setting is blank. The form doesn't show those
+     * settings, or their errors, to users who can't manage credentials.
+     */
+    public static function isMissingRequiredCredentials(SourceInterface $source): bool
+    {
+        $settings = $source->getSettings();
+
+        foreach (self::_protectedAttributes($source) as $attribute) {
+            if ($source->enabled && $source->hasErrors($attribute) && self::_isEmptySubmission($settings[$attribute] ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

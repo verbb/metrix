@@ -240,7 +240,14 @@ class SourcesController extends Controller
                 $responseSource->addErrors($sourceToSave->getErrors());
             }
 
-            return $this->asModelFailure($responseSource, Craft::t('metrix', 'Couldn’t save source.'), 'source', SourceSecurity::responseData($responseSource));
+            $message = Craft::t('metrix', 'Couldn’t save source.');
+
+            // The form has no credential fields for this user, so nothing on it would show what's missing.
+            if (!$canManageSourceCredentials && SourceSecurity::isMissingRequiredCredentials($sourceToSave)) {
+                $message = Craft::t('metrix', 'Couldn’t save source. Its credentials have to be added before it can be enabled. Turn Enabled off to save it without them.');
+            }
+
+            return $this->asModelFailure($responseSource, $message, 'source', SourceSecurity::responseData($responseSource));
         }
 
         $responseSource->id = $sourceToSave->id;
