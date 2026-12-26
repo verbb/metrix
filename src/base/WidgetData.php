@@ -221,9 +221,13 @@ class WidgetData extends Model implements WidgetDataInterface
      */
     public function remember(string $suffix, callable $callback, ?int $duration = null): mixed
     {
-        $duration ??= Metrix::$plugin->getSettings()->getCacheDuration();
+        // Related queries must honour the same cache policy as the main payload, including
+        // widgets that define not to be cachable.
+        if ($duration === null) {
+            $supportsCache = !$this->widget || $this->widget::supportsCache();
+            $duration = $supportsCache ? Metrix::$plugin->getSettings()->getCacheDuration() : 1;
+        }
 
-        // Related queries must honour the same cache policy as the main payload.
         if ($duration <= 1) {
             return $callback();
         }
