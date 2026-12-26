@@ -42,11 +42,14 @@ class SimpleAnalytics extends CredentialsSource
 
     public function __construct($config = [])
     {
-        // A new source starts on Craft's time zone, so Simple Analytics returns days and hours that line up with the
+        // A new source starts on the site's time zone, so Simple Analytics returns days and hours that line up with the
         // periods Metrix builds. A saved source keeps the time zone it stored, including the `UTC` default it was
         // created with.
         if (empty($config['id']) && !array_key_exists('timezone', $config)) {
-            $config['timezone'] = Craft::$app->getTimeZone();
+            // In the control panel, `Craft::$app->getTimeZone()` can be the signed-in user's own preference. The source
+            // is for everyone, so read the site's setting the way Craft does.
+            $timeZone = Craft::$app->getConfig()->getGeneral()->timezone ?? Craft::$app->getProjectConfig()->get('system.timeZone');
+            $config['timezone'] = App::parseEnv($timeZone) ?: Craft::$app->getTimeZone();
         }
 
         parent::__construct($config);
