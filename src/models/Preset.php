@@ -154,7 +154,7 @@ class Preset extends SavableComponent
             $missingSourceHandle = $this->_getMissingSourceHandle($widget);
 
             if ($missingSourceHandle) {
-                $widgets[] = array_merge($widget->getFrontEndData(), ['source' => $missingSourceHandle]);
+                $widgets[] = array_merge($this->_getFrontEndData($widget), ['source' => $missingSourceHandle]);
 
                 continue;
             }
@@ -169,7 +169,7 @@ class Preset extends SavableComponent
                 continue;
             }
 
-            $widgets[] = $widget->getFrontEndData();
+            $widgets[] = $this->_getFrontEndData($widget);
         }
 
         return $widgets;
@@ -216,6 +216,19 @@ class Preset extends SavableComponent
 
     // Private Methods
     // =========================================================================
+
+    private function _getFrontEndData(WidgetInterface $widget): array
+    {
+        $data = $widget->getFrontEndData();
+
+        // The editor posts back what it's given, so a period that isn't registered here, such as one from a module that's
+        // turned off, has to stay on the widget. Otherwise saving the preset would erase it.
+        if ($widget instanceof Widget && $widget->period && empty($data['period'])) {
+            $data['period'] = $widget->period;
+        }
+
+        return $data;
+    }
 
     private function _getMissingSourceHandle(WidgetInterface $widget): ?string
     {
