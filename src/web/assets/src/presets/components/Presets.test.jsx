@@ -2,7 +2,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-const state = vi.hoisted(() => ({ setWidgets: vi.fn() }));
+const state = vi.hoisted(() => ({ setWidgets: vi.fn(), handleRef: () => {} }));
 vi.mock('react', async(importOriginal) => ({
     ...await importOriginal(),
     useState: (value) => [value, state.setWidgets],
@@ -10,6 +10,10 @@ vi.mock('react', async(importOriginal) => ({
 }));
 vi.mock('@dnd-kit/core', () => ({
     DndContext: 'dnd-context', closestCenter: vi.fn(), useSensor: vi.fn(), useSensors: vi.fn(), PointerSensor: {}, KeyboardSensor: {},
+}));
+vi.mock('@dnd-kit/sortable', async(importOriginal) => ({
+    ...await importOriginal(),
+    useSortable: () => ({ attributes: {}, listeners: {}, setNodeRef: () => {}, setActivatorNodeRef: state.handleRef, transform: null }),
 }));
 vi.mock('@verbb/plugin-kit-react/components/Button', () => ({ Button: 'button' }));
 vi.mock('@verbb/plugin-kit-react/components/Dialog', () => ({ Dialog: 'dialog' }));
@@ -41,6 +45,19 @@ it('leaves preset widgets unchanged when a drag ends outside the list', () => {
     expect(state.setWidgets).not.toHaveBeenCalled();
 });
 
+// Without a registered handle, dnd-kit moves focus to the row's first button after a keyboard move.
+it('registers the drag handle of each row', () => {
+    const handles = [];
+    const findHandles = (node) => {
+        if (Array.isArray(node)) return node.forEach(findHandles);
+        if (!node?.props) return undefined;
+        if (node.props.dragHandleProps) return handles.push(node.props.dragHandleProps.ref);
+        return findHandles(typeof node.type === 'function' && node.props.widget ? node.type(node.props) : node.props.children);
+    };
+
+    findHandles(Presets({ widgets: [{ __id: 'first', data: {} }, { __id: 'second', data: {} }] }));
+    expect(handles).toEqual([state.handleRef, state.handleRef]);
+});
 
 it('renders an unavailable preset widget without discarding its saved data', () => {
     const widget = { __id: 'missing', component: null, data: {

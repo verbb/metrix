@@ -101,6 +101,7 @@ const DraggableWidgetRow = ({
         attributes,
         listeners,
         setNodeRef,
+        setActivatorNodeRef,
         transform,
         transition,
         isDragging,
@@ -125,7 +126,8 @@ const DraggableWidgetRow = ({
                 widget={widget}
                 handleWidthChange={handleWidthChange}
                 handleRemove={handleRemove}
-                dragHandleProps={{ ...attributes, ...listeners }}
+                // Without a registered handle, dnd-kit focuses the row's first button after a keyboard move.
+                dragHandleProps={{ ref: setActivatorNodeRef, ...attributes, ...listeners }}
             />
         </div>
     );

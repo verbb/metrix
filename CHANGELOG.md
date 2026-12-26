@@ -62,6 +62,7 @@
 - Fixed the date range picker in a widget’s header being blank when the widget’s period has been turned off in **Enabled Periods**.
 - Fixed Table widgets with long names running over the widget below and covering their page buttons on small screens.
 - Fixed the last rows of Layout settings, and the Save and Cancel buttons in the widget settings dialog, being out of reach in a short browser window.
+- Fixed keyboard focus moving to the width picker after reordering a widget in the dashboard’s layout settings and the preset editor.
 - Fixed Counter widgets showing the plus or minus sign of a change at the wrong end for users with a right-to-left control panel language.
 - Fixed some dashboard and preset editor text, such as “Refresh” and “Date range”, staying in English when a project translates it.
 - Fixed saving a preset erasing a widget’s custom period when the module or plugin that adds the period isn’t available.
