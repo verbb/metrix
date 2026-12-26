@@ -46,6 +46,7 @@
 - Fixed refreshing a source’s site, zone, account or property list showing “A server error occurred.” instead of the provider’s reason.
 - Fixed a PHP error when connecting a Matomo source that has no API URL.
 - Fixed source settings not showing a warning when they’re overridden in `config/metrix.php`.
+- Fixed new widgets starting as a Bar chart with no width, and the Widgets settings page failing to open in dev mode, when `defaultWidgetConfig` is empty or only partly set in `config/metrix.php`.
 
 ## 2.4.0 - 2026-12-19
 

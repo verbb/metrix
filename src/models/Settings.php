@@ -41,11 +41,7 @@ class Settings extends Model
     public function init(): void
     {
         if (!$this->defaultWidgetConfig) {
-            $this->defaultWidgetConfig = [
-                'type' => Line::class,
-                'inheritPeriod' => true,
-                'width' => 1,
-            ];
+            $this->defaultWidgetConfig = $this->getResolvedDefaultWidgetConfig();
         }
 
         parent::init();
@@ -222,9 +218,28 @@ class Settings extends Model
         return Last30Days::class;
     }
 
+    /**
+     * The default widget config with any missing keys filled in. Craft sets the stored and config file values after
+     * `init()`, so `defaultWidgetConfig` itself can be empty or hold only some of the keys.
+     */
+    public function getResolvedDefaultWidgetConfig(): array
+    {
+        $defaults = [
+            'type' => Line::class,
+            'width' => 1,
+        ];
+
+        // A period without `inheritPeriod` is how 2.0 saved a default period, so new widgets keep using it.
+        if (!isset($this->defaultWidgetConfig['period'])) {
+            $defaults['inheritPeriod'] = true;
+        }
+
+        return $this->defaultWidgetConfig + $defaults;
+    }
+
     public function getNewWidgetConfig(): array
     {
-        $config = $this->defaultWidgetConfig;
+        $config = $this->getResolvedDefaultWidgetConfig();
         $enabledTypes = $this->getEnabledWidgetTypes();
 
         // The settings form always posts the hidden period select, so ignore a stored period while new widgets
