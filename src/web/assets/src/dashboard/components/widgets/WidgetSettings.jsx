@@ -78,6 +78,8 @@ export function WidgetSettings({
                 } else {
                     updateWidgetState(widget, {
                         ...preloadedWidget,
+                        // Drop the answer to any request that's still running, as it's for the old settings.
+                        requestId: null,
                         waitForData: false,
                         chartData: null,
                         error: null,

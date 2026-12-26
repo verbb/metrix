@@ -70,6 +70,8 @@ it('applies saved settings locally and invalidates chart data without another sa
         component: 'Line',
         chartData: null,
         waitForData: false,
+        // The answer to a request made before the save is dropped.
+        requestId: null,
     }));
 });
 
