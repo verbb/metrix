@@ -64,10 +64,11 @@ class CounterData extends WidgetData
 
         $previousValue = array_sum($previousData);
 
-        // There's no percentage change from an empty previous period. Return null rather than 0, which reads as
-        // unchanged and is only true when both periods are empty.
-        if (!$previousValue) {
-            return $currentValue ? null : 0.0;
+        // There's no percentage change from an empty previous period, or from a negative one, such as revenue after
+        // refunds, where dividing by it would reverse the direction. Return null rather than 0, which reads as
+        // unchanged and is only true when both periods are the same.
+        if ($previousValue <= 0) {
+            return $currentValue == $previousValue ? 0.0 : null;
         }
 
         return round((($currentValue - $previousValue) / $previousValue) * 100, 2);
