@@ -398,6 +398,25 @@ class Umami extends CredentialsSource
             $data[$name] = $this->_extractMetricValue($row, $widgetData->metric);
         }
 
+        // Umami 3.5.1 always sends 0 for bounces and time by page, entry page or referrer. Umami 3.0.0 counts a visit
+        // with one view as a bounce and times the others, so visits with neither have no real figures.
+        if (
+            in_array($widgetData->dimension, ['path', 'entry', 'referrer'], true)
+            && in_array($widgetData->metric, ['bounces', 'bounce_rate', 'avg_duration'], true)
+            && array_sum(array_column($response, 'visits'))
+            && !array_sum(array_column($response, 'bounces'))
+            && !array_sum(array_column($response, 'totaltime'))
+        ) {
+            $metricLabels = array_column($this->fetchAvailableMetrics(), 'label', 'value');
+            $dimensionLabels = array_column($this->fetchAvailableDimensions(), 'label', 'value');
+
+            throw new Exception(Craft::t('metrix', 'Umami doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.', [
+                'metric' => $metricLabels[$widgetData->metric],
+                'dimension' => $dimensionLabels[$widgetData->dimension],
+                'metrics' => implode(', ', [$metricLabels['visitors'], $metricLabels['pageviews'], $metricLabels['visits']]),
+            ]));
+        }
+
         return $data;
     }
 

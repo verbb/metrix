@@ -13,6 +13,7 @@
 - Fixed a low-severity information disclosure vulnerability that could be exploited by users with permission to manage source credentials.
 - Fixed Umami Line and Bar widgets showing figures on the wrong day or hour with Umami 3.4.0 and later when Craft’s time zone isn’t UTC, such as today always showing zero for time zones behind UTC.
 - Fixed Umami Line and Bar widgets for Visits or Sessions charting unique visitors instead. They now show a message that Umami can’t chart visits over time, so choose Unique Visitors to keep the same line.
+- Fixed Umami Table and Pie widgets showing 0 on every row for bounce rate, bounces or average visit duration by page, entry page or referrer with Umami 3.3.1 and later, which doesn’t report them. They now explain which metrics Umami reports for that dimension.
 - Fixed Umami Line and Bar widgets showing a whole day’s or month’s figure on a single point when a custom period is too long for Umami to chart by hour or by day. They now show a message to choose a shorter period or a longer interval.
 - Fixed Umami sources connecting with a Website ID that doesn’t exist when using an Umami admin account, and their widgets then showing zero. **Connect** now says Umami doesn’t have a website with that ID.
 - Fixed Matomo Unique Visitors counters failing for Today, Yesterday, Last Week and Last Month.

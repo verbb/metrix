@@ -177,6 +177,7 @@ return [
   'GoatCounter' => 'GoatCounter',
   'Simple Analytics' => 'Simple Analytics',
   'Umami' => 'Umami',
+  'Umami doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.' => 'Umami doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.',
   'Website ID' => 'Website ID',
   'Hostname' => 'Hostname',
   'Site URL' => 'Site URL',
