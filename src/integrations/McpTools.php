@@ -7,6 +7,10 @@ use verbb\metrix\base\SourceInterface;
 use verbb\metrix\base\WidgetInterface;
 use verbb\metrix\helpers\Canonical;
 use verbb\metrix\models\View;
+use verbb\metrix\sources\GoatCounter;
+use verbb\metrix\sources\Pirsch;
+use verbb\metrix\sources\SimpleAnalytics;
+use verbb\metrix\sources\Umami;
 use verbb\metrix\widgets\Counter;
 use verbb\metrix\widgets\Line;
 use verbb\metrix\widgets\Table;
@@ -257,8 +261,8 @@ class McpTools
         $widget->setSource($sourceModel);
         $widget->setView($viewModel);
         $widget->normalizePropertyFields(
-            $this->_propertyValue($sourceModel, $metric, 'metrics'),
-            $dimension !== null ? $this->_propertyValue($sourceModel, $dimension, 'dimensions') : null,
+            $this->_propertyValue($sourceModel, $metric, 'metrics', $type),
+            $dimension !== null ? $this->_propertyValue($sourceModel, $dimension, 'dimensions', $type) : null,
         );
 
         if ($refresh) {
@@ -469,26 +473,67 @@ class McpTools
 
     /**
      * Resolves a metric or dimension to the value a widget stores. Common keys win over provider values of the same
-     * name, which map to the same thing for the providers that share them.
+     * name, which map to the same thing for the providers that share them. A source that doesn't map a common key can
+     * still list a value of its own by that name.
      */
-    private function _propertyValue(SourceInterface $source, string $value, string $property): string
+    private function _propertyValue(SourceInterface $source, string $value, string $property, string $widgetType): string
     {
-        $definitions = $property === 'metrics' ? Canonical::getMetrics() : Canonical::getDimensions();
+        $isMetric = $property === 'metrics';
+        $definitions = $isMetric ? Canonical::getMetrics() : Canonical::getDimensions();
         $key = Canonical::canonicalKeyFromValue($value) ?? (isset($definitions[$value]) ? $value : null);
 
         if ($key === null) {
+            if (!$this->_misreadsUnlistedValue($source, $value, $isMetric, $widgetType) || $this->_listsValue($source, $value, $isMetric)) {
+                return $value;
+            }
+        } elseif (($isMetric ? $source->resolveCanonicalMetric($key) : $source->resolveCanonicalDimension($key)) !== null) {
+            return Canonical::valueFromCanonicalKey($key);
+        } elseif (!Canonical::isCanonicalValue($value) && $this->_listsValue($source, $value, $isMetric)) {
             return $value;
         }
 
-        $resolved = $property === 'metrics' ? $source->resolveCanonicalMetric($key) : $source->resolveCanonicalDimension($key);
+        $label = $isMetric ? 'metric' : 'dimension';
+        $name = $key ?? $value;
 
-        if ($resolved === null) {
-            $label = $property === 'metrics' ? 'metric' : 'dimension';
+        throw new ToolCallException("The “{$source->handle}” source doesn’t support the “{$name}” {$label}. Call metrix_sources_schema for the values it accepts.");
+    }
 
-            throw new ToolCallException("The “{$source->handle}” source doesn’t support the “{$key}” {$label}. Call metrix_sources_schema for the values it accepts.");
+    private function _listsValue(SourceInterface $source, string $value, bool $isMetric): bool
+    {
+        try {
+            $options = $isMetric ? $source->getAvailableMetrics() : $source->getAvailableDimensions();
+        } catch (Throwable) {
+            // The provider can still answer the query when its list can't be fetched, or say what's wrong itself.
+            return true;
         }
 
-        return Canonical::valueFromCanonicalKey($key);
+        return in_array($value, array_map(fn(array $option) => (string)($option['value'] ?? ''), $options), true);
+    }
+
+    /**
+     * Whether a source answers a value it doesn't list with zeros or another value's numbers. Every other source passes
+     * the value to its provider, so it can still be used. Only covers Metrix's own classes, as one that extends them can
+     * read more.
+     */
+    private function _misreadsUnlistedValue(SourceInterface $source, string $value, bool $isMetric, string $widgetType): bool
+    {
+        if (!$isMetric) {
+            // Pirsch answers with pages.
+            return $source::class === Pirsch::class;
+        }
+
+        $isTotal = $widgetType === Counter::class;
+
+        // The metrics each source can still read from its provider's answer.
+        $readable = match ($source::class) {
+            GoatCounter::class => [],
+            Pirsch::class => $isTotal ? ['bounces', 'cr', 'custom_metric_avg', 'custom_metric_total'] : [],
+            SimpleAnalytics::class => $isTotal ? ['seconds_on_page'] : [],
+            Umami::class => ['totaltime'],
+            default => null,
+        };
+
+        return $readable !== null && !in_array($value, $readable, true);
     }
 
     private function _widgetSummary(WidgetInterface $widget): array
