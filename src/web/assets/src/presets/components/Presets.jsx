@@ -33,6 +33,8 @@ import { WidthPicker } from '@components/WidthPicker';
 import { PresetNew } from '@presets/components/PresetNew';
 import { PresetSettings } from '@presets/components/PresetSettings';
 
+import useWidgetSettingsStore from '@dashboard/hooks/useWidgetSettingsStore';
+
 import { cn } from '@utils';
 
 const DragHandleIcon = () => (
@@ -60,6 +62,10 @@ const PresetWidgetRow = ({
     handleEdit,
     dragHandleProps = null,
 }) => {
+    // Built-in types always have a component, but the server only sends settings for types that are turned on.
+    const widgetSettings = useWidgetSettingsStore((state) => state.settings);
+    const isAvailable = widget.component && Object.hasOwn(widgetSettings, widget.data.type);
+
     function titleCase(str) {
         return str
             .replace(/([a-z])([A-Z])/g, '$1 $2')
@@ -117,7 +123,7 @@ const PresetWidgetRow = ({
                 </div>
 
                 <div className="text-xs font-medium text-gray-400">
-                    {widget.component?.meta?.name || Craft.t('metrix', 'Widget type unavailable')}
+                    {(isAvailable && widget.component.meta?.name) || Craft.t('metrix', 'Widget type unavailable')}
                     {widget.data.period && ` - ${period()}`}
                 </div>
             </div>
@@ -138,7 +144,7 @@ const PresetWidgetRow = ({
                     <DragHandleIcon />
                 </button>
 
-                {widget.component && <button
+                {isAvailable && <button
                     type="button"
                     className="metrix-preset-widget-row__btn"
                     title={Craft.t('metrix', 'Edit Widget')}
