@@ -283,7 +283,11 @@ class Fathom extends CredentialsSource
 
         return $this->_client = Craft::createGuzzleClient([
             'base_uri' => 'https://api.usefathom.com/v1/',
-            'headers' => ['Authorization' => 'Bearer ' . $this->getApiKey()],
+            'headers' => [
+                'Authorization' => 'Bearer ' . $this->getApiKey(),
+                // Fathom's docs say errors come back as an HTML page unless the request asks for JSON.
+                'Accept' => 'application/json',
+            ],
         ]);
     }
 

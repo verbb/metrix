@@ -32,6 +32,7 @@
 - Fixed Google Analytics chart values being returned as text instead of numbers by `metrix_query` with `"series": true`.
 - Fixed Mixpanel sources only offering a project’s 255 most common events as metrics.
 - Fixed Mixpanel widgets losing their name and showing as “Widget” when their event hasn’t happened in the last 31 days.
+- Fixed Fathom requests not asking for JSON, so errors could show as a page of HTML instead of the reason.
 - Fixed widgets showing another metric’s number, zero or an error when their Common metric isn’t supported by the source, such as after changing a source’s provider. They now say the metric isn’t available.
 - Fixed Line and Bar widgets for Today showing zero for hours that haven’t happened yet with GoatCounter sources, and for the hours since their data was last fetched when it came from the cache.
 - Fixed Counter widgets showing a rise as a fall, and a fall as a rise, when the previous period’s total was negative, such as Google Analytics revenue after refunds. The Counter now shows “-” instead, and MCP returns `null` for the change.

@@ -73,5 +73,7 @@ it('checks Fathom connections without requiring full account access', function()
     $history = [];
     ProviderHttp::mock($source, [['id' => 'token-id', 'scopes' => ['all-sites-readonly']]], $history);
     expect($source->fetchConnection())->toBeTrue()
-        ->and($history[0]['request']->getUri()->getPath())->toBe('/v1/token');
+        ->and($history[0]['request']->getUri()->getPath())->toBe('/v1/token')
+        // Fathom's docs say errors are an HTML page without this header.
+        ->and($history[0]['request']->getHeaderLine('Accept'))->toBe('application/json');
 });
