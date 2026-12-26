@@ -28,6 +28,13 @@ class GoatCounter extends CredentialsSource
     }
 
 
+    // Constants
+    // =========================================================================
+
+    // The most page history to ask for at once, as pages multiplied by days. It takes about 125 MB to decode.
+    private const MAX_HISTORY_DAYS = 100000;
+
+
     // Properties
     // =========================================================================
 
@@ -260,11 +267,15 @@ class GoatCounter extends CredentialsSource
         $dateQuery = $this->_getDateQuery($widgetData);
         $limit = $widgetData->getRowLimit();
         $offset = 0;
+        $pageSize = $pages ? $this->_getHitsPageSize($dateQuery) : 100;
         $excludedPaths = [];
         $data = [];
 
         do {
-            $query = array_merge($dateQuery, ['limit' => min(100, $limit - $offset)]);
+            // Let go of the last answer first, so only one is in memory at a time.
+            unset($response, $rows, $row);
+
+            $query = array_merge($dateQuery, ['limit' => min($pageSize, $limit - $offset)]);
 
             if ($pages && $excludedPaths) {
                 $query['exclude_paths'] = implode(',', $excludedPaths);
@@ -297,6 +308,19 @@ class GoatCounter extends CredentialsSource
         } while ($rows && ($response['more'] ?? false) && $offset < $limit);
 
         return array_map('array_sum', $data);
+    }
+
+    /**
+     * GoatCounter sends every page with 24 numbers for each day of the period, and can't leave them out. A long period
+     * with many rows can run PHP out of memory, so ask for fewer pages at a time. This stays at the full 100 up to 1,000
+     * days. A 100-row table then needs two requests up to 2,000 days and three up to 2,941 (eight years), which with the one
+     * All Time makes for its start date is within the four a second GoatCounter allows.
+     */
+    private function _getHitsPageSize(array $dateQuery): int
+    {
+        $days = (new DateTime($dateQuery['start']))->diff(new DateTime($dateQuery['end']))->days + 1;
+
+        return max(1, min(100, intdiv(self::MAX_HISTORY_DAYS, $days)));
     }
 
     private function _getDateQuery(WidgetDataInterface $widgetData): array

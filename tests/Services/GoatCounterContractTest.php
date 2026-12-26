@@ -121,6 +121,60 @@ it('adds GoatCounter referrers and tagged links with the same name', function() 
     expect($data)->toBe(['Google' => 940, 'partner.example' => 310, 'google' => 5]);
 });
 
+it('asks GoatCounter for fewer pages at a time over a long period', function(string $dimension, string $start, int $limit, array $limits) {
+    $source = new GoatCounter(['siteUrl' => 'https://fixture.invalid', 'apiKey' => 'fixture']);
+    $history = [];
+    $pages = $dimension === 'pages';
+    $responses = [];
+    $id = 0;
+
+    foreach ($limits as $count) {
+        $rows = array_map(fn($i) => [$pages ? 'path' : 'name' => '/page-' . $i, 'path_id' => $i, 'count' => 1000 - $i], range($id + 1, $id + $count));
+        $responses[] = [$pages ? 'hits' : 'stats' => $rows, 'more' => true];
+        $id += $count;
+    }
+
+    ProviderHttp::mock($source, $responses, $history);
+    $range = ['start' => new DateTime($start . 'T00:00:00Z'), 'end' => new DateTime('2026-12-25T12:00:00Z')];
+    $data = Last7Days::withDateRange($range, fn() => $source->fetchData(new WidgetData(['widget' => new Table(), 'period' => Last7Days::class, 'metric' => 'visitors', 'dimension' => $dimension, 'limit' => $limit])));
+    $queries = array_map(function(array $entry) {
+        parse_str($entry['request']->getUri()->getQuery(), $query);
+
+        return $query;
+    }, $history);
+
+    expect(array_map('intval', array_column($queries, 'limit')))->toBe($limits)
+        ->and($data)->toHaveCount($limit)
+        ->and(array_key_last($data))->toBe('/page-' . $limit);
+
+    if ($pages && count($limits) > 1) {
+        expect(end($queries)['exclude_paths'])->toBe(implode(',', range(1, $limit - end($limits))));
+    }
+})->with([
+    '100 pages, 1,000 days' => ['pages', '2024-03-31', 100, [100]],
+    '100 pages, 1,001 days' => ['pages', '2024-03-30', 100, [99, 1]],
+    '100 pages, about five years' => ['pages', '2021-12-25', 100, [54, 46]],
+    '100 pages, about eight years' => ['pages', '2018-12-25', 100, [34, 34, 32]],
+    '10 pages, about eight years' => ['pages', '2018-12-25', 10, [10]],
+    '100 referrers, about eight years' => ['toprefs', '2018-12-25', 100, [100]],
+    '101 pages, a week' => ['pages', '2026-12-19', 101, [100, 1]],
+]);
+
+it('stays within GoatCounter’s four requests a second for 100 pages over All Time', function() {
+    $source = new GoatCounter(['siteUrl' => 'https://fixture.invalid', 'apiKey' => 'fixture']);
+    $history = [];
+    $page = fn(int $from, int $count): array => ['hits' => array_map(fn($i) => ['path' => '/page-' . $i, 'path_id' => $i, 'count' => 1], range($from, $from + $count - 1)), 'more' => true];
+    ProviderHttp::mock($source, [
+        ['sites' => [['first_hit_at' => (new DateTime('-6 years'))->format(DATE_ATOM)]]],
+        $page(1, 45),
+        $page(46, 45),
+        $page(91, 10),
+    ], $history);
+    $data = $source->fetchData(new WidgetData(['widget' => new Table(), 'period' => \verbb\metrix\periods\AllTime::class, 'metric' => 'visitors', 'dimension' => 'pages', 'limit' => 100]));
+
+    expect($data)->toHaveCount(100)->and($history)->toHaveCount(4);
+});
+
 it('retries a GoatCounter rate limit once and preserves the query', function() {
     $source = new GoatCounter(['siteUrl' => 'https://fixture.invalid', 'apiKey' => 'fixture']);
     $history = [];

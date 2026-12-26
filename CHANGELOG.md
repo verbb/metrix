@@ -27,6 +27,7 @@
 - Fixed GoatCounter Line and Bar widgets grouped by month showing zero for every month with self-hosted GoatCounter 2.7.0.
 - Fixed GoatCounter Table and Pie widgets by Screen Size showing a single row with no label instead of a row for each size.
 - Fixed GoatCounter Referrer tables and pies showing only the smaller figure when a tagged link has the same name as a referrer.
+- Fixed GoatCounter tables and pies by Page running out of memory over long periods with a high row limit.
 - Fixed the provider guide link on GoatCounter sources going to a page that doesn’t exist.
 - Fixed Pirsch Line and Bar widgets for average visit duration showing every hour as zero for Today and Yesterday. They now show a message that Pirsch doesn’t report it by hour.
 - Fixed Pirsch Line and Bar widgets showing zeros for the second day of a custom hourly period that covers more than one date, such as the last 24 hours. These charts can cover up to seven days.
