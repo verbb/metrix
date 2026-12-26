@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+use Tests\Support\AdminUser;
+use Tests\Support\CpRequestContext;
+use Tests\Support\NonAdminUser;
+use verbb\metrix\controllers\SourcesController;
+use verbb\metrix\Metrix;
+use verbb\metrix\services\Sources;
+use verbb\metrix\sources\Umami;
+
+use yii\base\Event;
+use yii\web\BadRequestHttpException;
+use yii\web\Response;
+
+// A provider class that isn't in the plugin's own list.
+class SaveChecksCustomSource extends Umami
+{
+}
+
+function saveChecksPost(string $user, array $params): Response
+{
+    match ($user) {
+        'admin' => AdminUser::login(),
+        'credentials' => NonAdminUser::loginWithPermissions(['metrix-sources', Metrix::MANAGE_SOURCE_CREDENTIALS_PERMISSION]),
+        'sources' => NonAdminUser::loginWithPermissions(['metrix-sources']),
+    };
+
+    CpRequestContext::activate('actions/metrix/sources/save');
+    $request = Craft::$app->getRequest();
+    $request->getHeaders()->set('Accept', 'application/json');
+    $request->setBodyParams($params);
+
+    return (new SourcesController('sources', Metrix::$plugin))->actionSave();
+}
+
+function saveChecksParams(string $type, string $handle, array $settings, ?int $sourceId = null): array
+{
+    return [
+        'sourceId' => $sourceId,
+        'type' => $type,
+        'name' => 'Saved ' . trim($handle),
+        'handle' => $handle,
+        'enabled' => false,
+        'types' => [$type => $settings],
+    ];
+}
+
+function saveChecksOverrides(Sources $sources, array $overrides): void
+{
+    (new ReflectionProperty($sources, '_overrides'))->setValue($sources, ['sources' => $overrides]);
+}
+
+beforeEach(function() {
+    $this->transaction = Craft::$app->getDb()->beginTransaction();
+    $this->originalSources = Metrix::$plugin->getSources();
+    Metrix::$plugin->set('sources', $this->sources = new Sources());
+});
+
+afterEach(function() {
+    $this->transaction->rollBack();
+    Metrix::$plugin->set('sources', $this->originalSources);
+});
+
+describe('Handles with spaces around them', function() {
+    it('checks a new source against the config for the handle it will be saved with', function(string $user, string $handle, string $apiKey) {
+        saveChecksOverrides($this->sources, ['configuredSource' => ['apiKey' => $apiKey]]);
+
+        $response = saveChecksPost($user, saveChecksParams(Umami::class, $handle, ['baseUrl' => 'https://elsewhere.example.test/']));
+
+        expect($response->data['errors'] ?? [])->toHaveKey('apiKey')
+            ->and($this->sources->getSourceByHandle('configuredSource'))->toBeNull();
+    })->with(['sources', 'credentials'])->with([
+        'no spaces' => 'configuredSource',
+        'space before' => ' configuredSource',
+        'tab after' => "configuredSource\t",
+    ])->with(['configured-key-marker', '$METRIX_CONFIG_KEY']);
+
+    it('still trims and saves the handle of a new source', function(string $user) {
+        $response = saveChecksPost($user, saveChecksParams(Umami::class, ' plainSource ', ['websiteId' => 'site-a']));
+
+        expect($response->data['message'] ?? null)->toBe('Source saved.')
+            ->and($this->sources->getSourceByHandle('plainSource')?->websiteId)->toBe('site-a');
+    })->with(['admin', 'credentials', 'sources']);
+
+    it('still saves a new source on a handle whose config has no credentials', function() {
+        saveChecksOverrides($this->sources, ['configuredSource' => ['websiteId' => 'configured-site']]);
+
+        $response = saveChecksPost('sources', saveChecksParams(Umami::class, 'configuredSource', []));
+
+        expect($response->data['message'] ?? null)->toBe('Source saved.')
+            ->and($this->sources->getSourceByHandle('configuredSource')?->websiteId)->toBe('configured-site');
+    });
+});
+
+describe('Provider types', function() {
+    it('refuses a type that is not the exact name of a registered provider', function(string $user, mixed $type) {
+        $params = saveChecksParams(Umami::class, 'typeFixture', []);
+        $params['type'] = $type;
+
+        if (is_string($type)) {
+            $params['types'] = [$type => ['baseUrl' => 'https://elsewhere.example.test/']];
+        }
+
+        expect(fn() => saveChecksPost($user, $params))->toThrow(BadRequestHttpException::class, 'Invalid source type.')
+            ->and($this->sources->getSourceByHandle('typeFixture'))->toBeNull();
+    })->with(['admin', 'credentials', 'sources'])->with([
+        'another case' => strtolower(Umami::class),
+        'leading backslash' => '\\' . Umami::class,
+        'unknown class' => 'modules\\nowhere\\NoSource',
+        'array' => [[Umami::class]],
+        'none' => null,
+    ]);
+
+    it('refuses to change a saved source to one', function() {
+        $source = new Umami(['name' => 'Save checks fixture', 'handle' => 'typeFixture', 'enabled' => false, 'websiteId' => 'site-a']);
+        expect($this->sources->saveSource($source))->toBeTrue();
+
+        expect(fn() => saveChecksPost('sources', saveChecksParams(strtolower(Umami::class), 'typeFixture', ['apiKey' => 'their-own-key'], $source->id)))
+            ->toThrow(BadRequestHttpException::class, 'Invalid source type.')
+            ->and($this->sources->getStoredSourceById($source->id))->toBeInstanceOf(Umami::class);
+    });
+
+    it('still saves a registered custom provider', function() {
+        $handler = function($event) {
+            $event->types[] = SaveChecksCustomSource::class;
+        };
+        Event::on(Sources::class, Sources::EVENT_REGISTER_SOURCE_TYPES, $handler);
+
+        try {
+            $response = saveChecksPost('sources', saveChecksParams(SaveChecksCustomSource::class, 'customFixture', ['websiteId' => 'site-a']));
+        } finally {
+            Event::off(Sources::class, Sources::EVENT_REGISTER_SOURCE_TYPES, $handler);
+        }
+
+        expect($response->data['message'] ?? null)->toBe('Source saved.')
+            ->and($this->sources->getSourceByHandle('customFixture'))->toBeInstanceOf(SaveChecksCustomSource::class);
+    });
+
+    it('still saves a source whose own provider is no longer registered', function() {
+        $source = new SaveChecksCustomSource(['name' => 'Save checks fixture', 'handle' => 'customFixture', 'enabled' => false, 'websiteId' => 'site-a']);
+        expect($this->sources->saveSource($source))->toBeTrue();
+
+        $response = saveChecksPost('sources', saveChecksParams(SaveChecksCustomSource::class, 'customFixture', ['websiteId' => 'site-b'], $source->id));
+
+        expect($response->data['message'] ?? null)->toBe('Source saved.')
+            ->and($this->sources->getStoredSourceById($source->id)->websiteId)->toBe('site-b');
+    });
+});

@@ -134,6 +134,8 @@ class SourcesController extends Controller
         $sourcesService = Metrix::$plugin->getSources();
         $sourceId = $this->request->getParam('sourceId') ?: null;
         $type = $this->request->getParam('type');
+        // Validation trims the handle before it's saved, so trim it now for the config lookups and checks to use the same one.
+        $handle = trim((string)$this->request->getParam('handle'));
         $oldSource = null;
         $storedSource = null;
 
@@ -150,17 +152,24 @@ class SourcesController extends Controller
         // with its stored type and settings, ready for when the class is available again.
         $keepMissingProvider = $storedSource instanceof MissingSource && (!$type || $type === $storedSource->expectedType);
 
+        // The credential checks depend on the provider class. PHP can load a class under a name in another case once it's in memory, so only take the exact name of a registered provider, or the one this source already uses.
+        $usesSavedProvider = $storedSource && !$storedSource instanceof MissingSource && $type === get_class($storedSource);
+
+        if (!$keepMissingProvider && !$usesSavedProvider && !in_array($type, $sourcesService->getAllSourceTypes(), true)) {
+            throw new BadRequestHttpException('Invalid source type.');
+        }
+
         if ($keepMissingProvider) {
             $source = clone $storedSource;
             $source->name = $this->request->getParam('name');
-            $source->handle = $this->request->getParam('handle');
+            $source->handle = $handle;
             $source->enabled = (bool)$this->request->getParam('enabled');
         } else {
             $source = $sourcesService->createSource([
                 'id' => $sourceId,
                 'type' => $type,
                 'name' => $this->request->getParam('name'),
-                'handle' => $this->request->getParam('handle'),
+                'handle' => $handle,
                 'enabled' => (bool)$this->request->getParam('enabled'),
                 'settings' => $this->request->getParam("types.$type"),
             ]);
