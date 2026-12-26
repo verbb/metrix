@@ -4,6 +4,7 @@
 
 ### Changed
 - Users who aren’t admins can no longer rename a source to a handle that has credentials in `config/metrix.php`, unless the source’s URL is set there too.
+- Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 
 ### Fixed
 - Fixed a high-severity vulnerability that could be exploited by users with permission to manage sources.
