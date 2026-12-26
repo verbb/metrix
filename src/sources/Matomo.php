@@ -248,7 +248,7 @@ class Matomo extends CredentialsSource
         if ($hostname = $scope->getResolvedHostname()) {
             // Matomo has no hostname segment, but it stores page URLs as `host/path` without the
             // protocol or `www.`, so a hostname filter becomes a `pageUrl` filter on the URL's start.
-            $host = preg_replace('/^www\.(?=.)/', '', $hostname);
+            $host = $this->_storedHost($hostname);
 
             $parts[] = match ($scope->getHostnameMatch()) {
                 AnalyticsScope::MATCH_EXACT => 'pageUrl=^' . $host . '/',
@@ -338,7 +338,23 @@ class Matomo extends CredentialsSource
         $site = $scope->mode === AnalyticsScope::MODE_CRAFT_SITE ? $scope->getCraftSite() : null;
         $host = $site ? parse_url((string)$site->getBaseUrl(), PHP_URL_HOST) : null;
 
-        return is_string($host) ? preg_replace('/^www\.(?=.)/', '', strtolower($host)) : '';
+        return is_string($host) ? $this->_storedHost(strtolower($host)) : '';
+    }
+
+    /**
+     * A host as Matomo stores it, without `www.`. Browsers send international domains as punycode, so `münchen.example`
+     * is stored as `xn--mnchen-3ya.example`.
+     */
+    private function _storedHost(string $host): string
+    {
+        $host = preg_replace('/^www\.(?=.)/', '', $host);
+
+        // Leave plain hosts alone, including parts of one for Begins with and Contains.
+        if (!preg_match('/[^\x00-\x7F]/', $host)) {
+            return $host;
+        }
+
+        return idn_to_ascii($host, IDNA_NONTRANSITIONAL_TO_ASCII, INTL_IDNA_VARIANT_UTS46) ?: $host;
     }
 
     private function _fetchSummaryData(WidgetDataInterface $widgetData): array

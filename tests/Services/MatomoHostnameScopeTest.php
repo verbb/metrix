@@ -33,7 +33,24 @@ it('filters a Matomo hostname scope on the start of the page URL', function(stri
     'contains' => ['example', AnalyticsScope::MATCH_CONTAINS, 'pageUrl=@example'],
     // Matomo stores `https://www.example.com/…` as `example.com/…`.
     'www host' => ['www.example.com', AnalyticsScope::MATCH_EXACT, 'pageUrl=^example.com/'],
+    // Browsers send international domains as punycode.
+    'international host' => ['www.münchen.example', AnalyticsScope::MATCH_EXACT, 'pageUrl=^xn--mnchen-3ya.example/'],
+    'contains an international host' => ['münchen.example', AnalyticsScope::MATCH_CONTAINS, 'pageUrl=@xn--mnchen-3ya.example'],
+    'punycode host' => ['xn--mnchen-3ya.example', AnalyticsScope::MATCH_EXACT, 'pageUrl=^xn--mnchen-3ya.example/'],
 ]);
+
+it('filters a Matomo Craft site scope on an international domain by its punycode host', function() {
+    $scope = new class(['mode' => AnalyticsScope::MODE_CRAFT_SITE, 'craftSiteId' => 999999]) extends AnalyticsScope {
+        public function getCraftSite(): ?Site
+        {
+            // Unsaved, so nothing is written.
+            return new Site(['id' => 999999, 'name' => 'German', 'handle' => 'matomoHostDe', 'language' => 'de', 'hasUrls' => true, 'baseUrl' => 'https://münchen.example/de/']);
+        }
+    };
+    $path = 'xn--mnchen-3ya.example/de';
+
+    expect(matomoHostnameScopeSegment($scope))->toBe("pageUrl=^xn--mnchen-3ya.example/;pageUrl==$path,pageUrl=^$path/,pageUrl=^$path?");
+});
 
 it('filters a Matomo Craft site scope on another domain by its host', function() {
     $scope = new class(['mode' => AnalyticsScope::MODE_CRAFT_SITE, 'craftSiteId' => 999999]) extends AnalyticsScope {
