@@ -112,6 +112,7 @@ return [
   'Failed to load preset widgets.' => 'Failed to load preset widgets.',
   'Failed to load widgets.' => 'Failed to load widgets.',
   'The dashboard failed to load. Please refresh the page or try again.' => 'The dashboard failed to load. Please refresh the page or try again.',
+  'The provider URL’s address couldn’t be found. Check the URL, or try again later.' => 'The provider URL’s address couldn’t be found. Check the URL, or try again later.',
   'The presets editor failed to load. Please refresh the page or try again.' => 'The presets editor failed to load. Please refresh the page or try again.',
   'This source does not support realtime data.' => 'This source does not support realtime data.',
   'The “{source}” source is disabled. Enable it in Sources to load this widget’s data.' => 'The “{source}” source is disabled. Enable it in Sources to load this widget’s data.',

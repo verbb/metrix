@@ -2,6 +2,7 @@
 namespace verbb\metrix\helpers;
 
 use verbb\metrix\Metrix;
+use verbb\metrix\exceptions\ProviderLookupException;
 
 use Craft;
 
@@ -37,6 +38,12 @@ class ProviderUrl
         try {
             $ips = $validator->validate($url);
         } catch (UrlValidationException $e) {
+            // Nothing is sent either way, but a lookup that found no address can work later, unlike a refused address.
+            // The validator only tells them apart by its message.
+            if (str_ends_with($e->getMessage(), 'could not be resolved to an IP address.')) {
+                throw new ProviderLookupException(Craft::t('metrix', 'The provider URL’s address couldn’t be found. Check the URL, or try again later.'), previous: $e);
+            }
+
             throw new InvalidArgumentException(Craft::t('metrix', 'The provider URL is not a permitted remote address.'), previous: $e);
         }
 

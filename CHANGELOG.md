@@ -26,6 +26,7 @@
 - Fixed Counter widgets showing a rise as a fall, and a fall as a rise, when the previous period’s total was negative, such as Google Analytics revenue after refunds. The Counter now shows “-” instead, and MCP returns `null` for the change.
 - Fixed custom widgets that return `false` from `supportsCache()` still caching the previous period, which made their change from the previous period drift.
 - Fixed Realtime widgets stopping until the widget is refreshed when another widget was already waiting on a slow provider for the same data.
+- Fixed Umami and Plausible Realtime widgets stopping until the widget is refreshed when the provider’s address couldn’t be looked up. The error now says so, for Matomo and GoatCounter sources as well, instead of saying the provider URL isn’t permitted.
 
 ## 2.4.0 - 2026-12-19
 

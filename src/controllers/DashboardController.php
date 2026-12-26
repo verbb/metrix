@@ -4,6 +4,7 @@ namespace verbb\metrix\controllers;
 use verbb\metrix\Metrix;
 use verbb\metrix\base\Source;
 use verbb\metrix\base\Widget;
+use verbb\metrix\exceptions\ProviderLookupException;
 use verbb\metrix\exceptions\WidgetDataLockException;
 use verbb\metrix\helpers\DashboardPermissions;
 use verbb\metrix\helpers\DashboardSetup;
@@ -598,8 +599,13 @@ class DashboardController extends Controller
 
         // Sources wrap provider errors in their own exceptions, so look through the whole chain.
         for ($current = $exception; $current; $current = $current->getPrevious()) {
+            // Sources with a configurable URL look up its address themselves, before Guzzle can report a failed lookup.
             // The lock is only held for this long when the provider is slow to answer another request for the same data.
-            if ($current instanceof ConnectException || $current instanceof WidgetDataLockException) {
+            if (
+                $current instanceof ConnectException
+                || $current instanceof ProviderLookupException
+                || $current instanceof WidgetDataLockException
+            ) {
                 return true;
             }
 
