@@ -22,6 +22,8 @@ use verbb\metrix\services\Widgets;
 use verbb\metrix\sources\Umami;
 use verbb\metrix\widgets\Realtime;
 
+use yii\mutex\Mutex;
+
 // Realtime widgets keep polling after a failure that could clear up by itself and stop after any other. The widget-data
 // action marks a provider that can't be reached or is overloaded as retryable, and leaves every other failure as it was.
 
@@ -94,6 +96,31 @@ it('marks a provider that is down, overloaded or unreachable as retryable', func
     'a provider rate limit' => [new Response(429, ['Content-Type' => 'application/json'], '{"error":"too many requests"}')],
     'a connection failure' => [new ConnectException('Could not resolve host', new Request('GET', 'https://api.example.test/active'))],
 ]);
+
+it('marks a poll that gave up waiting for another request’s lock as retryable', function() {
+    $mutex = Craft::$app->get('mutex');
+    Craft::$app->set('mutex', new class extends Mutex {
+        protected function acquireLock($name, $timeout = 0): bool
+        {
+            return !str_starts_with($name, 'metrix:widget-data:');
+        }
+
+        protected function releaseLock($name): bool
+        {
+            return true;
+        }
+    });
+
+    try {
+        $response = ($this->requestRealtimeData)(new Response(200, ['Content-Type' => 'application/json'], '{"visitors":4}'));
+    } finally {
+        Craft::$app->set('mutex', $mutex);
+    }
+
+    expect($response->statusCode)->toBe(400, json_encode($response->data))
+        ->and($response->data['message'] ?? '')->toBe('The widget data is already being refreshed. Please try again.')
+        ->and($response->data['retryable'] ?? null)->toBeTrue();
+});
 
 it('doesn’t mark a provider rejecting the request as retryable', function(mixed $providerAnswer) {
     $response = ($this->requestRealtimeData)($providerAnswer);

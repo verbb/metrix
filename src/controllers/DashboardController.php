@@ -4,6 +4,7 @@ namespace verbb\metrix\controllers;
 use verbb\metrix\Metrix;
 use verbb\metrix\base\Source;
 use verbb\metrix\base\Widget;
+use verbb\metrix\exceptions\WidgetDataLockException;
 use verbb\metrix\helpers\DashboardPermissions;
 use verbb\metrix\helpers\DashboardSetup;
 use verbb\metrix\helpers\Options;
@@ -597,7 +598,8 @@ class DashboardController extends Controller
 
         // Sources wrap provider errors in their own exceptions, so look through the whole chain.
         for ($current = $exception; $current; $current = $current->getPrevious()) {
-            if ($current instanceof ConnectException) {
+            // The lock is only held for this long when the provider is slow to answer another request for the same data.
+            if ($current instanceof ConnectException || $current instanceof WidgetDataLockException) {
                 return true;
             }
 

@@ -2,6 +2,7 @@
 namespace verbb\metrix\base;
 
 use verbb\metrix\Metrix;
+use verbb\metrix\exceptions\WidgetDataLockException;
 use verbb\metrix\helpers\Canonical;
 use verbb\metrix\models\AnalyticsScope;
 
@@ -94,7 +95,7 @@ class WidgetData extends Model implements WidgetDataInterface
                     }
 
                     if ($rawData === null) {
-                        throw new Exception(Craft::t('metrix', 'The widget data is already being refreshed. Please try again.'));
+                        throw new WidgetDataLockException(Craft::t('metrix', 'The widget data is already being refreshed. Please try again.'));
                     }
                 }
 
@@ -285,7 +286,7 @@ class WidgetData extends Model implements WidgetDataInterface
             }
 
             if (!$hasLock) {
-                throw new Exception(Craft::t('metrix', 'The widget data is already being refreshed. Please try again.'));
+                throw new WidgetDataLockException(Craft::t('metrix', 'The widget data is already being refreshed. Please try again.'));
             }
 
             $data = $callback();
