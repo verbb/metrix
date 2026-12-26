@@ -1,6 +1,7 @@
 <?php
 namespace verbb\metrix\controllers;
 
+use verbb\metrix\helpers\SourceSecurity;
 use verbb\metrix\Metrix;
 
 use Craft;
@@ -158,7 +159,7 @@ class AuthController extends Controller
 
         Metrix::$plugin->getSources()->invalidateWidgetDataCache($source);
 
-        return $this->asModelSuccess($source, Craft::t('metrix', '{provider} disconnected.', ['provider' => $source->providerName]), 'source');
+        return $this->asModelSuccess($source, Craft::t('metrix', '{provider} disconnected.', ['provider' => $source->providerName]), 'source', SourceSecurity::responseData($source));
     }
 
 }

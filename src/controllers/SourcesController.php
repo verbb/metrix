@@ -224,7 +224,7 @@ class SourcesController extends Controller
                 $responseSource->addErrors($sourceToSave->getErrors());
             }
 
-            return $this->asModelFailure($responseSource, Craft::t('metrix', 'Couldn’t save source.'), 'source');
+            return $this->asModelFailure($responseSource, Craft::t('metrix', 'Couldn’t save source.'), 'source', SourceSecurity::responseData($responseSource));
         }
 
         $settingsForPersistence = null;
@@ -239,12 +239,12 @@ class SourcesController extends Controller
                 $responseSource->addErrors($sourceToSave->getErrors());
             }
 
-            return $this->asModelFailure($responseSource, Craft::t('metrix', 'Couldn’t save source.'), 'source');
+            return $this->asModelFailure($responseSource, Craft::t('metrix', 'Couldn’t save source.'), 'source', SourceSecurity::responseData($responseSource));
         }
 
         $responseSource->id = $sourceToSave->id;
 
-        return $this->asModelSuccess($responseSource, Craft::t('metrix', 'Source saved.'), 'source');
+        return $this->asModelSuccess($responseSource, Craft::t('metrix', 'Source saved.'), 'source', SourceSecurity::responseData($responseSource));
     }
 
     public function actionReorder(): Response

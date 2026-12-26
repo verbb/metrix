@@ -5,13 +5,16 @@ declare(strict_types=1);
 use Tests\Support\AdminUser;
 use Tests\Support\CpRequestContext;
 use Tests\Support\NonAdminUser;
+use verbb\metrix\controllers\AuthController;
 use verbb\metrix\controllers\SourcesController;
 use verbb\metrix\Metrix;
 use verbb\metrix\services\Sources;
 use verbb\metrix\sources\Fathom;
+use verbb\metrix\sources\GoogleAnalytics;
 use verbb\metrix\sources\Matomo;
 use verbb\metrix\sources\Umami;
 
+use craft\helpers\Json;
 use yii\base\Event;
 use yii\web\BadRequestHttpException;
 use yii\web\Response;
@@ -208,4 +211,72 @@ describe('Provider types', function() {
         expect($response->data['message'] ?? null)->toBe('Source saved.')
             ->and($this->sources->getStoredSourceById($source->id)->websiteId)->toBe('site-b');
     });
+});
+
+describe('Credentials in responses', function() {
+    it('leaves out a credential the form hides', function(string $user, bool $enabled, string $message) {
+        saveChecksOverrides($this->sources, ['configuredSource' => ['apiKey' => 'config-secret']]);
+        $source = new Umami(['name' => 'Configured source', 'handle' => 'configuredSource', 'enabled' => false]);
+        expect($this->sources->saveSource($source))->toBeTrue();
+
+        // Enabling it without a website ID is refused, which returns the source as well.
+        $params = saveChecksParams(Umami::class, 'configuredSource', [], $source->id);
+        $response = saveChecksPost($user, ['enabled' => $enabled] + $params);
+
+        expect($response->data['message'])->toBe($message)
+            ->and($response->data['source']['handle'])->toBe('configuredSource')
+            ->and($response->data['source']['apiKey'])->toBe('')
+            ->and(Json::encode($response->data))->not->toContain('config-secret')
+            ->and($response->data['errors'] ?? [])->toHaveCount($enabled ? 1 : 0);
+    })->with(['admin', 'credentials'])->with([
+        'saved' => [false, 'Source saved.'],
+        'refused' => [true, 'Couldn’t save source.'],
+    ]);
+
+    it('still returns the values the form shows', function() {
+        saveChecksOverrides($this->sources, ['configuredSource' => ['apiKey' => '$METRIX_TEST_KEY']]);
+
+        // The app keeps one response, so read each answer before the next save.
+        $reference = saveChecksPost('admin', saveChecksParams(Umami::class, 'configuredSource', []))->data;
+        $typed = saveChecksPost('admin', saveChecksParams(Umami::class, 'typedSource', ['apiKey' => 'typed-key']))->data;
+
+        expect($reference['source']['apiKey'])->toBe('$METRIX_TEST_KEY')
+            ->and($typed['source']['apiKey'])->toBe('typed-key');
+    });
+
+    it('leaves it out when the handle is refused', function() {
+        saveChecksOverrides($this->sources, ['configuredSource' => ['apiKey' => 'config-secret']]);
+
+        // This user can't put the source on a handle whose config has a credential, which returns it before saving.
+        $source = new Umami(['name' => 'Other source', 'handle' => 'otherSource', 'enabled' => false, 'baseUrl' => 'https://elsewhere.example.test/']);
+        expect($this->sources->saveSource($source))->toBeTrue();
+        $response = saveChecksPost('credentials', saveChecksParams(Umami::class, 'configuredSource', ['baseUrl' => 'https://elsewhere.example.test/'], $source->id));
+
+        expect($response->data['errors'])->toHaveKey('handle')
+            ->and($response->data['source']['handle'])->toBe('configuredSource')
+            ->and(Json::encode($response->data))->not->toContain('config-secret');
+    });
+
+    it('leaves it out when a source is disconnected', function(string $type) {
+        saveChecksOverrides($this->sources, ['configuredSource' => ['clientSecret' => 'config-secret']]);
+        $source = new GoogleAnalytics(['name' => 'Configured source', 'handle' => 'configuredSource', 'enabled' => false, 'propertyId' => 'properties/1']);
+        expect($this->sources->saveSource($source))->toBeTrue();
+        Craft::$app->getDb()->createCommand()->update('{{%metrix_sources}}', ['type' => $type], ['id' => $source->id])->execute();
+        Metrix::$plugin->set('sources', $this->sources = new Sources());
+        saveChecksOverrides($this->sources, ['configuredSource' => ['clientSecret' => 'config-secret']]);
+
+        NonAdminUser::loginWithPermissions(['metrix-sources', Metrix::MANAGE_SOURCE_CREDENTIALS_PERMISSION]);
+        CpRequestContext::activate('actions/metrix/auth/disconnect');
+        $request = Craft::$app->getRequest();
+        $request->getHeaders()->set('Accept', 'application/json');
+        $request->setBodyParams(['source' => 'configuredSource']);
+
+        $response = (new AuthController('auth', Metrix::$plugin))->actionDisconnect();
+
+        expect($response->data['source']['handle'])->toBe('configuredSource')
+            ->and(Json::encode($response->data))->toContain('properties')->not->toContain('config-secret');
+    })->with([
+        'its provider' => GoogleAnalytics::class,
+        'a missing provider' => 'modules\\sources\\Removed',
+    ]);
 });

@@ -5,6 +5,7 @@ use verbb\metrix\base\CredentialSourceInterface;
 use verbb\metrix\base\CredentialsSource;
 use verbb\metrix\base\SourceInterface;
 use verbb\metrix\Metrix;
+use verbb\metrix\sources\MissingSource;
 
 use Craft;
 use craft\helpers\App;
@@ -27,6 +28,17 @@ class SourceSecurity
                 ? self::_sourceWithoutResolvedConfigurationCredentials($source)
                 : self::redactedSource($source),
             'canManageSourceCredentials' => $canManageSourceCredentials,
+        ];
+    }
+
+    /**
+     * Build the data for a JSON response that returns a source, without credentials written in `config/metrix.php`. The
+     * settings form hides those from everyone as well.
+     */
+    public static function responseData(SourceInterface $source): array
+    {
+        return [
+            'source' => self::_sourceWithoutResolvedConfigurationCredentials($source)->toArray(),
         ];
     }
 
@@ -183,11 +195,24 @@ class SourceSecurity
 
     private static function _sourceWithoutResolvedConfigurationCredentials(SourceInterface $source): SourceInterface
     {
-        if (!$source instanceof CredentialSourceInterface || !$source->handle) {
+        if (!$source->handle) {
             return $source;
         }
 
         $overrides = Metrix::$plugin->getSources()->getSourceOverrides($source->handle);
+
+        // Nothing says which of a missing provider's settings are credentials, so leave out everything the config sets.
+        if ($source instanceof MissingSource && $source->settings && $overrides) {
+            $displaySource = clone $source;
+            $displaySource->settings = array_diff_key($source->settings, $overrides);
+
+            return $displaySource;
+        }
+
+        if (!$source instanceof CredentialSourceInterface) {
+            return $source;
+        }
+
         $displaySource = $source;
 
         foreach ($source->getCredentialAttributes() as $attribute) {
