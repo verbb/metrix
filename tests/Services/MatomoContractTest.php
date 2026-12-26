@@ -12,6 +12,7 @@ use verbb\metrix\periods\Yesterday;
 use verbb\metrix\sources\Matomo;
 use verbb\metrix\widgets\Bar;
 use verbb\metrix\widgets\Counter;
+use verbb\metrix\widgets\data\PlotData;
 use verbb\metrix\widgets\Line;
 use verbb\metrix\widgets\Table;
 
@@ -150,6 +151,65 @@ it('normalizes Matomo monthly report keys for charts', function() {
 
     expect($data)->toBe(['2026-08-01' => 12]);
 });
+
+it('only counts the days in the range for part months in Matomo charts', function(string $metric, array $part, int|float|null $expected) {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $source->handle = 'part-month';
+    $history = [];
+    $month = ['nb_visits' => 3100, 'nb_uniq_visitors' => 900, 'bounce_rate' => 0.4];
+    ProviderHttp::mock($source, [['2026-01' => $month, '2026-02' => $month, '2026-03' => $month], $part], $history);
+    $range = ['start' => new DateTime('2026-01-01 00:00:00'), 'end' => new DateTime('2026-03-05 23:59:59')];
+    $widgetData = new PlotData(['widget' => new Line(), 'source' => $source, 'period' => AllTime::class, 'metric' => $metric]);
+    $rows = AllTime::withDateRange($range, fn() => (new ReflectionMethod($widgetData, 'formatData'))->invoke($widgetData, $source->fetchData($widgetData))['rows']);
+    $queries = array_map(function($entry) {
+        parse_str((string)$entry['request']->getBody(), $query);
+
+        return [$query['period'], $query['date']];
+    }, $history);
+
+    expect($queries)->toBe([['month', '2026-01-01,2026-03-05'], ['range', '2026-03-01,2026-03-05']])
+        ->and(array_column($rows, 1, 0)['2026-03-01'])->toBe($expected);
+})->with([
+    'visits' => ['nb_visits', ['nb_visits' => 500, 'bounce_rate' => 0.255], 500],
+    'a rate' => ['bounce_rate', ['nb_visits' => 500, 'bounce_rate' => 0.255], 25.5],
+    'unique visitors, which a range leaves out' => ['nb_uniq_visitors', ['nb_visits' => 500, 'bounce_rate' => 0.255], null],
+    'no traffic in those days' => ['nb_visits', [], 0],
+]);
+
+it('returns no rows for a Matomo monthly chart with no metric or traffic', function() {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    ProviderHttp::mock($source, [[]], $history);
+
+    expect($source->fetchData(new WidgetData(['widget' => new Line(), 'period' => Last12Months::class, 'metric' => null])))->toBe([]);
+});
+
+it('charts Matomo unique visitors for a part month that is one day or week', function(string $end, string $period) {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    ProviderHttp::mock($source, [['2026-06' => ['nb_uniq_visitors' => 900]], ['nb_visits' => 50, 'nb_uniq_visitors' => 40]], $history);
+    $range = ['start' => new DateTime('2026-06-01 00:00:00'), 'end' => new DateTime($end)];
+    $data = Last12Months::withDateRange($range, fn() => $source->fetchData(new WidgetData(['widget' => new Line(), 'period' => Last12Months::class, 'metric' => 'nb_uniq_visitors'])));
+    parse_str((string)$history[1]['request']->getBody(), $query);
+
+    expect($query['period'])->toBe($period)->and($query['date'])->toBe('2026-06-01')->and($data)->toBe(['2026-06-01' => 40]);
+})->with([
+    'day' => ['2026-06-01 23:59:59', 'day'],
+    'week' => ['2026-06-07 23:59:59', 'week'],
+]);
+
+it('asks once for a Matomo chart of whole months or the current month', function(string $start, string $end) {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    ProviderHttp::mock($source, [[(new DateTime($start))->format('Y-m') => ['nb_visits' => 12]]], $history);
+    $range = ['start' => new DateTime($start), 'end' => new DateTime($end)];
+    $data = Last12Months::withDateRange($range, fn() => $source->fetchData(new WidgetData(['widget' => new Line(), 'period' => Last12Months::class, 'metric' => 'nb_visits'])));
+
+    expect($data)->toBe([(new DateTime($start))->format('Y-m-01') => 12])->and($history)->toHaveCount(1);
+})->with([
+    'whole months' => ['2026-01-01 00:00:00', '2026-02-28 23:59:59'],
+    'current month' => ['first day of this month 00:00:00', 'now'],
+]);
 
 it('explains that Matomo charts have no hourly data instead of plotting zeros', function(string $widgetClass, string $period) {
     $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);

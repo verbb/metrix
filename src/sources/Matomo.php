@@ -394,6 +394,53 @@ class Matomo extends CredentialsSource
             throw $this->_missingMetricException($widgetData, false);
         }
 
+        // All Time has no range of its own and covers everything Matomo has, so its months are always whole.
+        if ($intervalDimension === 'month' && $widgetData->period::getCurrentDateRange()) {
+            return $this->_replacePartMonths($data, $params, $startDate, $endDate, $widgetData->metric);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Matomo reports whole months whatever the dates are. Ask again for a first or last month that the range only
+     * covers part of, so days outside it aren't counted.
+     */
+    private function _replacePartMonths(array $data, array $params, string $startDate, string $endDate, ?string $metric): array
+    {
+        $today = (new DateTime())->format('Y-m-d');
+        $partMonths = [];
+
+        foreach ([$startDate, $endDate] as $date) {
+            $firstDay = (new DateTime($date))->format('Y-m-01');
+            $lastDay = (new DateTime($date))->format('Y-m-t');
+            $from = max($startDate, $firstDay);
+            $to = min($endDate, $lastDay);
+
+            // The rest of the current month has no visits yet, so it counts as whole.
+            if ($from !== $firstDay || ($to !== $lastDay && $to < $today)) {
+                $partMonths[$firstDay] = [$from, $to];
+            }
+        }
+
+        foreach (array_intersect_key($partMonths, $data) as $month => [$from, $to]) {
+            $dates = ['period' => 'range', 'date' => "$from,$to"];
+
+            // Matomo has unique visitors if those days are exactly one day or week.
+            if ($metric === 'nb_uniq_visitors' && $period = $this->_getWholePeriod($from, $to)) {
+                $dates = ['period' => $period, 'date' => $from];
+            }
+
+            $response = $this->request('POST', '', ['form_params' => array_merge($params, $dates)]);
+
+            // Matomo has no unique visitors for a range by default. No value is better than the whole month's.
+            $data[$month] = match (true) {
+                empty($response) => 0,
+                isset($response[$metric]) => $this->_numericValue($response[$metric], $metric),
+                default => null,
+            };
+        }
+
         return $data;
     }
 

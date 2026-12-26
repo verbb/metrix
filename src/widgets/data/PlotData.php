@@ -2,6 +2,7 @@
 namespace verbb\metrix\widgets\data;
 
 use verbb\metrix\base\WidgetData;
+use verbb\metrix\sources\Matomo;
 
 use Craft;
 
@@ -25,7 +26,7 @@ class PlotData extends WidgetData
 
             $rows[] = [
                 $dimension,
-                $rawData[$dimension] ?? $defaultValue,
+                $this->_hasNoFigure($rawData, $dimension) ? null : ($rawData[$dimension] ?? $defaultValue),
             ];
         }
 
@@ -78,6 +79,10 @@ class PlotData extends WidgetData
                     $comparisonValue = $previousRawData[$previousDimension] ?? $defaultValue;
                 }
 
+                if ($previousDimension !== null && $this->_hasNoFigure($previousRawData, $previousDimension)) {
+                    $comparisonValue = null;
+                }
+
                 $comparisonRows[] = [
                     $row[0],
                     $comparisonValue,
@@ -103,6 +108,19 @@ class PlotData extends WidgetData
         }
 
         return $payload;
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    /**
+     * Matomo sends `null` for part of a month it can't give a figure for. Other sources' `null` still reads as 0, such
+     * as Fathom's bounce rate for a day with no visits.
+     */
+    private function _hasNoFigure(array $rawData, string $dimension): bool
+    {
+        return $this->source instanceof Matomo && array_key_exists($dimension, $rawData) && $rawData[$dimension] === null;
     }
 
     /**
