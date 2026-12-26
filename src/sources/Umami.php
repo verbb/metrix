@@ -494,8 +494,9 @@ class Umami extends CredentialsSource
 
     private function _normalizeTimestampKey(string $timestamp, WidgetDataInterface $widgetData): string
     {
+        // Umami's buckets are already in the time zone we asked for. From 3.4.0 it still ends them with a `Z`, so
+        // use the date and time as written instead of converting them from UTC.
         $date = new \DateTime($timestamp);
-        $date->setTimezone(new \DateTimeZone(Craft::$app->getTimeZone()));
 
         return match ($widgetData->period::getIntervalDimension()) {
             Period::INTERVAL_HOUR => $date->format('Y-m-d H:00:00'),
