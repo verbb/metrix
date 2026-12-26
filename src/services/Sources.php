@@ -127,6 +127,11 @@ class Sources extends Component
         }
     }
 
+    public function clearCachedSources(): void
+    {
+        $this->_sources = null;
+    }
+
     public function getAllSources(): array
     {
         return $this->_sources()->all();

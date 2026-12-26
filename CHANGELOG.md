@@ -51,6 +51,7 @@
 - Fixed Umami and Plausible Realtime widgets stopping until the widget is refreshed when the provider’s address couldn’t be looked up. The error now says so, for Matomo and GoatCounter sources as well, instead of saying the provider URL isn’t permitted.
 - Fixed Metrix’s MCP tools returning zeros or another metric’s numbers when a GoatCounter, Pirsch, Simple Analytics or Umami source is asked for a metric or dimension it doesn’t have. They now return an error.
 - Fixed Metrix’s MCP tools refusing a source’s own metric or dimension when it shares a name with a common one the source doesn’t support.
+- Fixed `craft mcp/serve` sessions answering from old sources, views and widgets, and setting a reconnected source back to Disconnected.
 - Fixed self-hosted Plausible, GoatCounter, Matomo and Umami sources showing as connected with no traffic when their URL redirects. They now show an error with the address to use.
 - Fixed a source switching to another site, zone, account or property when it was saved after its own was no longer available from the provider.
 - Fixed the Connect, Disconnect and refresh buttons acting on another source after a source couldn’t be saved because its handle was already taken.

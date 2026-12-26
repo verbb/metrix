@@ -40,6 +40,11 @@ class Views extends Component
     // Public Methods
     // =========================================================================
 
+    public function clearCachedViews(): void
+    {
+        $this->_views = null;
+    }
+
     public function getAllViews(): array
     {
         return $this->_views()->all();
@@ -86,6 +91,7 @@ class Views extends Component
 
         if ($runValidation && !$view->validate()) {
             Craft::info('View not saved due to validation error.', __METHOD__);
+
             return false;
         }
 

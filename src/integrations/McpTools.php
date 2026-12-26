@@ -17,6 +17,7 @@ use verbb\metrix\widgets\Table;
 use verbb\metrix\widgets\data\RealtimeData;
 
 use Craft;
+use craft\console\Application as ConsoleApplication;
 use craft\elements\User;
 use craft\mcp\McpActor;
 use craft\mcp\attributes\RequiresPermission;
@@ -51,7 +52,10 @@ class McpTools
 
     public function __construct(
         private McpActor $_actor,
+        private ?bool $_isLongRunning = null,
     ) {
+        // Craft's stdio server is one console command for the whole session. Over HTTP, each call is its own request.
+        $this->_isLongRunning ??= Craft::$app instanceof ConsoleApplication;
     }
 
     #[McpTool(
@@ -293,8 +297,13 @@ class McpTools
     // Private Methods
     // =========================================================================
 
+    /**
+     * Every tool calls this before it reads anything.
+     */
     private function _requireDashboardAccess(): User
     {
+        $this->_reloadRecords();
+
         $user = $this->_actor->user();
 
         if (!$user->can('metrix-dashboard')) {
@@ -302,6 +311,21 @@ class McpTools
         }
 
         return $user;
+    }
+
+    /**
+     * The services keep the records they load for as long as the process lasts. In a long session, later calls would miss
+     * changes made elsewhere, and a source signing in again would write its old connection status back over a newer one.
+     */
+    private function _reloadRecords(): void
+    {
+        if (!$this->_isLongRunning) {
+            return;
+        }
+
+        Metrix::$plugin->getSources()->clearCachedSources();
+        Metrix::$plugin->getViews()->clearCachedViews();
+        Metrix::$plugin->getWidgets()->clearCachedWidgets();
     }
 
     private function _requireQueryAccess(): User
