@@ -41,7 +41,7 @@ afterEach(function() {
     AdminUser::logout();
 });
 
-it('shows the default widget period setting only while inheritance is off', function(bool $inheritPeriod) {
+it('shows the default widget period setting only while inheritance is off', function(array $config, bool $inheritPeriod) {
     AdminUser::login();
     CpRequestContext::activate('metrix/settings/widgets', 'GET');
     $view = Craft::$app->getView();
@@ -58,7 +58,7 @@ it('shows the default widget period setting only while inheritance is off', func
         $loader,
     ]));
     $settings = Metrix::$plugin->getSettings();
-    $settings->defaultWidgetConfig = ['type' => Line::class, 'inheritPeriod' => $inheritPeriod, 'period' => Today::class, 'width' => 1];
+    $settings->defaultWidgetConfig = ['type' => Line::class, 'width' => 1] + $config;
 
     try {
         $html = $view->renderTemplate('metrix/settings/widgets', ['settings' => $settings]);
@@ -74,6 +74,9 @@ it('shows the default widget period setting only while inheritance is off', func
     $lightswitch = $xpath->query('//button[@id="defaultWidgetConfig-inheritPeriod"]')->item(0);
     $wrapper = $xpath->query('//div[@id="default-widget-period"]')->item(0);
 
+    // The page has to describe what new widgets do.
+    expect($settings->getNewWidgetConfig()['inheritPeriod'])->toBe($inheritPeriod);
+
     // Craft's field toggle hides a reverse target while the lightswitch is on and shows it while off.
     expect($lightswitch)->not->toBeNull()
         ->and($lightswitch->hasAttribute('data-target'))->toBeFalse()
@@ -82,8 +85,10 @@ it('shows the default widget period setting only while inheritance is off', func
         ->and($wrapper)->not->toBeNull()
         ->and(in_array('hidden', explode(' ', $wrapper->getAttribute('class')), true))->toBe($inheritPeriod);
 })->with([
-    'inheriting' => [true],
-    'own period' => [false],
+    'inheriting' => [['inheritPeriod' => true, 'period' => Today::class], true],
+    'own period' => [['inheritPeriod' => false, 'period' => Today::class], false],
+    'saved before inheritPeriod existed' => [['period' => Today::class], false],
+    'neither set' => [[], true],
 ]);
 
 it('ignores the stored default period while new widgets inherit the dashboard period', function(string $inheritPeriod, string $period, bool $inherits) {

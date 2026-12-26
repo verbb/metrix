@@ -58,7 +58,8 @@
         warning: macros.configWarning('defaultWidgetConfig.type', 'metrix'),
     }) }}
 
-    {% set defaultInheritPeriod = settings.defaultWidgetConfig.inheritPeriod ?? true %}
+    {# A period saved before 2.1 has no `inheritPeriod`, and new widgets keep using it as their own. #}
+    {% set defaultInheritPeriod = settings.defaultWidgetConfig.inheritPeriod ?? ((settings.defaultWidgetConfig.period ?? null) is null) %}
 
     {{ forms.lightswitchField({
         label: 'Inherit Dashboard Period' | t('metrix'),

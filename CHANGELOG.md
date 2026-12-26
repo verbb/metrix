@@ -48,6 +48,7 @@
 - Fixed a PHP error when connecting a Matomo source that has no API URL.
 - Fixed source settings not showing a warning when they’re overridden in `config/metrix.php`.
 - Fixed new widgets starting as a Bar chart with no width, and the Widgets settings page failing to open in dev mode, when `defaultWidgetConfig` is empty or only partly set in `config/metrix.php`.
+- Fixed the Widgets settings page showing **Inherit Dashboard Period** as on for a default period saved before Metrix 2.1, while new widgets kept using that period.
 
 ## 2.4.0 - 2026-12-19
 
