@@ -138,7 +138,7 @@
                     connect-action="metrix/auth/connect"
                     disconnect-action="metrix/auth/disconnect"
                     param-name="source"
-                    param-value="{{ source.handle }}"
+                    param-value="{{ source.getSavedHandle() }}"
                     connect-redirect="{{ '{cpEditUrl}' | hash }}"
                     disconnect-redirect="{{ saveShortcutRedirect | hash }}"
                     label-connected="{{ 'Connected' | t('metrix') }}"

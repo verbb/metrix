@@ -31,7 +31,7 @@
                     value: value,
                 }) }}
 
-                <button class="btn metrix-btn-transparent" type="button" data-icon="refresh" aria-label="{{ 'Refresh {setting}' | t('metrix', { setting: config.label }) }}" title="{{ 'Refresh {setting}' | t('metrix', { setting: config.label }) }}" data-refresh-settings="{{ config.name }}" data-source="{{ source.handle }}" data-source-class="{{ className(source) }}" data-empty-label="{{ 'Select an option' | t('metrix') }}" {{ not connected ? 'disabled' }}></button>
+                <button class="btn metrix-btn-transparent" type="button" data-icon="refresh" aria-label="{{ 'Refresh {setting}' | t('metrix', { setting: config.label }) }}" title="{{ 'Refresh {setting}' | t('metrix', { setting: config.label }) }}" data-refresh-settings="{{ config.name }}" data-source="{{ source.getSavedHandle() }}" data-source-class="{{ className(source) }}" data-empty-label="{{ 'Select an option' | t('metrix') }}" {{ not connected ? 'disabled' }}></button>
             </div>
             <p data-provider-settings-warning class="warning {{ connected ? 'hidden' }}">{{ 'Please connect to the provider to be able to configure “{setting}”.' | t('metrix', { setting: config.label }) }}</p>
         </div>

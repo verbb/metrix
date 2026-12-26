@@ -44,6 +44,7 @@
 - Fixed Umami and Plausible Realtime widgets stopping until the widget is refreshed when the provider’s address couldn’t be looked up. The error now says so, for Matomo and GoatCounter sources as well, instead of saying the provider URL isn’t permitted.
 - Fixed self-hosted Plausible, GoatCounter, Matomo and Umami sources showing as connected with no traffic when their URL redirects. They now show an error with the address to use.
 - Fixed a source switching to another site, zone, account or property when it was saved after its own was no longer available from the provider.
+- Fixed the Connect, Disconnect and refresh buttons acting on another source after a source couldn’t be saved because its handle was already taken.
 - Fixed refreshing a source’s site or zone list failing when its API key is set in `config/metrix.php`.
 - Fixed refreshing a source’s site, zone, account or property list showing “A server error occurred.” instead of the provider’s reason.
 - Fixed a PHP error when connecting a Matomo source that has no API URL.

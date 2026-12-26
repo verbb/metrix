@@ -273,6 +273,17 @@ abstract class Source extends SavableComponent implements SourceInterface
         return UrlHelper::cpUrl('metrix/sources/' . $this->handle);
     }
 
+    /**
+     * The handle this source is stored under. After a refused save, the edit page holds the posted handle, which can
+     * belong to another source, so anything on the page that looks a source up by its handle has to use this one.
+     */
+    public function getSavedHandle(): ?string
+    {
+        $savedSource = $this->id ? Metrix::$plugin->getSources()->getSourceById($this->id) : null;
+
+        return $savedSource->handle ?? $this->handle;
+    }
+
     public function isConnected(): bool
     {
         return false;
