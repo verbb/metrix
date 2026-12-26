@@ -178,12 +178,11 @@ class GoogleAnalytics extends OAuthSource
             $intervalDimension = $this->_getIntervalDimension($widgetData);
             $dateRange = $widgetData->period::getCurrentDateRange();
 
-            // Check for "All Time" and set a wide date range
-            if ($widgetData->period === 'verbb\\metrix\\periods\\AllTime') {
+            // An open-ended period, such as "All Time", has no dates, so set a wide date range
+            if (!$dateRange) {
                 $startDate = $this->_getPropertyCreationDate();
                 $endDate = (new DateTime())->format('Y-m-d');
             } else {
-                $dateRange = $widgetData->period::getCurrentDateRange();
                 $startDate = $dateRange['start']->format('Y-m-d');
                 $endDate = $dateRange['end']->format('Y-m-d');
             }
