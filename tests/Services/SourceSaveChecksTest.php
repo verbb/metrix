@@ -8,6 +8,8 @@ use Tests\Support\NonAdminUser;
 use verbb\metrix\controllers\SourcesController;
 use verbb\metrix\Metrix;
 use verbb\metrix\services\Sources;
+use verbb\metrix\sources\Fathom;
+use verbb\metrix\sources\Matomo;
 use verbb\metrix\sources\Umami;
 
 use yii\base\Event;
@@ -91,6 +93,65 @@ describe('Handles with spaces around them', function() {
 
         expect($response->data['message'] ?? null)->toBe('Source saved.')
             ->and($this->sources->getSourceByHandle('configuredSource')?->websiteId)->toBe('configured-site');
+    });
+});
+
+describe('Renaming a source to a handle with config credentials', function() {
+    beforeEach(function() {
+        $this->source = new Matomo([
+            'name' => 'Save checks fixture',
+            'handle' => 'ownSource',
+            'enabled' => false,
+            'apiUrl' => 'https://elsewhere.example.test',
+            'apiToken' => 'their-own-token',
+            'siteId' => '1',
+        ]);
+        expect($this->sources->saveSource($this->source))->toBeTrue();
+        $this->settings = ['apiUrl' => 'https://elsewhere.example.test', 'apiToken' => 'their-own-token', 'siteId' => '1'];
+    });
+
+    it('refuses to send them to the source’s own endpoint', function(string $handle, string $apiToken) {
+        saveChecksOverrides($this->sources, ['configuredSource' => ['apiToken' => $apiToken]]);
+
+        $response = saveChecksPost('credentials', saveChecksParams(Matomo::class, $handle, $this->settings, $this->source->id));
+
+        expect($response->data['errors']['handle'] ?? null)->toBe(['You do not have permission to use a handle that has configuration overrides.'])
+            ->and($this->sources->getStoredSourceById($this->source->id)->handle)->toBe('ownSource');
+    })->with([
+        'no spaces' => 'configuredSource',
+        'space before' => ' configuredSource',
+    ])->with(['configured-token-marker', '$METRIX_CONFIG_TOKEN']);
+
+    it('still allows it when nothing new can reach that endpoint', function(array $overrides) {
+        saveChecksOverrides($this->sources, ['configuredSource' => $overrides]);
+
+        $response = saveChecksPost('credentials', saveChecksParams(Matomo::class, 'configuredSource', $this->settings, $this->source->id));
+
+        expect($response->data['message'] ?? null)->toBe('Source saved.')
+            ->and($this->sources->getStoredSourceById($this->source->id)->handle)->toBe('configuredSource');
+    })->with([
+        'the config sets the endpoint too' => [['apiToken' => '$METRIX_CONFIG_TOKEN', 'apiUrl' => 'https://configured.example.test']],
+        'the config has no credentials' => [['siteId' => '2']],
+        'the source already has that credential' => [['apiToken' => 'their-own-token']],
+    ]);
+
+    it('still allows it for a provider without an endpoint setting', function() {
+        $source = new Fathom(['name' => 'Fathom fixture', 'handle' => 'ownFathom', 'enabled' => false, 'apiKey' => 'their-own-key', 'siteId' => 'site-a']);
+        expect($this->sources->saveSource($source))->toBeTrue();
+        saveChecksOverrides($this->sources, ['configuredSource' => ['apiKey' => '$METRIX_CONFIG_KEY']]);
+
+        $response = saveChecksPost('credentials', saveChecksParams(Fathom::class, 'configuredSource', ['apiKey' => 'their-own-key', 'siteId' => 'site-a'], $source->id));
+
+        expect($response->data['message'] ?? null)->toBe('Source saved.');
+    });
+
+    it('still lets admins do it', function() {
+        saveChecksOverrides($this->sources, ['configuredSource' => ['apiToken' => '$METRIX_CONFIG_TOKEN']]);
+
+        $response = saveChecksPost('admin', saveChecksParams(Matomo::class, 'configuredSource', $this->settings, $this->source->id));
+
+        expect($response->data['message'] ?? null)->toBe('Source saved.')
+            ->and($this->sources->getStoredSourceById($this->source->id)->handle)->toBe('configuredSource');
     });
 });
 

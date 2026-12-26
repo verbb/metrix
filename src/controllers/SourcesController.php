@@ -378,6 +378,20 @@ class SourcesController extends Controller
         // A setting the new provider doesn't have can't carry a saved credential over.
         $credentials = array_values(array_intersect(array_unique($credentials), array_keys($settings)));
         $destinations = $source instanceof CredentialsSource ? $source->getEndpointAttributes() : [];
+
+        // A rename can bring in credentials from the new handle's config. Unless that config sets the endpoint too, they'd go to one that was only ever saved for this source's own credentials.
+        if ($original && $source->handle !== $original->handle && !EnvironmentSettings::isTrusted()) {
+            $originalSettings = $original->getSettings();
+            $newCredentials = array_filter($credentials, fn($attribute) => !empty($overrides[$attribute]) && $overrides[$attribute] !== ($originalSettings[$attribute] ?? null));
+            $ownEndpoints = array_filter($destinations, fn($attribute) => !array_key_exists($attribute, $overrides) && !empty($settings[$attribute]));
+
+            if ($newCredentials && $ownEndpoints) {
+                $source->addError('handle', Craft::t('metrix', 'You do not have permission to use a handle that has configuration overrides.'));
+
+                return false;
+            }
+        }
+
         $providerChanged = $original && get_class($source) !== get_class($original);
 
         $violation = EnvironmentSettings::violation($settings, $stored, $credentials, true, $providerChanged, $destinations);

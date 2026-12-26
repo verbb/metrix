@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+### Changed
+- Users who aren’t admins can no longer rename a source to a handle that has credentials in `config/metrix.php`, unless the source’s URL is set there too.
+
 ### Fixed
 - Fixed a high-severity vulnerability that could be exploited by users with permission to manage sources.
 - Fixed two moderate-severity vulnerabilities that could be exploited by users with permission to manage sources.
+- Fixed a low-severity vulnerability that could be exploited by users with permission to manage source credentials.
 
 ## 2.4.0 - 2026-12-19
 
