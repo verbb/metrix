@@ -115,6 +115,62 @@ class Presets extends Component
         }
     }
 
+    /**
+     * Puts back presets that rebuilding project config before Metrix 2.1.0 moved to `metrix.metrix`.
+     *
+     * Nothing reads them there, so deploying that config removes the presets from other environments. Presets that are
+     * only in the database, with nothing under `metrix.metrix`, weren't moved by a rebuild and are left alone.
+     */
+    public function restoreMisplacedPresets(): void
+    {
+        $projectConfig = Craft::$app->getProjectConfig();
+        $misplacedPresets = $projectConfig->get('metrix.metrix');
+
+        // While project config is read-only, the presets come back with the next deploy from an updated environment.
+        if (!$misplacedPresets || $projectConfig->readOnly) {
+            return;
+        }
+
+        // Incoming project config that has already been through this update has the right presets, and Craft applies it
+        // after the migrations.
+        if (version_compare($projectConfig->get('plugins.metrix.schemaVersion', true) ?? '0', '1.1.3', '>=')) {
+            return;
+        }
+
+        $presets = $projectConfig->get(self::CONFIG_PRESETS_KEY) ?? [];
+        $handles = array_column($presets, 'handle');
+        $names = array_column($presets, 'name');
+        $unrestoredPresets = [];
+
+        foreach ($misplacedPresets as $uid => $data) {
+            // A preset saved since the rebuild is already back in the right place, with newer settings.
+            if (isset($presets[$uid])) {
+                continue;
+            }
+
+            if ($preset = $this->getPresetByUid($uid)) {
+                // The old rebuild could also leave a widget's source out, so prefer what the database has.
+                $data = $this->createPresetConfig($preset);
+            } elseif (in_array($data['handle'], $handles, true)) {
+                // The preset was removed here, and another one has been created with its handle since.
+                continue;
+            } elseif (in_array($data['name'], $names, true)) {
+                // Two presets can't share a name, so keep this one's settings where they are rather than lose them.
+                Metrix::warning('The “{name}” preset ({uid}) couldn’t be restored, because another preset has its name. Its settings are still under “metrix.metrix” in project config.', [
+                    'name' => $data['name'],
+                    'uid' => $uid,
+                ]);
+                $unrestoredPresets[$uid] = $data;
+
+                continue;
+            }
+
+            $projectConfig->set(self::CONFIG_PRESETS_KEY . '.' . $uid, $data, "Restore the “{$data['handle']}” preset");
+        }
+
+        $projectConfig->set('metrix.metrix', $unrestoredPresets ?: null, 'Remove misplaced presets');
+    }
+
     public function ensureDefaultPresets(): void
     {
         $this->ensurePresetsInDatabase();
@@ -232,6 +288,7 @@ class Presets extends Component
             $transaction->commit();
         } catch (Throwable $e) {
             $transaction->rollBack();
+
             throw $e;
         }
 
@@ -331,6 +388,7 @@ class Presets extends Component
             $transaction->commit();
         } catch (Throwable $e) {
             $transaction->rollBack();
+
             throw $e;
         }
 

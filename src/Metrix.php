@@ -45,7 +45,7 @@ class Metrix extends Plugin
 
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
-    public string $schemaVersion = '1.1.2';
+    public string $schemaVersion = '1.1.3';
 
 
     // Traits
