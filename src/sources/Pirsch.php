@@ -273,29 +273,50 @@ class Pirsch extends CredentialsSource
             ? 'api/v1/statistics/duration/session'
             : ($hourly ? 'api/v1/statistics/hours' : 'api/v1/statistics/visitor');
         $query = array_merge($this->_getFilterQuery($widgetData), ['scale' => $this->_getScale($widgetData)]);
-        $response = $this->request('GET', $endpoint, [
-            'query' => $query,
-        ]);
+        $queries = [$query];
+
+        // Pirsch's hourly rows only have an hour number, so ask for each date on its own and take the date from the
+        // request. Dates that haven't started have no visitors, so leave them out.
+        if ($hourly && $query['from'] < $query['to']) {
+            $queries = [];
+            $lastDate = min($query['to'], (new DateTime())->format('Y-m-d'));
+
+            for ($date = $query['from']; $date <= $lastDate; $date = (new DateTime($date))->modify('+1 day')->format('Y-m-d')) {
+                // Each date is a request, and a period with no start would ask for every day since 1970. Seven days can
+                // touch eight dates.
+                if (count($queries) === 8) {
+                    throw new Exception(Craft::t('metrix', 'Hourly charts for Pirsch can cover up to seven days. Choose a shorter period, or one that’s grouped by day.'));
+                }
+
+                $queries[] = array_merge($query, ['from' => $date, 'to' => $date]);
+            }
+        }
 
         $metricField = $this->_getVisitorMetricField($widgetData->metric);
         $data = [];
 
-        foreach ($response ?? [] as $row) {
-            if ($hourly && isset($row['hour'])) {
-                $key = $query['from'] . sprintf(' %02d:00:00', $row['hour']);
+        foreach ($queries as $query) {
+            $response = $this->request('GET', $endpoint, [
+                'query' => $query,
+            ]);
+
+            foreach ($response ?? [] as $row) {
+                if ($hourly && isset($row['hour'])) {
+                    $key = $query['from'] . sprintf(' %02d:00:00', $row['hour']);
+                    $data[$key] = $this->_metricValue($row[$metricField] ?? 0, $widgetData->metric);
+
+                    continue;
+                }
+
+                $timestamp = $row['day'] ?? $row['week'] ?? $row['month'] ?? $row['year'] ?? null;
+
+                if (!$timestamp) {
+                    continue;
+                }
+
+                $key = $this->_normalizeTimestampKey($timestamp, $widgetData);
                 $data[$key] = $this->_metricValue($row[$metricField] ?? 0, $widgetData->metric);
-
-                continue;
             }
-
-            $timestamp = $row['day'] ?? $row['week'] ?? $row['month'] ?? $row['year'] ?? null;
-
-            if (!$timestamp) {
-                continue;
-            }
-
-            $key = $this->_normalizeTimestampKey($timestamp, $widgetData);
-            $data[$key] = $this->_metricValue($row[$metricField] ?? 0, $widgetData->metric);
         }
 
         return $data;

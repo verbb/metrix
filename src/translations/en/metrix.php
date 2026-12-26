@@ -168,6 +168,7 @@ return [
   'Plausible doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.' => 'Plausible doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.',
   'Period' => 'Period',
   'Periods' => 'Periods',
+  'Hourly charts for Pirsch can cover up to seven days. Choose a shorter period, or one that’s grouped by day.' => 'Hourly charts for Pirsch can cover up to seven days. Choose a shorter period, or one that’s grouped by day.',
   'Pick a date' => 'Pick a date',
   'Plausible' => 'Plausible',
   'Pirsch' => 'Pirsch',
