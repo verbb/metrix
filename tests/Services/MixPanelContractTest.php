@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use GuzzleHttp\Psr7\Response;
 use Tests\Support\ProviderHttp;
 use verbb\metrix\base\WidgetData;
 use verbb\metrix\periods\Last7Days;
@@ -19,6 +20,34 @@ it('loads Mixpanel event names from the documented string list', function() {
         ['label' => 'Purchase', 'value' => 'Purchase'],
     ]);
 });
+
+it('asks Mixpanel for more event names than it returns by default', function() {
+    $source = new MixPanel(['projectId' => bin2hex(random_bytes(8))]);
+    $history = [];
+    ProviderHttp::mock($source, [['Signed up']], $history);
+    $source->fetchAvailableMetrics();
+    parse_str($history[0]['request']->getUri()->getQuery(), $query);
+
+    expect((int)($query['limit'] ?? 0))->toBe(5000);
+});
+
+it('uses the default number of Mixpanel event names when the limit is refused', function() {
+    $source = new MixPanel(['projectId' => bin2hex(random_bytes(8))]);
+    $history = [];
+    ProviderHttp::mock($source, [new Response(400, [], '{"error":"limit is too high"}'), ['Signed up']], $history);
+
+    expect(array_column($source->fetchAvailableMetrics(), 'value'))->toContain('Signed up')->and($history)->toHaveCount(2);
+    parse_str($history[1]['request']->getUri()->getQuery(), $query);
+    expect($query)->not->toHaveKey('limit')->and($query['type'])->toBe('general');
+});
+
+it('does not repeat the Mixpanel event names request for other errors', function(int $status) {
+    $source = new MixPanel(['name' => 'Mixpanel', 'projectId' => bin2hex(random_bytes(8))]);
+    $history = [];
+    ProviderHttp::mock($source, [new Response($status, [], '{"error":"No"}'), ['Signed up']], $history);
+
+    expect(fn() => $source->fetchAvailableMetrics())->toThrow(Exception::class)->and($history)->toHaveCount(1);
+})->with([401, 429, 500]);
 
 it('reads Mixpanel series counts by date rather than array position', function() {
     $source = new MixPanel();

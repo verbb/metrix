@@ -14,6 +14,7 @@ use DateTime;
 use Throwable;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ClientException;
 
 class MixPanel extends CredentialsSource
 {
@@ -210,14 +211,19 @@ class MixPanel extends CredentialsSource
             // Cache for 24 hours
             return Craft::$app->getCache()->getOrSet($cacheKey, function() {
                 try {
-                    $response = $this->request('GET', 'events/names', [
-                        'query' => [
-                            'project_id' => $this->getProjectId(),
-                            'type' => 'general',
-                        ],
-                    ]);
+                    $query = ['project_id' => $this->getProjectId(), 'type' => 'general'];
 
-                    return $response;
+                    try {
+                        // Mixpanel only returns 255 names by default. It has a soft limit of 5,000 per project.
+                        return $this->request('GET', 'events/names', ['query' => $query + ['limit' => 5000]]);
+                    } catch (ClientException $e) {
+                        if ($e->getResponse()->getStatusCode() !== 400) {
+                            throw $e;
+                        }
+
+                        // Mixpanel doesn't document a highest limit, so use its default if it refuses this one.
+                        return $this->request('GET', 'events/names', ['query' => $query]);
+                    }
                 } catch (Throwable $e) {
                     self::apiError($this, $e);
 
