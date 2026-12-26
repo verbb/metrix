@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { nanoid } from 'nanoid';
 
 import { WidgetSettingsShell } from '@components/WidgetSettingsShell';
@@ -25,6 +26,20 @@ export function PresetSettings({
         newWidget,
         syncLabels: true,
     });
+
+    // This form is only mounted while its dialog is open. Craft runs the shortcuts of the top UI layer, so without one for
+    // the dialog, the save shortcut would save the preset behind it and lose what's been entered here.
+    useEffect(() => {
+        const { uiLayerManager } = Garnish;
+        // Identifies the layer, so closing the dialog can't remove another one that opened after it.
+        const layer = document.createElement('div');
+
+        uiLayerManager.addLayer(layer);
+        // Registered with nothing to do, so the browser doesn't offer to save the page instead.
+        uiLayerManager.registerShortcut({ keyCode: Garnish.S_KEY, ctrl: true }, () => {});
+
+        return () => uiLayerManager.removeLayer(layer);
+    }, []);
 
     const handleFormSubmit = (data) => {
         const mergedData = mergeFormData(data);
