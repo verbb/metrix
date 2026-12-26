@@ -380,8 +380,7 @@ class GoogleAnalytics extends OAuthSource
         }
 
         try {
-            // Cache for 24 hours
-            return Craft::$app->getCache()->getOrSet($cacheKey, function() {
+            return $this->getCachedPropertyMetadata($cacheKey, function() {
                 try {
                     $response = $this->request('GET', 'https://analyticsdata.googleapis.com/v1beta/' . $this->getPropertyId() . '/metadata');
 
@@ -391,7 +390,7 @@ class GoogleAnalytics extends OAuthSource
 
                     return null; // In case of error, don't cache anything
                 }
-            }, 24 * 3600) ?? [];
+            });
         } catch (Throwable $e) {
             // A source without a token sends no request, so check again each time in case it has been connected since.
             if (!self::isOAuthReconnectFailure($e)) {

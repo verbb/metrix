@@ -217,6 +217,8 @@ abstract class Source extends SavableComponent implements SourceInterface
     public array $authorizationOptions = [];
     public array $scopes = [];
 
+    private array $_recentPropertyMetadata = [];
+
 
     // Public Methods
     // =========================================================================
@@ -509,6 +511,49 @@ abstract class Source extends SavableComponent implements SourceInterface
     protected function getCanonicalDimensionMap(): array
     {
         return [];
+    }
+
+    /**
+     * Returns the provider's list of metrics and dimensions, from the cache when it can be. An empty list is only cached
+     * for a minute, because it can be from a new account that's about to have some.
+     */
+    protected function getCachedPropertyMetadata(string $cacheKey, callable $callback): array
+    {
+        $cache = Metrix::$plugin->getSettings()->enableCache ? Craft::$app->getCache() : null;
+
+        if ($metadata = $cache?->get($cacheKey)) {
+            return $metadata;
+        }
+
+        // An empty list has its own key, because earlier versions kept one under the main key for a day.
+        if ($cache?->get($cacheKey . '.empty')) {
+            return [];
+        }
+
+        // Every widget label lookup asks for the list, so with caching off, keep it briefly on this instance.
+        $recent = $cache ? null : ($this->_recentPropertyMetadata[$cacheKey] ?? null);
+
+        if ($recent && time() - $recent['time'] < 60) {
+            return $recent['metadata'];
+        }
+
+        $metadata = $callback();
+
+        // A lookup that failed isn't an empty list, so don't keep it.
+        if ($metadata === null) {
+            return [];
+        }
+
+        if (!$cache) {
+            $this->_recentPropertyMetadata[$cacheKey] = ['metadata' => $metadata, 'time' => time()];
+        } elseif ($metadata) {
+            // Cache for 24 hours
+            $cache->set($cacheKey, $metadata, 24 * 3600);
+        } else {
+            $cache->set($cacheKey . '.empty', true, 60);
+        }
+
+        return $metadata;
     }
 
 

@@ -208,8 +208,7 @@ class MixPanel extends CredentialsSource
         }
 
         try {
-            // Cache for 24 hours
-            return Craft::$app->getCache()->getOrSet($cacheKey, function() {
+            return $this->getCachedPropertyMetadata($cacheKey, function() {
                 try {
                     $query = ['project_id' => $this->getProjectId(), 'type' => 'general'];
 
@@ -229,7 +228,7 @@ class MixPanel extends CredentialsSource
 
                     return null; // In case of error, don't cache anything
                 }
-            }, 24 * 3600) ?? [];
+            });
         } catch (Throwable $e) {
             $this->_metadataFailures[$cacheKey] = ['exception' => $e, 'time' => time()];
 
