@@ -38,7 +38,10 @@ const ChartTooltip = forwardRef(({ data, position, visibility }, ref) => {
                     {dataPoints.map((point, index) => {
                         const color = data?.tooltipModel?.labelColors?.[index]?.backgroundColor;
                         const seriesLabel = point.dataset?.label || label;
-                        const value = format(point?.raw ?? '', point?.dataset?.yAxisFormatter);
+                        // A bar chart opens its tooltip on a bucket with no value, such as a day that's still to come.
+                        const value = point.raw == null
+                            ? Craft.t('metrix', 'No data')
+                            : format(point.raw, point.dataset?.yAxisFormatter);
 
                         return (
                             <div
