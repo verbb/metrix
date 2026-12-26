@@ -17,6 +17,8 @@ import useWidgetStore from '@dashboard/hooks/useWidgetStore';
 import useWidgetSettingsStore from '@dashboard/hooks/useWidgetSettingsStore';
 
 import { widgetInheritsDashboardPeriod } from '@utils/dashboardPeriod';
+import { withSavedPeriodOption } from '@utils/periodOptions';
+import { getSavedSelectOptions } from '@utils/widgetSettingsSchema';
 
 const WidgetSettings = lazy(() => import('./WidgetSettings.jsx').then((module) => ({
     default: module.WidgetSettings,
@@ -79,6 +81,10 @@ export function WidgetHeader({ widget }) {
     const periodSelectValue = (inheritsDashboard && globalPeriod)
         ? globalPeriod
         : widget.data.period;
+    // A period that's been turned off isn't in the list, so name it the way the settings dialog does.
+    const periodSelectOptions = periodSelectValue === widget.data.period
+        ? withSavedPeriodOption(periodOptions, getSavedSelectOptions(widget.data).period)
+        : periodOptions;
 
     const displayTitle = widget.data.displayTitle
         || (widget.data.dimensionLabel
@@ -157,7 +163,7 @@ export function WidgetHeader({ widget }) {
                 {canManageViewLayouts && hasPeriodField && (
                     <GroupedPeriodSelect
                         className="metrix-widget-period-select"
-                        periodOptions={periodOptions}
+                        periodOptions={periodSelectOptions}
                         value={periodSelectValue}
                         size="xxs"
                         onChange={handlePeriodChange}
