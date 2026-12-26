@@ -321,9 +321,17 @@ class Umami extends CredentialsSource
             ],
         ]);
 
+        $points = $response[$seriesKey] ?? [];
+
+        if ($points && $this->_isCoarserUnit($points, $widgetData, $endAt - $startAt)) {
+            throw new Exception($this->_getUnit($widgetData) === 'hour'
+                ? Craft::t('metrix', 'Umami can’t chart a period this long by hour. Choose a shorter period, or one that’s grouped by day.')
+                : Craft::t('metrix', 'Umami can’t chart a period this long by day. Choose a shorter period, or one that’s grouped by month.'));
+        }
+
         $data = [];
 
-        foreach ($response[$seriesKey] ?? [] as $point) {
+        foreach ($points as $point) {
             $timestamp = $point['x'] ?? null;
 
             if (!$timestamp) {
@@ -335,6 +343,29 @@ class Umami extends CredentialsSource
         }
 
         return $data;
+    }
+
+    /**
+     * Whether Umami answered with totals for a longer unit than the one we asked for. It does that without saying so when
+     * a range is too long for the unit, and dates each total at its start, so it would read as one hour's or one day's
+     * figure. The limit depends on the Umami version, so this looks at the points. Hourly points all at midnight are
+     * totals for a day or longer, and daily points all on the 1st are totals for a month or longer. Umami 3.0.0
+     * has the lowest limits, and keeps the unit under 49 hours by hour or 180 days by day, so those are left alone.
+     */
+    private function _isCoarserUnit(array $points, WidgetDataInterface $widgetData, int $duration): bool
+    {
+        [$limit, $offset, $first] = match ($this->_getUnit($widgetData)) {
+            'hour' => [49 * 3600, 11, '00'],
+            'day' => [180 * 86400, 8, '01'],
+            default => [null, null, null],
+        };
+
+        if ($limit === null || $duration < $limit * 1000) {
+            return false;
+        }
+
+        // Read the label as Umami wrote it, such as `2026-12-01 00:00:00` or `2026-12-01T00:00:00Z`.
+        return !array_filter($points, fn($point) => substr($point['x'] ?? '', $offset, 2) !== $first);
     }
 
     private function _fetchDimensionData(WidgetDataInterface $widgetData): array
