@@ -171,6 +171,7 @@ return [
   'Pick a date' => 'Pick a date',
   'Plausible' => 'Plausible',
   'Pirsch' => 'Pirsch',
+  'Pirsch doesn’t report average visit duration by hour. Choose a longer period, or use a Counter widget for this period.' => 'Pirsch doesn’t report average visit duration by hour. Choose a longer period, or use a Counter widget for this period.',
   'Pirsch doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.' => 'Pirsch doesn’t report {metric} by {dimension}. Choose one of these metrics instead: {metrics}.',
   'GoatCounter' => 'GoatCounter',
   'Simple Analytics' => 'Simple Analytics',

@@ -18,6 +18,7 @@
 - Fixed GoatCounter Line and Bar widgets grouped by month showing zero for every month with self-hosted GoatCounter 2.7.0.
 - Fixed GoatCounter Table and Pie widgets by Screen Size showing a single row with no label instead of a row for each size.
 - Fixed GoatCounter Referrer tables and pies showing only the smaller figure when a tagged link has the same name as a referrer.
+- Fixed Pirsch Line and Bar widgets for average visit duration showing every hour as zero for Today and Yesterday. They now show a message that Pirsch doesn’t report it by hour.
 - Fixed Cloudflare Counter, Line and Bar widgets failing for Last 12 Months and Year to Date when the previous period is older than Cloudflare keeps. They now show the current period without a comparison.
 - Fixed Google Analytics widgets failing with custom periods that have no date range, such as one that extends All Time.
 - Fixed the previous-period line on Google Analytics Line widgets for Today breaking into separate pieces after the current hour.

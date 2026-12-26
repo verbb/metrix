@@ -263,6 +263,12 @@ class Pirsch extends CredentialsSource
     private function _fetchPlotData(WidgetDataInterface $widgetData): array
     {
         $hourly = $widgetData->period::getIntervalDimension() === Period::INTERVAL_HOUR;
+
+        // Pirsch only reports session durations by day, week, month or year, so every hour would read as 0.
+        if ($hourly && $widgetData->metric === 'avg_duration') {
+            throw new Exception(Craft::t('metrix', 'Pirsch doesn’t report average visit duration by hour. Choose a longer period, or use a Counter widget for this period.'));
+        }
+
         $endpoint = $widgetData->metric === 'avg_duration'
             ? 'api/v1/statistics/duration/session'
             : ($hourly ? 'api/v1/statistics/hours' : 'api/v1/statistics/visitor');

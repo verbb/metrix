@@ -10,3 +10,7 @@ Follow these steps to configure Pirsch for Metrix.
 4. Paste the **Client ID** and **Client Secret**.
 5. Enter (or select) your **Domain ID**.
 6. Save and Connect.
+
+## Line and Bar Widgets
+
+Pirsch doesn’t report average visit duration by hour, so Line and Bar widgets for that metric need a period longer than a day. With **Today** or **Yesterday**, they show a message instead of a chart.
