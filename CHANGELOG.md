@@ -11,6 +11,7 @@
 - Fixed two moderate-severity vulnerabilities that could be exploited by users with permission to manage sources.
 - Fixed a low-severity vulnerability that could be exploited by users with permission to manage source credentials.
 - Fixed a low-severity information disclosure vulnerability that could be exploited by users with permission to manage source credentials.
+- Fixed Matomo Unique Visitors counters failing for Today, Yesterday, Last Week and Last Month.
 
 ## 2.4.0 - 2026-12-19
 

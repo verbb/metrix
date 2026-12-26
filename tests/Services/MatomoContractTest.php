@@ -25,6 +25,23 @@ it('requests Matomo aggregate counters for the whole range', function(string $me
     expect($query['period'])->toBe('range')->and($query['method'])->toBe($method)->and($data)->toBe(['total' => 25.5]);
 })->with([['bounce_rate', 'VisitsSummary.get'], ['nb_pageviews', 'Actions.get']]);
 
+it('asks Matomo for unique visitors by day, week or month when the range is exactly one', function(string $start, string $end, string $period, string $date) {
+    $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
+    $history = [];
+    ProviderHttp::mock($source, [['nb_visits' => 120, 'nb_uniq_visitors' => 95]], $history);
+    $range = ['start' => new DateTime($start), 'end' => new DateTime($end)];
+    $data = Last7Days::withDateRange($range, fn() => $source->fetchData(new WidgetData(['widget' => new Counter(), 'period' => Last7Days::class, 'metric' => 'nb_uniq_visitors'])));
+    parse_str((string)$history[0]['request']->getBody(), $query);
+
+    expect($query['period'])->toBe($period)->and($query['date'])->toBe($date)->and($data)->toBe(['total' => 95]);
+})->with([
+    'day' => ['2026-09-16 00:00:00', '2026-09-16 14:30:00', 'day', '2026-09-16'],
+    'week' => ['2026-09-14 00:00:00', '2026-09-20 23:59:59', 'week', '2026-09-14'],
+    'month' => ['2026-02-01 00:00:00', '2026-02-28 23:59:59', 'month', '2026-02-01'],
+    'seven days from a Tuesday' => ['2026-09-15 00:00:00', '2026-09-21 23:59:59', 'range', '2026-09-15,2026-09-21'],
+    'part of a month' => ['2026-09-01 00:00:00', '2026-09-29 23:59:59', 'range', '2026-09-01,2026-09-29'],
+]);
+
 it('merges Matomo referrer type reports into one referrer breakdown', function() {
     $source = new Matomo(['apiUrl' => 'https://analytics.example.test', 'apiToken' => 'fixture', 'siteId' => '1']);
     $history = [];

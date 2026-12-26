@@ -361,6 +361,13 @@ class Matomo extends CredentialsSource
             'token_auth' => $this->getApiToken(),
         ];
 
+        // By default Matomo processes unique visitors for days, weeks and months, but not for ranges, even when the
+        // range is exactly one of those.
+        if ($intervalDimension === 'range' && $widgetData->metric === 'nb_uniq_visitors' && $period = $this->_getWholePeriod($startDate, $endDate)) {
+            $params['period'] = $period;
+            $params['date'] = $startDate;
+        }
+
         $this->applyWidgetAnalyticsScope($params, $widgetData);
 
         $response = $this->request('POST', '', ['form_params' => $params]);
@@ -602,6 +609,21 @@ class Matomo extends CredentialsSource
         }
 
         return ['start' => new DateTime($created), 'end' => new DateTime()];
+    }
+
+    /**
+     * The Matomo period that covers exactly these dates, if there is one. Matomo's weeks start on Monday.
+     */
+    private function _getWholePeriod(string $startDate, string $endDate): ?string
+    {
+        $start = new DateTime($startDate);
+
+        return match (true) {
+            $startDate === $endDate => 'day',
+            $start->format('N') === '1' && (clone $start)->modify('+6 days')->format('Y-m-d') === $endDate => 'week',
+            $start->format('j') === '1' && $start->format('Y-m-t') === $endDate => 'month',
+            default => null,
+        };
     }
 
     private function _getIntervalDimension(WidgetDataInterface $widgetData): string
