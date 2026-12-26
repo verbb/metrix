@@ -9,6 +9,16 @@ use craft\helpers\Component as ComponentHelper;
 
 class MissingWidget extends Widget implements MissingComponentInterface
 {
+    // Static Methods
+    // =========================================================================
+
+    public static function supportsDimensions(): bool
+    {
+        // The original class may use a dimension, so keep it until that class is available again.
+        return true;
+    }
+
+
     // Traits
     // =========================================================================
 

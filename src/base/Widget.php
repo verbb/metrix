@@ -278,8 +278,8 @@ abstract class Widget extends SavableComponent implements WidgetInterface
 
     public function getDimensionLabel(): ?string
     {
-        if ($this->canonicalDimension) {
-            return Canonical::getDimensionLabel($this->canonicalDimension);
+        if ($canonicalDimension = $this->_getUsableCanonicalDimension()) {
+            return Canonical::getDimensionLabel($canonicalDimension);
         }
 
         if ($source = $this->getSource()) {
@@ -341,9 +341,10 @@ abstract class Widget extends SavableComponent implements WidgetInterface
         }
 
         $dimensionValue = $this->dimension;
+        $canonicalDimension = $this->_getUsableCanonicalDimension();
 
-        if ($this->canonicalDimension) {
-            $dimensionValue = Canonical::valueFromCanonicalKey($this->canonicalDimension);
+        if ($canonicalDimension) {
+            $dimensionValue = Canonical::valueFromCanonicalKey($canonicalDimension);
         }
 
         return [
@@ -359,7 +360,7 @@ abstract class Widget extends SavableComponent implements WidgetInterface
             'dimension' => $dimensionValue,
             'dimensionLabel' => $this->getDimensionLabel(),
             'canonicalMetric' => $this->canonicalMetric,
-            'canonicalDimension' => $this->canonicalDimension,
+            'canonicalDimension' => $canonicalDimension,
             'width' => (string)$this->width,
             'title' => $this->title,
             'subtitle' => $this->subtitle,
@@ -459,6 +460,27 @@ abstract class Widget extends SavableComponent implements WidgetInterface
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * Before 2.4.0, changing a preset's Table or Pie to a type without dimensions kept its Common dimension, which then
+     * showed in the widget's title. Leaving it out of the widget's data also clears it the next time the widget is saved.
+     */
+    private function _getUsableCanonicalDimension(): ?string
+    {
+        if (!$this->canonicalDimension || static::supportsDimensions()) {
+            return $this->canonicalDimension;
+        }
+
+        try {
+            // A custom widget can have a Dimension field without overriding `supportsDimensions()`.
+            $fields = array_column(static::getSettingsSchema(), 'name');
+        } catch (Throwable) {
+            // The fields can't be read here, so keep what's stored.
+            return $this->canonicalDimension;
+        }
+
+        return in_array('dimension', $fields, true) ? $this->canonicalDimension : null;
+    }
 
     private function _getValueForLabel(array $options, ?string $value): ?string
     {
