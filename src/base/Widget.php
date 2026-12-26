@@ -253,6 +253,10 @@ abstract class Widget extends SavableComponent implements WidgetInterface
         }
 
         if ($source = $this->getSource()) {
+            if (!$this->_canLookUpLabels($source)) {
+                return $this->metric ?: null;
+            }
+
             if ($this->metric) {
                 try {
                     // Saved widgets can hold a value the provider has since renamed, which its requests still accept.
@@ -279,6 +283,10 @@ abstract class Widget extends SavableComponent implements WidgetInterface
         }
 
         if ($source = $this->getSource()) {
+            if (!$this->_canLookUpLabels($source)) {
+                return $this->dimension ?: null;
+            }
+
             if ($this->dimension) {
                 try {
                     // Saved widgets can hold a value the provider has since renamed, which its requests still accept.
@@ -465,5 +473,14 @@ abstract class Widget extends SavableComponent implements WidgetInterface
         }
 
         return null;
+    }
+
+    /**
+     * Labels are looked up while the dashboard is built, so a source that's turned off is only used for them when that
+     * doesn't call its provider.
+     */
+    private function _canLookUpLabels(SourceInterface $source): bool
+    {
+        return !$source instanceof Source || $source->enabled !== false || $source->hasLocalPropertyList();
     }
 }

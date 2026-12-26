@@ -402,6 +402,15 @@ abstract class Source extends SavableComponent implements SourceInterface
         // No-op by default — providers opt in via supportsAnalyticsScope() + override.
     }
 
+    /**
+     * Whether the provider's metrics and dimensions can be listed without sending it a request. Sources that load their
+     * list from the provider override this, so widgets on a source that's turned off don't ask for it.
+     */
+    public function hasLocalPropertyList(): bool
+    {
+        return true;
+    }
+
     public function resolveCanonicalMetric(string $key): ?string
     {
         return $this->getCanonicalMetricMap()[$key] ?? null;

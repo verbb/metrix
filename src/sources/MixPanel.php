@@ -1,6 +1,7 @@
 <?php
 namespace verbb\metrix\sources;
 
+use verbb\metrix\Metrix;
 use verbb\metrix\base\CredentialsSource;
 use verbb\metrix\base\Period;
 use verbb\metrix\base\WidgetDataInterface;
@@ -85,6 +86,13 @@ class MixPanel extends CredentialsSource
     public function getProjectId(): ?string
     {
         return App::parseEnv($this->projectId);
+    }
+
+    public function hasLocalPropertyList(): bool
+    {
+        // Nothing is meant to be read from the cache while it's off.
+        return Metrix::$plugin->getSettings()->enableCache
+            && Craft::$app->getCache()->get('metrix.mixPanel.metadata.' . $this->getProjectId());
     }
 
     public function fetchAvailableMetrics(): array

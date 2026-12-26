@@ -152,6 +152,13 @@ class GoogleAnalytics extends OAuthSource
         return false;
     }
 
+    public function hasLocalPropertyList(): bool
+    {
+        // Nothing is meant to be read from the cache while it's off.
+        return Metrix::$plugin->getSettings()->enableCache
+            && Craft::$app->getCache()->get('metrix.googleAnalytics.metadata.' . $this->getPropertyId());
+    }
+
     public function fetchAvailableMetrics(): array
     {
         $data = $this->_getPropertyMetadata();

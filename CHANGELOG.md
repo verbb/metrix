@@ -53,6 +53,7 @@
 - Fixed new widgets starting as a Bar chart with no width, and the Widgets settings page failing to open in dev mode, when `defaultWidgetConfig` is empty or only partly set in `config/metrix.php`.
 - Fixed the Widgets settings page showing **Inherit Dashboard Period** as on for a default period saved before Metrix 2.1, while new widgets kept using that period.
 - Fixed Mixpanel and Google Analytics metric lists being cached when Enable Cache is off, and an empty Mixpanel list being cached for a day.
+- Fixed dashboards still asking Mixpanel and Google Analytics for metric names when their source is disabled.
 
 ## 2.4.0 - 2026-12-19
 
