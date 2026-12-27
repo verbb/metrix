@@ -33,6 +33,7 @@
 - Fixed Pirsch Line and Bar widgets for average visit duration showing every hour as zero for Today and Yesterday. They now show a message that Pirsch doesn’t report it by hour.
 - Fixed Pirsch Line and Bar widgets showing zeros for the second day of a custom hourly period that covers more than one date, such as the last 24 hours. These charts can cover up to seven days.
 - Fixed Cloudflare Counter, Line and Bar widgets failing for Last 12 Months and Year to Date when the previous period is older than Cloudflare keeps. They now show the current period without a comparison.
+- Fixed Google Analytics widgets failing when `config/guzzle.php` has a `curl` array.
 - Fixed Google Analytics widgets only asking to reconnect on the first load after a connection expired, and not asking at all when the message is translated.
 - Fixed Google Analytics widgets failing with custom periods that have no date range, such as one that extends All Time.
 - Fixed the previous-period line on Google Analytics Line widgets for Today breaking into separate pieces after the current hour.
@@ -72,6 +73,7 @@
 - Fixed the date range picker in a widget’s header being blank when the widget’s period has been turned off in **Enabled Periods**.
 - Fixed Table widgets with long names running over the widget below and covering their page buttons on small screens.
 - Fixed the last rows of Layout settings, and the Save and Cancel buttons in the widget settings dialog, being out of reach in a short browser window.
+- Fixed the widget settings dialog closing, and losing unsaved changes, when clicking outside an open dropdown in it.
 - Fixed keyboard focus moving to the width picker after reordering a widget in the dashboard’s layout settings and the preset editor.
 - Fixed Counter widgets showing the plus or minus sign of a change at the wrong end for users with a right-to-left control panel language.
 - Fixed some dashboard and preset editor text, such as “Refresh” and “Date range”, staying in English when a project translates it.
