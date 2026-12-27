@@ -47,6 +47,11 @@ class Plausible extends CredentialsSource
         return $rules;
     }
 
+    public function getEndpointAttributes(): array
+    {
+        return ['baseUrl'];
+    }
+
     public function getPrimaryColor(): ?string
     {
         return '#5046e5';

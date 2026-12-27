@@ -122,6 +122,14 @@ abstract class Source extends SavableComponent implements SourceInterface
         return false;
     }
 
+    /**
+     * The settings that decide where this source sends its credentials. Only admins can change them.
+     */
+    public function getEndpointAttributes(): array
+    {
+        return [];
+    }
+
     public function getSettingsHtml(): ?string
     {
         $handle = StringHelper::toKebabCase(static::$providerHandle);

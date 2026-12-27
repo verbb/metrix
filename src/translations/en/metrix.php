@@ -128,6 +128,8 @@ return [
   'No views exist yet.' => 'No views exist yet.',
   'No widget exists with the ID “{id}”.' => 'No widget exists with the ID “{id}”.',
   'No widgets yet' => 'No widgets yet',
+  'Only admins can set this URL.' => 'Only admins can set this URL.',
+  'Only admins can use environment variables and aliases here.' => 'Only admins can use environment variables and aliases here.',
   'Other' => 'Other',
   'Page Views' => 'Page Views',
   'Period' => 'Period',

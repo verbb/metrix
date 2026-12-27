@@ -47,6 +47,11 @@ class Matomo extends CredentialsSource
         return $rules;
     }
 
+    public function getEndpointAttributes(): array
+    {
+        return ['apiUrl'];
+    }
+
     public function getPrimaryColor(): ?string
     {
         return '#4b77be';

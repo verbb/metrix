@@ -2,6 +2,7 @@
 namespace verbb\metrix\controllers;
 
 use verbb\metrix\Metrix;
+use verbb\metrix\base\Source;
 use verbb\metrix\base\SourceInterface;
 use verbb\metrix\helpers\Plugin;
 
@@ -15,6 +16,7 @@ use yii\web\NotFoundHttpException;
 use yii\web\Response;
 
 use Exception;
+use ReflectionClass;
 
 class SourcesController extends Controller
 {
@@ -107,6 +109,7 @@ class SourcesController extends Controller
         $sourcesService = Metrix::$plugin->getSources();
         $sourceId = $this->request->getParam('sourceId') ?: null;
         $type = $this->request->getParam('type');
+        $oldSource = null;
 
         if ($sourceId) {
             $oldSource = $sourcesService->getSourceById($sourceId);
@@ -125,7 +128,11 @@ class SourcesController extends Controller
             'settings' => $this->request->getParam("types.$type"),
         ]);
 
-        if (!$sourcesService->saveSource($source)) {
+        // The posted settings can't change which source this is.
+        $source->id = $sourceId ? (int)$sourceId : null;
+        $source->handle = $this->request->getParam('handle');
+
+        if (!$this->_validateProtectedSettings($source, $oldSource) || !$sourcesService->saveSource($source)) {
             return $this->asModelFailure($source, Craft::t('metrix', 'Couldn’t save source.'), 'source');
         }
 
@@ -162,7 +169,7 @@ class SourcesController extends Controller
 
         $sourcesService = Metrix::$plugin->getSources();
 
-        $sourceData = $this->request->getBodyParam('sourceData');
+        $sourceData = $this->request->getBodyParam('sourceData', []);
         $sourceHandle = $this->request->getRequiredBodyParam('source');
         $setting = $this->request->getRequiredBodyParam('setting');
 
@@ -172,8 +179,20 @@ class SourcesController extends Controller
             throw new BadRequestHttpException("Invalid source: $sourceHandle");
         }
 
-        // Set any data provided by this call to the source
-        $source->setAttributes($sourceData, false);
+        if (!is_array($sourceData)) {
+            throw new BadRequestHttpException('Invalid source settings.');
+        }
+
+        $savedSource = clone $source;
+
+        // Set any settings provided by this call to the source
+        $source->setAttributes(array_intersect_key($sourceData, array_flip($source->settingsAttributes())), false);
+
+        if (!$this->_validateProtectedSettings($source, $savedSource)) {
+            $message = implode(' ', $source->getFirstErrors());
+
+            return $this->asFailure($message, ['error' => $message]);
+        }
 
         return $this->asJson($source->getSourceSettings($setting, false));
     }
@@ -204,5 +223,60 @@ class SourcesController extends Controller
         } catch (Exception $e) {
             return $this->asFailure($e->getMessage());
         }
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    /**
+     * Only admins can choose which environment variables a source reads and where it sends its credentials. Saved values
+     * and values from `config/metrix.php` are fine.
+     */
+    private function _validateProtectedSettings(SourceInterface $source, ?SourceInterface $savedSource): bool
+    {
+        if (Craft::$app->getUser()->getIsAdmin()) {
+            return true;
+        }
+
+        $overrides = Metrix::$plugin->getSources()->getSourceOverrides((string)$source->handle);
+        $defaults = (new ReflectionClass($source))->getDefaultProperties();
+        $savedSettings = $savedSource && get_class($savedSource) === get_class($source) ? $savedSource->getSettings() : $defaults;
+
+        $endpointAttributes = $source instanceof Source ? $source->getEndpointAttributes() : [];
+
+        // Another handle can bring in credentials from `config/metrix.php`, so don't send those to this source's own URL.
+        $overridesCredentials = (bool)array_diff(array_intersect(array_keys($overrides), $source->settingsAttributes()), $endpointAttributes);
+        $endpointSettings = $overridesCredentials && $savedSource?->handle !== $source->handle ? $defaults : $savedSettings;
+
+        foreach ($source->getSettings() as $attribute => $value) {
+            if (array_key_exists($attribute, $overrides) && $overrides[$attribute] === $value) {
+                continue;
+            }
+
+            if (in_array($attribute, $endpointAttributes, true) && rtrim((string)$value, '/') !== rtrim((string)($endpointSettings[$attribute] ?? ''), '/')) {
+                $source->addError($attribute, Craft::t('metrix', 'Only admins can set this URL.'));
+            } elseif ($value !== ($savedSettings[$attribute] ?? null) && $this->_hasReference($value)) {
+                $source->addError($attribute, Craft::t('metrix', 'Only admins can use environment variables and aliases here.'));
+            }
+        }
+
+        return !$source->hasErrors();
+    }
+
+    private function _hasReference(mixed $value): bool
+    {
+        if (is_array($value)) {
+            foreach ($value as $item) {
+                if ($this->_hasReference($item)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // The forms that `App::parseEnv()` replaces.
+        return is_string($value) && preg_match('/^@|\$\{|(^|\/)\$\w/', $value) === 1;
     }
 }

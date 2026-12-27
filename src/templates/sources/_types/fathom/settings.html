@@ -7,7 +7,7 @@
     instructions: 'Enter your {name} {label} here.' | t('metrix'),
     name: 'apiKey',
     required: true,
-    suggestEnvVars: true,
+    suggestEnvVars: currentUser.admin,
     value: source.apiKey,
     warning: macros.configWarning('apiKey', 'metrix'),
     errors: source.getErrors('apiKey'),

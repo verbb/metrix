@@ -285,3 +285,13 @@ class MySourceProvider extends CredentialsSource
 The major different between the two is that you're no longer relying on the [Auth](https://github.com/verbb/auth) package to handle requests (as you don't need to). Instead, you'll need to define a Guzzle client and call `$this->request()` to make HTTP requests for your source provider.
 
 You should also provide a `fetchConnection()` function that serves as a way to test the connection to the provider. This allows Metrix to confirm that you've set everything up correctly.
+
+## URL Settings
+If your source has a setting for the URL it sends requests to, return its name from `getEndpointAttributes()`. Only admins can then set it, so other users who can manage sources can’t send the source’s credentials to another server.
+
+```php
+public function getEndpointAttributes(): array
+{
+    return ['baseUrl'];
+}
+```
