@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.7 - 2026-12-28
 
 ### Added
 - Added `Source::getEndpointAttributes()`, so custom sources can list the URL settings that only admins can set.
