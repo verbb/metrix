@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.5.0 - 2026-12-28
 
 ### Changed
 - Users who aren’t admins can no longer rename a source to a handle that has credentials in `config/metrix.php`, unless the source’s URL is set there too.
