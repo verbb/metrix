@@ -109,11 +109,11 @@ class Presets extends Component
 
         if ($isNewPreset) {
             $preset->uid = StringHelper::UUID();
-            
+
             $preset->sortOrder = (new Query())
                     ->from(['{{%metrix_presets}}'])
                     ->max('[[sortOrder]]') + 1;
-        } else if (!$preset->uid) {
+        } elseif (!$preset->uid) {
             $preset->uid = Db::uidById('{{%metrix_presets}}', $preset->id);
         }
 
@@ -134,6 +134,7 @@ class Presets extends Component
         $data = $event->newValue;
 
         $transaction = Craft::$app->getDb()->beginTransaction();
+
         try {
             $presetRecord = $this->_getPresetRecord($presetUid, true);
             $isNewPreset = $presetRecord->getIsNewRecord();
@@ -142,7 +143,8 @@ class Presets extends Component
             $presetRecord->handle = $data['handle'];
             $presetRecord->enabled = $data['enabled'];
             $presetRecord->sortOrder = $data['sortOrder'];
-            $presetRecord->widgets = $data['widgets'];
+            // Project config omits empty arrays, so presets with no widgets won't include this key.
+            $presetRecord->widgets = $data['widgets'] ?? [];
             $presetRecord->uid = $presetUid;
 
             // Save the preset
@@ -155,6 +157,7 @@ class Presets extends Component
             $transaction->commit();
         } catch (Throwable $e) {
             $transaction->rollBack();
+
             throw $e;
         }
 
@@ -252,6 +255,7 @@ class Presets extends Component
             $transaction->commit();
         } catch (Throwable $e) {
             $transaction->rollBack();
+
             throw $e;
         }
 

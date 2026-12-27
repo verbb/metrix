@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed presets being removed from other environments after rebuilding project config and deploying it. If you’ve rebuilt project config before, rebuild it again after updating, while your presets are still there.
+- Fixed an error when saving a preset with no widgets, or deploying one through project config.
 
 ## 1.0.6 - 2026-11-30
 
