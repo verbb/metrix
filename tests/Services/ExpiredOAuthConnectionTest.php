@@ -210,7 +210,8 @@ it('keeps a new connection when an older failure is handled after it', function(
         $failure = $e;
     }
 
-    // Auth deletes the rejected token before it throws.
+    // Auth deletes the rejected token before it throws, but waits for this test's transaction, so delete it here.
+    Auth::getInstance()->getTokens()->deleteTokenByOwnerReference('metrix', (string)$this->expiredSource->id);
     expect(Source::isOAuthReconnectFailure($failure))->toBeTrue()
         ->and($this->expiredSource->isConnected())->toBeFalse();
 
