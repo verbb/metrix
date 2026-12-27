@@ -1,0 +1,2 @@
+import{t}from"./Widget-BxmSNdA6.js";import{T as e}from"./widgetSettingsSchema-2TMqFru1.js";import{n}from"./react-vendor-6tMHNnxS.js";var r=n(),i=({className:n,wrapperClassName:i,...a})=>r.jsx(`div`,{className:e(`h-full`,i),children:r.jsx(t,{className:e(`relative w-full flex flex-col break-inside-avoid`,n),...a})});export{i as t};
+//# sourceMappingURL=WidgetSmall-6C5OnLD_.js.map
