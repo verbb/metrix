@@ -7,9 +7,11 @@
 
 ### Changed
 - Only admins can now set the URL of a Matomo or Plausible source, or add environment variables and aliases to a source’s settings, so other users can no longer add Matomo sources unless `config/metrix.php` sets the URL. Saved sources keep working. If users who aren’t admins can manage sources on your site, check the URLs and environment variables your sources already use.
+- Connecting or disconnecting a source now needs the **Sources** permission.
 
 ### Fixed
 - Fixed a high-severity information disclosure vulnerability that could be exploited by users with permission to manage sources.
+- Fixed a moderate-severity vulnerability in source connections.
 - Fixed presets being removed from other environments after rebuilding project config and deploying it. If you’ve rebuilt project config before, rebuild it again after updating, while your presets are still there.
 - Fixed an error when saving a preset with no widgets, or deploying one through project config.
 
