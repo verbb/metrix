@@ -10,6 +10,7 @@
 ### Fixed
 - Fixed a high-severity vulnerability that could be exploited by users with permission to manage sources.
 - Fixed two moderate-severity vulnerabilities that could be exploited by users with permission to manage sources.
+- Fixed a low-severity information disclosure vulnerability that could be exploited by users with permission to manage sources.
 - Fixed a low-severity vulnerability that could be exploited by users with permission to manage source credentials.
 - Fixed a low-severity information disclosure vulnerability that could be exploited by users with permission to manage source credentials.
 - Fixed presets being removed from other environments after upgrading from Craft 4, or after rebuilding project config on Metrix 2.0.9 or earlier. Updating now puts those presets back in project config, and deploying it restores them.

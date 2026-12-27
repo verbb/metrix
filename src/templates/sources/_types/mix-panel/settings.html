@@ -35,7 +35,7 @@
     instructions: 'Enter your {name} {label} here.' | t('metrix'),
     name: 'projectId',
     required: true,
-    suggestEnvVars: true,
+    suggestEnvVars: canManageSourceCredentials,
     value: source.projectId,
     warning: macros.configWarning("sources.#{source.handle}.projectId", 'metrix'),
     errors: source.getErrors('projectId'),

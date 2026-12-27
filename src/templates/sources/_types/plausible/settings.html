@@ -23,7 +23,7 @@
     instructions: 'Enter your {name} {label} here.' | t('metrix'),
     name: 'siteId',
     required: true,
-    suggestEnvVars: true,
+    suggestEnvVars: canManageSourceCredentials,
     value: source.siteId,
     warning: macros.configWarning("sources.#{source.handle}.siteId", 'metrix'),
     errors: source.getErrors('siteId'),

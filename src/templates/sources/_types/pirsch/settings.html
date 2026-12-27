@@ -34,7 +34,7 @@
     instructions: 'Enter your {name} {label} here.' | t('metrix'),
     name: 'domainId',
     required: true,
-    suggestEnvVars: true,
+    suggestEnvVars: canManageSourceCredentials,
     value: source.domainId,
     warning: macros.configWarning("sources.#{source.handle}.domainId", 'metrix'),
     errors: source.getErrors('domainId'),

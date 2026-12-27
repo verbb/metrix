@@ -10,7 +10,7 @@
     instructions: 'Enter your {name} {label} here.' | t('metrix'),
     name: 'websiteId',
     required: true,
-    suggestEnvVars: true,
+    suggestEnvVars: canManageSourceCredentials,
     value: source.websiteId,
     warning: macros.configWarning("sources.#{source.handle}.websiteId", 'metrix'),
     errors: source.getErrors('websiteId'),
