@@ -332,7 +332,7 @@ class Widgets extends Component
             ->orderBy(['sortOrder' => SORT_ASC]);
     }
 
-    private function _getWidgetRecordById(int $widgetId = null): ?WidgetRecord
+    private function _getWidgetRecordById(?int $widgetId = null): ?WidgetRecord
     {
         if ($widgetId !== null) {
             $widgetRecord = WidgetRecord::findOne(['id' => $widgetId]);

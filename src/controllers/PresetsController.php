@@ -43,7 +43,7 @@ class PresetsController extends Controller
         return $this->renderTemplate('metrix/settings/presets', compact('presets'));
     }
 
-    public function actionEdit(int $presetId = null, Preset $preset = null): Response
+    public function actionEdit(?int $presetId = null, ?Preset $preset = null): Response
     {
         $presetsService = Metrix::$plugin->getPresets();
 

@@ -249,7 +249,7 @@ class Views extends Component
             ->orderBy(['sortOrder' => SORT_ASC]);
     }
 
-    private function _getViewRecordById(int $viewId = null): ?ViewRecord
+    private function _getViewRecordById(?int $viewId = null): ?ViewRecord
     {
         if ($viewId !== null) {
             $viewRecord = ViewRecord::findOne(['id' => $viewId]);
